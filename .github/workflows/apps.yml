@@ -25,7 +25,7 @@ jobs:
           # GitHub has few Macs with an Apple chip, and drops a job that has waited for one for a quarter of an hour: only what cannot be made elsewhere asks for one.
           # Old Macs: the Java of Liberica still starts on macOS 10.12, most others want 11
           - { system: Mac-Intel, os: macos-15-intel, rust: Rook-rust-mac.dmg, target: universal-apple-darwin, made: 'dmg/*.dmg', java: Rook-java-ancien-mac.dmg, maven: -Pancien, jdk: 17, from: liberica, macos: '10.13', wait: 150 }
-          - { system: Mac-Apple, os: macos-latest, java: Rook-java-mac.dmg, maven: -Dsystem=macosx-arm64, jdk: 21, from: temurin, macos: '13.1', wait: 60 }
+          - { system: Mac-Apple, os: macos-15, java: Rook-java-mac.dmg, maven: -Dsystem=macosx-arm64, jdk: 21, from: temurin, macos: '13.1', wait: 60 }
           - { system: Windows, os: windows-latest, rust: Rook-rust-windows.exe, target: x86_64-pc-windows-msvc, made: 'nsis/*.exe', java: Rook-java-windows.exe, maven: -Dsystem=windows-amd64, jdk: 21, from: temurin, wait: 60 }
     defaults: { run: { shell: bash, working-directory: app } }
     steps:
