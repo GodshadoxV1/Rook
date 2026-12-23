@@ -18,7 +18,6 @@ if [ $mac ]; then
   jpackage --type app-image "${common[@]}" --icon ../rust/icons/icon.icns --mac-package-identifier io.github.godshadoxv1.rook.java --dest target
   app="target/Rook Java.app"
   codesign --verify --deep --strict "$app" || codesign --force --deep --sign - "$app" # Java 17 leaves an Intel program unsigned
-  for f in "MacOS/Rook Java" runtime/Contents/Home/lib/server/libjvm.dylib; do echo "$f"; otool -l "$app/Contents/$f" | grep -E "minos|version [0-9]+\."; done # the oldest macOS they start on
   jpackage --type dmg --name "Rook Java" --app-version 1.0.0 --app-image "$app" --dest target/paquet
 else
   jpackage --type exe "${common[@]}" --icon ../rust/icons/icon.ico --win-per-user-install --win-menu --win-menu-group "Rook Java" --win-shortcut --win-upgrade-uuid 6f1d3c1e-5b0e-4a37-9d55-6b8b9b1f0c21 --dest target/paquet

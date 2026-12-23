@@ -43,22 +43,20 @@ jobs:
           cargo test --locked
           npx --yes @tauri-apps/cli@2.13.1 build --target ${{ matrix.target }} --ci -- --locked
           cp target/${{ matrix.target }}/release/bundle/${{ matrix.made }} ../out/${{ matrix.rust }}
-      - run: ./essai.sh out/${{ matrix.rust }} Rook 15 rust
+      - run: ./essai.sh out/${{ matrix.rust }} Rook 15 rust 13.1
 
       # Macs are scarce: whatever fails, the rest is tried as well
-      # old Macs: an Intel program, made and opened here through Rosetta
+      # old Macs: an Intel program, made and opened here through Rosetta. The Java of Liberica still starts on macOS 10.12, most others want 11
       - if: runner.os == 'macOS' && !cancelled()
         uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 17, architecture: x64, cache: maven, cache-dependency-path: app/java/pom.xml }
+        with: { distribution: liberica, java-version: 17, architecture: x64, cache: maven, cache-dependency-path: app/java/pom.xml }
       - name: Java, anciens Mac
         if: runner.os == 'macOS' && !cancelled()
         run: |
           arch -x86_64 /usr/bin/true || sudo softwareupdate --install-rosetta --agree-to-license
           java/paquet.sh Rook-java-ancien-mac.dmg -Pancien
       - if: runner.os == 'macOS' && !cancelled()
-        run: |
-          ./essai.sh out/Rook-java-ancien-mac.dmg "Rook Java" 90 java-ancien
-          rm -rf ~/Library/Application\ Support/io.github.godshadoxv1.rook.java
+        run: ./essai.sh out/Rook-java-ancien-mac.dmg "Rook Java" 90 java-ancien 10.13
 
       - if: ${{ !cancelled() }}
         uses: actions/setup-java@v5
@@ -66,11 +64,7 @@ jobs:
       - if: ${{ !cancelled() }}
         run: java/paquet.sh ${{ matrix.java }} ${{ matrix.maven }}
       - if: ${{ !cancelled() }}
-        run: |
-          ./essai.sh out/${{ matrix.java }} "Rook Java" 60 java
-          if [ $RUNNER_OS = macOS ]; then
-            find ~/Library/Application\ Support/io.github.godshadoxv1.rook.java -name libjcef.dylib -exec otool -l {} + | grep -E "minos|version [0-9]+\." # the oldest macOS this Chromium starts on
-          else du -sh "$LOCALAPPDATA"/*ook*; fi
+        run: ./essai.sh out/${{ matrix.java }} "Rook Java" 60 java 13.1
 
       - if: always()
         uses: actions/upload-artifact@v4

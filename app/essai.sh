@@ -1,14 +1,17 @@
 #!/bin/bash
-# essai.sh <file> <program> <seconds> <picture>: installs what has just been made as its user will, opens it, and keeps a picture of the screen
+# essai.sh <file> <program> <seconds> <picture> <macOS>: installs what has just been made as its user will, opens it for the first time, and keeps
+# a picture of the screen. On a Mac, checks as well that all of it starts on the macOS announced in LISEZMOI.md
 set -euo pipefail
+: "${CI:?for the machines that build: it replaces the installed program and erases its files}"
 cd "$(dirname "$0")"
 if [ "$(uname)" = Darwin ]; then
+  app="/Applications/$2.app" data=~/Library/Application\ Support/io.github.godshadoxv1.rook.java
+  rm -rf "$app" "$data"; mkdir "$data"
   hdiutil attach -nobrowse -quiet "$1"
-  rm -rf "/Applications/$2.app"
   cp -R "/Volumes/$2/$2.app" /Applications/
   hdiutil detach -quiet "/Volumes/$2"
-  codesign --verify --deep --strict "/Applications/$2.app"
-  open "/Applications/$2.app"
+  codesign --verify --deep --strict "$app"
+  open "$app"
 else
   case $1 in *rust*) silent=/S;; *) silent=/qn;; esac
   MSYS_NO_PATHCONV=1 "./$1" $silent
@@ -16,5 +19,14 @@ else
 fi
 "$EYE" Essai.java "$3" "vues/$4.png"
 # and closes it: nothing to close means that it did not hold
-if [ "$(uname)" = Darwin ]; then pkill -f "/Applications/$2.app/Contents/MacOS/"; else taskkill //F //IM "$2.exe"; fi
+if [ "$(uname)" = Darwin ]; then
+  pkill -f "$app/Contents/MacOS/"
+  needed=$(find "$app" "$data" -type f \( -name '*.dylib' -o -perm +111 \) -exec otool -l {} \; |
+    awk '$1 == "cmd" { c = $2 } c == "LC_BUILD_VERSION" && $1 == "minos" || c == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2 }' | sort -V | tail -1)
+  echo "macOS $needed needed, $5 announced"
+  [ "$(printf '%s\n' "$needed" "$5" | sort -V | tail -1)" = "$5" ]
+else
+  taskkill //F //IM "$2.exe"
+  du -sh "$LOCALAPPDATA/$2"
+fi
 sleep 3
