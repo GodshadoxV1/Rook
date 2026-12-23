@@ -108,7 +108,7 @@ html{overscroll-behavior-y:none;touch-action:manipulation;-webkit-tap-highlight-
 .bars{scrollbar-gutter:stable}
 @supports(animation-timeline:scroll()){.bars{scrollbar-gutter:auto;scrollbar-width:none}
 .bars .thumb{display:block;position:fixed;z-index:25;right:0;top:4px;width:16px;height:22vh;opacity:0;animation:thumb linear both;animation-timeline:scroll(root);touch-action:none}}
-.thumb::after{content:"";position:absolute;inset:0 4px 0 6px;border-radius:9px;background:color-mix(in oklab,var(--ink) 34%,#0000);transition:background .2s}.thumb:hover::after,.thumb:active::after{background:color-mix(in oklab,var(--ink) 58%,#0000)}
+.thumb::after{content:"";position:absolute;inset:0 4px 0 6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 34%,#0000);transition:background .2s}.thumb:hover::after,.thumb:active::after{background:color-mix(in srgb,var(--ink) 58%,#0000)}
 @keyframes thumb{from{opacity:1}to{opacity:1;transform:translateY(calc(78vh - 8px))}}
 html,body{overscroll-behavior-y:contain} /* elastic edges, but no pull-to-refresh where the browser allows to refuse it */
 body{margin:0;min-height:100svh;color:var(--ink);font:400 17px/1.45 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
@@ -130,6 +130,7 @@ button{all:unset;box-sizing:border-box;cursor:pointer;user-select:none;-webkit-u
 .glass{--glow:linear-gradient(color-mix(in srgb,var(--hi) 34%,#0000),color-mix(in srgb,var(--hi) 8%,#0000) 10px,#0000 21px),linear-gradient(to top,color-mix(in srgb,var(--hi2) 36%,#0000),color-mix(in srgb,var(--hi2) 9%,#0000) 11px,#0000 23px);
 position:relative;border-radius:var(--r,26px);background:var(--glow),var(--glass);box-shadow:inset 0 0 0 .5px var(--hair),inset 0 -9px 14px -11px light-dark(#06313b4d,#fff3),0 12px 26px -12px var(--shade)}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from -50deg,#fff0,var(--hi) 7%,var(--hi) 15%,#fff0 31%,#bff3ff4d 42%,var(--hi2) 55%,var(--hi2) 63%,#ffd9c24d 74%,#fff0 86%);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+@media(pointer:coarse){.glass::before{padding:0;background:none;mask:none;box-shadow:inset 1px 1.5px 1px -.5px var(--hi),inset -1px -1.5px 1px -.5px var(--hi2)}} /* phones: the same rim as a shadow. The masked gradient above is painted again at each frame that moves, and halves their number in Safari */
 /* light that spreads from the finger, and goes along with a mouse */
 .lit{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
 .lit i{position:absolute;width:200px;height:200px;margin:-100px;background:radial-gradient(closest-side,light-dark(#ffffffe6,#ffffff5c),light-dark(#ffffff80,#ffffff2e) 45%,#fff0);opacity:0}
@@ -159,7 +160,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .half,.drop,.hov{position:absolute;left:var(--pad);top:var(--pad);height:calc(100% - 2*var(--pad));pointer-events:none}
 .half{width:calc(100% - 2*var(--pad));overflow:hidden}
 .drop,.hov{width:calc((100% - 2*var(--pad))/var(--n))}
-.hov{border-radius:99px;background:color-mix(in oklab,var(--ink) 7%,#0000);opacity:0}
+.hov{border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,#0000);opacity:0}
 .drop>*,.cup>*{position:absolute;inset:0;border-radius:99px}
 .drop>i{box-shadow:0 0 0 .5px #06313b38,0 14px 26px -9px #0000007a,0 2px 6px #0000002e}
 .cup{overflow:hidden}
@@ -167,7 +168,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .cup>:first-child{background:var(--rest);box-shadow:var(--restline,none)}
 .cup>:last-child{background:linear-gradient(150deg,#ffffff8c,#fff0 38%,#fff0 66%,#ffffff59);box-shadow:inset 0 0 0 1px #ffffffd1,inset 3px 4px 7px -3px #fff,inset -3px -4px 8px -3px #ffffffc7,inset 5px 0 9px -4px #59d6ff66,inset -5px 0 9px -4px #ff9d7a66,inset 0 0 15px 1px #06313b33} /* a bright rim, colours parted at its ends, a darker band just inside: a thick lens */
 
-.tabs{--full:min(100vw - 32px,372px);position:fixed;z-index:30;inset:auto 0 calc(12px + env(safe-area-inset-bottom));margin:0 auto;width:var(--full);height:64px;--pad:4px;--r:99px;--rest:color-mix(in oklab,var(--ink) 8%,#0000);background-color:var(--bar);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);touch-action:none}
+.tabs{--full:min(100vw - 32px,372px);position:fixed;z-index:30;inset:auto 0 calc(12px + env(safe-area-inset-bottom));margin:0 auto;width:var(--full);height:64px;--pad:4px;--r:99px;--rest:color-mix(in srgb,var(--ink) 8%,#0000);background-color:var(--bar);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);touch-action:none}
 .tabs .it{gap:1px;font-size:13px;font-weight:600;letter-spacing:.002em}
 .tabs :is(.row,.half){width:calc(var(--full) - 2*var(--pad))}
 .tabs :is(.drop,.hov){width:calc((var(--full) - 2*var(--pad))/var(--n))}.tabs .drop{color:var(--tint)}
@@ -259,7 +260,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .pc .h{fill:#fff;opacity:.42}.pc.w .h{opacity:.92}
 .pc .t{fill:none;stroke:var(--b3);stroke-width:3.4;stroke-linecap:round}.pc.w .t{stroke:var(--w3);stroke-width:3.4}
 .pc .e{fill:#dfe1ee;stroke:none}.pc.w .e{fill:#33261c;stroke:none}
-.goutte path,.goutte circle{stroke:color-mix(in oklab,var(--b0) 60%,#0000);stroke-width:1.400}.goutte.w path,.goutte.w circle{stroke:color-mix(in oklab,var(--w4) 88%,#0000);stroke-width:1.700}
+.goutte path,.goutte circle{stroke:color-mix(in srgb,var(--b0) 60%,#0000);stroke-width:1.400}.goutte.w path,.goutte.w circle{stroke:color-mix(in srgb,var(--w4) 88%,#0000);stroke-width:1.700}
 .goutte .v,.goutte.w .v{fill:none;stroke:#fff;stroke-width:2.600;stroke-linecap:round;opacity:.6}.goutte.w .v{opacity:.98}.goutte .w,.goutte.w .w{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.4}.goutte.w .w{opacity:.85}
 .pc .f{stroke-width:.7;stroke-linejoin:round}
 .boussole .u{fill:none;stroke:var(--b0);stroke-width:1.300;opacity:.75}.boussole.w .u{stroke:var(--w3)}
@@ -278,7 +279,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .log{overflow:hidden;display:flex;flex-direction:column;padding:8px 14px 14px 18px}
 .bar{position:relative;display:flex;align-items:center;margin:0 -8px 2px 0}.page .bar h2{flex:1;font-size:20px;margin:0}
 .log>svg{position:absolute;right:-26px;bottom:-46px;height:min(118%,300px);fill:currentColor;opacity:.07;pointer-events:none}
-#moves{position:relative;flex:1;list-style:none;margin:0 -6px;padding:0 6px;min-height:52px;max-height:200px;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:auto 1fr 1fr;align-content:start;gap:2px 6px;contain:content;font-variant-numeric:tabular-nums;scrollbar-width:thin;scrollbar-color:color-mix(in oklab,var(--ink) 40%,#0000) #0000}
+#moves{position:relative;flex:1;list-style:none;margin:0 -6px;padding:0 6px;min-height:52px;max-height:200px;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:auto 1fr 1fr;align-content:start;gap:2px 6px;contain:content;font-variant-numeric:tabular-nums;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 40%,#0000) #0000}
 #moves li{display:contents}
 #moves span,#moves button{padding:5px 11px;border-radius:99px}#moves button{display:flex;align-items:center;justify-content:space-between;min-height:34px}
 #moves span:first-child{padding-inline:6px 4px;opacity:.75}
@@ -287,7 +288,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .tour .coach{display:flex}.tour .dock{visibility:hidden}
 #word{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;line-height:1.2}#word b,#word small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#word b{font-size:16px;font-weight:650}#word small{font-size:14px}#word .medal{width:30px;height:30px;font-size:18px}
 .focus .coach{display:none}
-#moves .cur{background:color-mix(in oklab,var(--ink) 12%,#0000);font-weight:600}
+#moves .cur{background:color-mix(in srgb,var(--ink) 12%,#0000);font-weight:600}
 #moves .none{display:block;grid-column:1/-1;padding-top:4px}
 :where(:root:not([data-calm])){#moves .cur{animation:pop .34s var(--spring)}.strip.busy .disc{animation:breathe .55s ease-in-out infinite alternate}}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}}
@@ -300,12 +301,12 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 @media(max-height:600px){.inside{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}}
 #side,#side+fieldset{grid-template-columns:66px 1fr;align-items:center}
 .twin{position:absolute;inset:0;margin:auto}.twin>div{display:grid;justify-items:center;gap:2px}
-.frost{position:absolute;inset:0;z-index:-1;background:var(--glow),radial-gradient(110% 80% at 105% 105%,color-mix(in oklab,var(--p11) 46%,#0000),#0000 62%),radial-gradient(120% 90% at -10% 100%,color-mix(in oklab,var(--p9) 62%,#0000),#0000 70%),linear-gradient(var(--p3),var(--p5))}
+.frost{position:absolute;inset:0;z-index:-1;background:var(--glow),radial-gradient(110% 80% at 105% 105%,color-mix(in srgb,var(--p11) 46%,#0000),#0000 62%),radial-gradient(120% 90% at -10% 100%,color-mix(in srgb,var(--p9) 62%,#0000),#0000 70%),linear-gradient(var(--p3),var(--p5))}
 .sheet.live{visibility:visible}.live>*{will-change:transform,opacity}.live>:not(.twin){pointer-events:auto} /* drawn once, then only moved */
 .sheet::backdrop{background:none;pointer-events:auto;touch-action:none}
 .sheet header{display:flex;align-items:center;justify-content:space-between;margin:2px -6px 10px 0}
 .sheet h2{margin:0}
-.grab{width:38px;height:5px;margin:0 auto;border-radius:9px;background:color-mix(in oklab,var(--ink) 34%,#0000)}
+.grab{width:38px;height:5px;margin:0 auto;border-radius:9px;background:color-mix(in srgb,var(--ink) 34%,#0000)}
 .set{display:grid;gap:14px}[data-for]{display:none}
 [data-view=new] [data-for=new],[data-view=tune] [data-for=tune],[data-view=sum] [data-for=sum]{display:grid}
 .set .solo{grid-template-columns:1fr}
@@ -328,11 +329,11 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .graph svg{display:block;width:100%;height:100%}.graph .area{fill:#f4f9f6}.graph .mid{stroke:#7f9a9e;stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
 .graph u{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:3px;background:var(--dot)}.graph i{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#d8362a;box-shadow:0 0 0 2px #fff}
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sides>div{display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-items:center;padding:7px 9px;border-radius:20px;background:var(--track);line-height:1.2}.sides .disc{grid-row:1/4;width:38px;height:38px}.sides .disc svg{width:32px;height:32px}.sides b{font-size:15px;font-weight:600}.sides strong{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.sides small{font-size:13px;white-space:nowrap}
-.kinds{list-style:none;margin:0;padding:0;height:clamp(64px,100svh - 452px,204px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:color-mix(in oklab,var(--ink) 40%,#0000) #0000}.kinds li{display:grid;grid-template-columns:26px 24px 1fr 26px;align-items:center;gap:9px;min-height:29px;font-size:16px}.kinds b{text-align:center;font-variant-numeric:tabular-nums;font-weight:650}
+.kinds{list-style:none;margin:0;padding:0;height:clamp(64px,100svh - 452px,204px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 40%,#0000) #0000}.kinds li{display:grid;grid-template-columns:26px 24px 1fr 26px;align-items:center;gap:9px;min-height:29px;font-size:16px}.kinds b{text-align:center;font-variant-numeric:tabular-nums;font-weight:650}
 .pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pair .wide{text-align:center;font-size:16px;letter-spacing:-.015em}
 fieldset{all:unset;display:grid;gap:6px;transition:opacity .2s}
 fieldset:disabled{opacity:.4}
-legend{float:left;padding:0 0 0 4px;font-size:15px;font-weight:600}
+.cap{padding:0 0 0 4px;font-size:15px;font-weight:600} /* stands for the legend, which Safari before 17.4 keeps out of the grid */
 .seg{container-type:inline-size;background:var(--track);box-shadow:inset 0 1px 3px #0000001f,inset 0 0 0 .5px var(--hair);touch-action:pan-y;--rest:var(--thumb);--restline:0 2px 6px #00000024,inset 0 1px 0 var(--hi2)}
 .seg .it{min-height:40px;padding:0 6px;font-size:16px;font-weight:550;letter-spacing:-.005em}
 .seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -362,15 +363,15 @@ button.mini:focus-visible{outline:3px solid var(--tint);outline-offset:3px}
 .again .knob{margin:-6px 0}
 .note dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 18px;padding:6px 6px 4px;font-size:16px}
 .note dt{font-weight:650;font-variant-numeric:tabular-nums}
-.note p{padding:10px 6px 4px;border-top:1px solid color-mix(in oklab,var(--ink) 14%,#0000);margin-top:12px}
+.note p{padding:10px 6px 4px;border-top:1px solid color-mix(in srgb,var(--ink) 14%,#0000);margin-top:12px}
 
 .duo{display:grid;gap:12px;margin-top:20px}
-.list{list-style:none;margin:0;padding:6px 14px}.list li:not(.none),.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px}.list li+li{border-top:1px solid color-mix(in oklab,var(--ink) 11%,#0000)}
+.list{list-style:none;margin:0;padding:6px 14px}.list li:not(.none),.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px}.list li+li{border-top:1px solid color-mix(in srgb,var(--ink) 11%,#0000)}
 .list li>span:first-child{width:18px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}.list .orb{flex:none;width:40px;height:40px}.list .orb svg{width:34px;height:34px;margin-top:-3px}.list b{flex:1;font-size:17px;font-weight:600;line-height:1.25}.list b small{display:block;font-size:14px;font-weight:450}.list strong{font-size:19px;font-weight:700;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}.list strong small{font-size:14px;font-weight:500;letter-spacing:0}
 .list li.you{margin:0 -8px;padding:0 8px;width:calc(100% + 16px);border-radius:18px;background:var(--track);border-color:#0000}.list li.you+li{border-color:#0000}.orb.you{--o:var(--dk);margin:0;padding:0;border-radius:50%}.list .none{padding:14px 2px}
 #mine{display:flex;flex-direction:column;gap:14px;padding:18px 18px 16px;overflow:hidden}#mine>div>small{font-size:15px;font-weight:600}#mine strong{display:block;font-size:64px;font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#mine em{font-style:normal;font-size:15px}
 #mine dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#mine dl div{padding:8px 10px;border-radius:18px;background:var(--track)}#mine dt{font-size:14px}#mine dd{font-size:24px;font-weight:700;letter-spacing:-.02em}
-#mine>svg{flex:1;width:100%;min-height:90px;max-height:200px;overflow:visible}#mine path{fill:none;stroke:var(--tint);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}#mine .under{fill:color-mix(in oklab,var(--tint) 16%,#0000);stroke:none}
+#mine>svg{flex:1;width:100%;min-height:90px;max-height:200px;overflow:visible}#mine path{fill:none;stroke:var(--tint);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}#mine .under{fill:color-mix(in srgb,var(--tint) 16%,#0000);stroke:none}
 
 /* a card settles into place while it enters the window */
 @supports(animation-timeline:view()){
@@ -521,15 +522,15 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <div class="set" data-for="new">
 <fieldset class="solo"><legend class="sr">Adversaire</legend><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="mode" id="mode-ai" value="ai" checked>Ordinateur</label><label class="it"><input type="radio" name="mode" id="mode-2p" value="2p">Deux joueurs</label></div></div></fieldset>
 <fieldset class="solo"><legend class="sr">Quel ordinateur</legend><div class="bots" id="bots"></div><p id="about"></p></fieldset>
-<fieldset id="side"><legend>Couleur</legend><div class="seg lens" style="--n:3"><div class="row"><label class="it"><input type="radio" name="side" id="side-w" value="w" checked>Blancs</label><label class="it"><input type="radio" name="side" id="side-h" value="h">Hasard</label><label class="it"><input type="radio" name="side" id="side-b" value="b">Noirs</label></div></div></fieldset>
-<fieldset><legend>Temps</legend><div class="seg lens" style="--n:4"><div class="row"><label class="it"><input type="radio" name="clock" id="clock-0" value="0" checked>Sans</label><label class="it"><input type="radio" name="clock" id="clock-3-2" value="3+2">3+2</label><label class="it"><input type="radio" name="clock" id="clock-10-0" value="10+0">10 min</label><label class="it"><input type="radio" name="clock" id="clock-15-10" value="15+10">15+10</label></div></div></fieldset>
+<fieldset id="side"><legend class="sr">Couleur</legend><span class="cap" aria-hidden="true">Couleur</span><div class="seg lens" style="--n:3"><div class="row"><label class="it"><input type="radio" name="side" id="side-w" value="w" checked>Blancs</label><label class="it"><input type="radio" name="side" id="side-h" value="h">Hasard</label><label class="it"><input type="radio" name="side" id="side-b" value="b">Noirs</label></div></div></fieldset>
+<fieldset><legend class="sr">Temps</legend><span class="cap" aria-hidden="true">Temps</span><div class="seg lens" style="--n:4"><div class="row"><label class="it"><input type="radio" name="clock" id="clock-0" value="0" checked>Sans</label><label class="it"><input type="radio" name="clock" id="clock-3-2" value="3+2">3+2</label><label class="it"><input type="radio" name="clock" id="clock-10-0" value="10+0">10 min</label><label class="it"><input type="radio" name="clock" id="clock-15-10" value="15+10">15+10</label></div></div></fieldset>
 <button type="button" class="wide glass gel main" id="start">Commencer</button>
 </div>
 <div class="set" data-for="tune">
-<fieldset class="solo"><legend>Pièces</legend><div class="bots looks" id="men-pick" style="--k:4"></div></fieldset>
-<fieldset class="solo"><legend>Plateau</legend><div class="bots looks" id="board-pick" style="--k:6"><label class="bot"><input type="radio" name="board" id="board-lagon" value="lagon" checked><span class="swatch" data-board="lagon"></span><b>Lagon</b></label><label class="bot"><input type="radio" name="board" id="board-noyer" value="noyer"><span class="swatch" data-board="noyer"></span><b>Noyer</b></label><label class="bot"><input type="radio" name="board" id="board-marbre" value="marbre"><span class="swatch" data-board="marbre"></span><b>Marbre</b></label><label class="bot"><input type="radio" name="board" id="board-aurore" value="aurore"><span class="swatch" data-board="aurore"></span><b>Aurore</b></label><label class="bot"><input type="radio" name="board" id="board-neon" value="neon"><span class="swatch" data-board="neon"></span><b>Néon</b></label><label class="bot"><input type="radio" name="board" id="board-sable" value="sable"><span class="swatch" data-board="sable"></span><b>Sable</b></label></div></fieldset>
-<fieldset><legend>Avis</legend><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="live" id="live-yes" value="yes" checked>En direct</label><label class="it"><input type="radio" name="live" id="live-no" value="no">À la fin</label></div></div></fieldset>
-<fieldset id="motion" hidden><legend>Animations</legend><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="motion" id="motion-less" value="less" checked>Réduites</label><label class="it"><input type="radio" name="motion" id="motion-full" value="full">Complètes</label></div></div></fieldset>
+<fieldset class="solo"><legend class="sr">Pièces</legend><span class="cap" aria-hidden="true">Pièces</span><div class="bots looks" id="men-pick" style="--k:4"></div></fieldset>
+<fieldset class="solo"><legend class="sr">Plateau</legend><span class="cap" aria-hidden="true">Plateau</span><div class="bots looks" id="board-pick" style="--k:6"><label class="bot"><input type="radio" name="board" id="board-lagon" value="lagon" checked><span class="swatch" data-board="lagon"></span><b>Lagon</b></label><label class="bot"><input type="radio" name="board" id="board-noyer" value="noyer"><span class="swatch" data-board="noyer"></span><b>Noyer</b></label><label class="bot"><input type="radio" name="board" id="board-marbre" value="marbre"><span class="swatch" data-board="marbre"></span><b>Marbre</b></label><label class="bot"><input type="radio" name="board" id="board-aurore" value="aurore"><span class="swatch" data-board="aurore"></span><b>Aurore</b></label><label class="bot"><input type="radio" name="board" id="board-neon" value="neon"><span class="swatch" data-board="neon"></span><b>Néon</b></label><label class="bot"><input type="radio" name="board" id="board-sable" value="sable"><span class="swatch" data-board="sable"></span><b>Sable</b></label></div></fieldset>
+<fieldset><legend class="sr">Avis</legend><span class="cap" aria-hidden="true">Avis</span><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="live" id="live-yes" value="yes" checked>En direct</label><label class="it"><input type="radio" name="live" id="live-no" value="no">À la fin</label></div></div></fieldset>
+<fieldset id="motion" hidden><legend class="sr">Animations</legend><span class="cap" aria-hidden="true">Animations</span><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="motion" id="motion-less" value="less" checked>Réduites</label><label class="it"><input type="radio" name="motion" id="motion-full" value="full">Complètes</label></div></div></fieldset>
 <p class="fine" id="engine">Stockfish démarre…</p>
 </div>
 <div class="set" data-for="sum">
