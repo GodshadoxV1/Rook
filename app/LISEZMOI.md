@@ -2,7 +2,7 @@ Rook en application : le même jeu que le site, sans connexion.
 
 | Ordinateur | Fichier | Affichage |
 |---|---|---|
-| Mac Apple ou Intel, macOS 13.1 ou plus | `Rook-rust-mac.dmg` (Rust, 8 Mo) | moteur web de macOS |
+| Mac Apple ou Intel, macOS 13.1 ou plus | `Rook-rust-mac.dmg` (Rust, 9 Mo) | moteur web de macOS |
 | Mac Apple, macOS 13.1 ou plus | `Rook-java-mac.dmg` (Java, 180 Mo) | Chromium fourni |
 | Ancien Mac Intel, à partir de macOS 10.13 | `Rook-java-ancien-mac.dmg` (Java, 150 Mo) | Chromium 116 fourni |
 | Windows 10 ou 11, 64 bits | `Rook-rust-windows.exe` (Rust, 3 Mo) | moteur web de Windows |
