@@ -29,6 +29,7 @@ fn main() {
                 .title("Rook")
                 .inner_size(1280.0, 860.0)
                 .min_inner_size(360.0, 560.0)
+                .prevent_overflow()
                 .center()
                 .on_navigation(|url| {
                     if !ours(url) {

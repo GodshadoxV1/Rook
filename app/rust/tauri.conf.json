@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "identifier": "io.github.godshadoxv1.rook",
   "build": {
-    "frontendDist": ["../../index.html", "../../stockfish.js", "../../stockfish-licence.txt", "../../mesure.js", "../../icon-64.png", "../../icon-180.png"]
+    "frontendDist": "pages"
   },
   "app": { "windows": [], "security": { "csp": null } },
   "bundle": {

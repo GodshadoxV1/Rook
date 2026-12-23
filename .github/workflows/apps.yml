@@ -55,14 +55,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15-intel, jdk: 17, maven: -Pancien, name: Rook-java-ancien-mac.dmg }
-          - { os: macos-latest, jdk: 21, maven: -Dsystem=macosx-arm64, name: Rook-java-mac.dmg }
-          - { os: windows-latest, jdk: 21, maven: -Dsystem=windows-amd64, name: Rook-java-windows.exe }
+          - { os: macos-latest, arch: x64, jdk: 17, maven: -Pancien, name: Rook-java-ancien-mac.dmg } # an Intel program, built and opened here through Rosetta
+          - { os: macos-latest, arch: arm64, jdk: 21, maven: -Dsystem=macosx-arm64, name: Rook-java-mac.dmg }
+          - { os: windows-latest, arch: x64, jdk: 21, maven: -Dsystem=windows-amd64, name: Rook-java-windows.exe }
     defaults: { run: { shell: bash, working-directory: app/java } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: '${{ matrix.jdk }}', cache: maven, cache-dependency-path: app/java/pom.xml }
+        with: { distribution: temurin, java-version: '${{ matrix.jdk }}', architecture: '${{ matrix.arch }}', cache: maven, cache-dependency-path: app/java/pom.xml }
       - run: mvn -B -q package ${{ matrix.maven }}
       - run: java -ea -cp "target/test-classes${{ runner.os == 'Windows' && ';' || ':' }}target/app/*" RookTest
       - name: jpackage
@@ -84,7 +84,9 @@ jobs:
             (./target/Rook/Rook.exe &)
           fi
           mv ../../out/* ../../out/${{ matrix.name }}
-      - run: java ../Essai.java 45 ../../essai-${{ runner.os }}.png
+      - run: java ../Essai.java 90 ../../essai-${{ runner.os }}.png
+      - if: runner.os == 'macOS' # the oldest macOS this Chromium starts on
+        run: find ~/Library/Application\ Support/Rook -name 'libjcef.dylib' -exec otool -l {} + | grep -E "minos|version [0-9]+\."
       - uses: actions/upload-artifact@v4
         with: { name: 'essai-${{ matrix.name }}', path: 'essai-*.png' }
       - uses: actions/upload-artifact@v4

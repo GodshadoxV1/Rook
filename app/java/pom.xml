@@ -78,6 +78,8 @@
                     <include>stockfish-licence.txt</include>
                     <include>mesure.js</include>
                     <include>icon-*.png</include>
+                    <include>inter*</include>
+                    <include>marbre/*</include>
                   </includes>
                 </resource>
               </resources>

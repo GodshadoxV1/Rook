@@ -3,6 +3,8 @@ import java.awt.Color;
 import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
@@ -83,9 +85,10 @@ public final class Rook {
             window.setIconImage(new ImageIcon(pages.resolve("icon-180.png").toString()).getImage());
             window.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
             window.getContentPane().add(note, BorderLayout.CENTER);
-            window.setSize(1280, 860);
             window.setMinimumSize(new Dimension(380, 560));
-            window.setLocationRelativeTo(null);
+            Rectangle room = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds(); // the screen, less its bars
+            Dimension size = new Dimension(Math.min(1280, room.width), Math.min(860, room.height));
+            window.setBounds(room.x + (room.width - size.width) / 2, room.y + (room.height - size.height) / 2, size.width, size.height);
             window.setVisible(true);
         });
 
