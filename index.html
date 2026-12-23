@@ -491,7 +491,7 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .orb{box-shadow:inset 0 0 0 1px #ffffff80}.disc,.swatch{box-shadow:inset 0 0 0 1px #ffffffb3}.seg,.strip::before,.mini::before,.face::after{box-shadow:inset 0 0 0 1px var(--hair)}.mini{box-shadow:none}
 .bot:has(:checked){box-shadow:inset 0 0 0 2.5px var(--tint)}.medal{box-shadow:inset 0 0 0 1px #ffffff8c,0 1px 0 #00000052}
 .drop>i{box-shadow:0 0 0 .5px #06313b38}.cup>:last-child{box-shadow:inset 0 0 0 1px #ffffffd1}}
-@media(prefers-reduced-transparency:reduce){.glass{background:var(--glow),var(--p1);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media(prefers-reduced-transparency:reduce){.glass{background:var(--glow),var(--p1);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.board{background:var(--glow),var(--frame,var(--p1))}}
 @media(prefers-contrast:more){.glass{background:var(--p1);box-shadow:inset 0 0 0 2px currentColor}.glass::before{display:none}}
 @media(max-height:600px){.inside{max-height:calc(100svh - 42px)}#start{position:sticky;bottom:0;z-index:2}}
 .inside:focus,.sheet:focus{outline:none}
@@ -961,7 +961,7 @@ const quiet=()=>keys||calm.matches;
 /* what waits out of sight is hidden from screen readers at once, and closed to the keyboard when Tab is first used: inert has every style in it worked out again, just as things set off */
 const aside=(el,on)=>{el.ariaHidden=on;if(!on||keys)el.inert=on};
 addEventListener('keydown',e=>{if(e.key=='Tab')for(const el of document.querySelectorAll('main>[aria-hidden=true],#tabs[aria-hidden=true]'))el.inert=true},true);
-let raf=0,clock=0,pace=16.7,early=false; // pace: the usual time between two frames, in ms. early: something has only just set off, see roll. p.shown: how many images of p since it left its rest
+let raf=0,clock=0,pace=16.7,early=false,handed=false; // pace: the usual time between two frames, in ms. early: something has only just set off, handed: a film was made in this image, see roll. p.shown: how many images of p since it left its rest
 class Spring{
   constructor(v){this.v=this.t=v;this.d=0;this.z=1;this.r=.5}
   set(v){this.v=this.t=v;this.d=0}
@@ -976,7 +976,7 @@ function wake(p){land(p);p.shown=p.all?.some(q=>q.d)&&p.shown||0;live.add(p);wak
 function tick(t){
   // a late frame must not make the men jump: they take barely more than their usual step, then carry on
   const slow=t-clock>pace*1.6;early=[...live].some(p=>!(p instanceof Gel)&&(!p.shown||slow&&p.shown<4)); // a glass that gives is quickly painted, it holds nobody up
-  const dt=Math.min(Math.max(t-clock,0),pace*1.3);clock=t;if(dt)pace+=(dt-pace)*.2; // a slow screen is followed within a few frames
+  handed=false;const dt=Math.min(Math.max(t-clock,0),pace*1.3);clock=t;if(dt)pace+=(dt-pace)*.2; // a slow screen is followed within a few frames
   for(const p of live)p.step(dt/1000)||live.delete(p);
   for(const p of live)p.shown++;
   raf=0;clearTimeout(nap);if([...live].every(p=>p.air)){clock=0;doze()}else raf=requestAnimationFrame(tick);
@@ -997,8 +997,8 @@ function roll(p,dt,free){ // one step of p; free: nothing holds it
   if(p.air){if(where(p))return true;p.air=null;p.draw();return false}
   const go=p.move(dt);
   // the first images of what sets off from rest can take long, a page or a sheet has to be painted: a film would run out behind them, and nothing would be seen to move.
-  // So all goes by hand until they come on time, for four images at most
-  if(go&&free&&p.shown&&!early)fly(p);else p.draw();
+  // So all goes by hand until they come on time, for four images at most. And one film per image: two at once would hold it up
+  if(go&&free&&p.shown&&!early&&!handed){handed=true;fly(p)}else p.draw();
   return go;
 }
 function fly(p){
@@ -1798,7 +1798,7 @@ const PIECES=[
 ['N','Cavalier','En « L » : deux cases puis une sur le côté. La seule pièce qui saute par-dessus les autres.',reach((a,b)=>a*b==2),[[3,0],[2,2],[0,3],[2,2]]],
 ['P','Pion','Avance d’une case, ou de deux au premier coup. Il prend en diagonale.',[[2,2],[2,1]],[[2,1],[2,3]]]];
 $('cards').innerHTML=PIECES.map(([k,h,t,dots])=>`<div><article class="card glass gel"><button type="button" class="mini" style="--c:5;--h:5" aria-label="Voir bouger : ${h}">${dots.map(([x,y])=>`<u style="--x:${x};--y:${y};--d:${Math.max(Math.abs(x-2),Math.abs(y-(k=='P'?3:2)))}"></u>`).join('')}${k=='P'?'<u class="hit" style="--x:1;--y:2;--d:1"></u><u class="hit" style="--x:3;--y:2;--d:1"></u>':''}</button><div><h3>${h}</h3><span class="pts">${k=='K'?'Sans prix':WORTH[k.toLowerCase()]+(k=='P'?' point':' points')}</span><p>${t}</p></div></article></div>`).join('');
-const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){seen.unobserve(e.target);e.target.classList.add('see');e.target.run?.()}}),{threshold:.55});
+const seen=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach(({target:el},n)=>{seen.unobserve(el);setTimeout(()=>{el.classList.add('see');el.run?.()},n*70)}),{threshold:.55}); // one after the other: all at once, they would hold up an image
 document.querySelectorAll('#cards .mini').forEach((el,n)=>{
   const[k,,,,stops]=PIECES[n],p=new Man(el,k);let tm;
   if(k=='P')for(const x of[1,3])new Man(el,'p').set(x,2);
