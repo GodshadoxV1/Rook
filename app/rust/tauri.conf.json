@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Rook",
+  "version": "1.0.0",
+  "identifier": "io.github.godshadoxv1.rook",
+  "build": {
+    "frontendDist": ["../../index.html", "../../stockfish.js", "../../stockfish-licence.txt", "../../mesure.js", "../../icon-64.png", "../../icon-180.png"]
+  },
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": {
+    "active": true,
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "category": "BoardGame",
+    "shortDescription": "Jeu d’échecs",
+    "macOS": { "minimumSystemVersion": "13.1", "signingIdentity": "-" },
+    "windows": { "nsis": { "languages": ["French", "English"] } }
+  }
+}

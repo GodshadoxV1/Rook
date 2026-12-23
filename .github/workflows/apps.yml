@@ -1,0 +1,102 @@
+# The two programs, built where they run. A tag v… puts them in a release
+name: Applications
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: ['app/**', '.github/workflows/apps.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: universal-apple-darwin, made: 'dmg/*.dmg', name: Rook-rust-mac.dmg }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, made: 'nsis/*.exe', name: Rook-rust-windows.exe }
+    defaults: { run: { shell: bash, working-directory: app/rust } }
+    steps:
+      - uses: actions/checkout@v5
+      - if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            app/rust/target
+          key: rust-${{ matrix.target }}-${{ hashFiles('app/rust/Cargo.lock') }}
+      - run: cargo test --locked
+      - run: npx --yes @tauri-apps/cli@2.13.1 build --target ${{ matrix.target }} --ci -- --locked
+      - run: mkdir -p ../../out && cp target/${{ matrix.target }}/release/bundle/${{ matrix.made }} ../../out/${{ matrix.name }}
+      - if: runner.os == 'macOS'
+        run: |
+          app=$(ls -d target/${{ matrix.target }}/release/bundle/macos/*.app); codesign --verify --deep --strict "$app"; lipo -archs "$app/Contents/MacOS/"*
+          open "$app"
+      - if: runner.os == 'Windows'
+        run: (./target/${{ matrix.target }}/release/rook.exe &)
+      - run: java ../Essai.java 15 ../../essai-${{ runner.os }}.png
+      - uses: actions/upload-artifact@v4
+        with: { name: 'essai-rust-${{ runner.os }}', path: 'essai-*.png' }
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.name }}', path: 'out/*', compression-level: 0 }
+
+  java:
+    name: Java, ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, jdk: 17, maven: -Pancien, name: Rook-java-ancien-mac.dmg }
+          - { os: macos-latest, jdk: 21, maven: -Dsystem=macosx-arm64, name: Rook-java-mac.dmg }
+          - { os: windows-latest, jdk: 21, maven: -Dsystem=windows-amd64, name: Rook-java-windows.exe }
+    defaults: { run: { shell: bash, working-directory: app/java } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '${{ matrix.jdk }}', cache: maven, cache-dependency-path: app/java/pom.xml }
+      - run: mvn -B -q package ${{ matrix.maven }} && java -ea -cp target/classes:target/test-classes RookTest || java -ea -cp "target/classes;target/test-classes" RookTest
+      - name: jpackage
+        run: |
+          common=(--name Rook --app-version 1.0.0 --vendor Rook --description "Jeu d’échecs" --input target/app --main-jar rook-1.0.0.jar --main-class Rook
+            --add-modules java.desktop,java.logging,java.management,java.naming,jdk.unsupported,jdk.crypto.ec
+            --jlink-options '--strip-debug --no-header-files --no-man-pages'
+            --java-options '-Drook.pages=$APPDIR')
+          if [ $RUNNER_OS = macOS ]; then
+            for p in sun.awt sun.lwawt sun.lwawt.macosx; do common+=(--java-options "--add-opens=java.desktop/$p=ALL-UNNAMED"); done
+            jpackage --type app-image "${common[@]}" --icon ../rust/icons/icon.icns --mac-package-identifier io.github.godshadoxv1.rook.java --dest target
+            codesign --verify --deep --strict target/Rook.app
+            for f in target/Rook.app/Contents/MacOS/Rook target/Rook.app/Contents/runtime/Contents/Home/lib/server/libjvm.dylib; do echo "$f"; otool -l "$f" | grep -E "minos|version [0-9]+\." ; done
+            jpackage --type dmg --name Rook --app-version 1.0.0 --app-image target/Rook.app --dest ../../out
+            open target/Rook.app
+          else
+            jpackage --type exe "${common[@]}" --icon ../rust/icons/icon.ico --win-per-user-install --win-menu --win-shortcut --win-upgrade-uuid 6f1d3c1e-5b0e-4a37-9d55-6b8b9b1f0c21 --dest ../../out
+            jpackage --type app-image "${common[@]}" --icon ../rust/icons/icon.ico --dest target
+            (./target/Rook/Rook.exe &)
+          fi
+          mv ../../out/* ../../out/${{ matrix.name }}
+      - run: java ../Essai.java 45 ../../essai-${{ runner.os }}.png
+      - uses: actions/upload-artifact@v4
+        with: { name: 'essai-${{ matrix.name }}', path: 'essai-*.png' }
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.name }}', path: 'out/*', compression-level: 0 }
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [rust, java]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { pattern: 'Rook-*', path: out, merge-multiple: true }
+      - run: gh release create ${{ github.ref_name }} out/* --title "Rook ${{ github.ref_name }}" --notes-file app/LISEZMOI.md
+        env: { GH_TOKEN: '${{ github.token }}' }
