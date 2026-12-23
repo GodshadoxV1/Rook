@@ -1,6 +1,6 @@
 import java.nio.file.Path;
 
-/** Run with: java -ea -cp target/classes:target/test-classes RookTest */
+/** Run with: java -ea -cp "target/test-classes:target/app/*" RookTest */
 public final class RookTest {
     public static void main(String[] args) {
         assert Rook.data("Mac OS X", "/Users/a", null).equals(Path.of("/Users/a/Library/Application Support/Rook"));

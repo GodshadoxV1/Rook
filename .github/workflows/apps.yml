@@ -63,7 +63,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '${{ matrix.jdk }}', cache: maven, cache-dependency-path: app/java/pom.xml }
-      - run: mvn -B -q package ${{ matrix.maven }} && java -ea -cp target/classes:target/test-classes RookTest || java -ea -cp "target/classes;target/test-classes" RookTest
+      - run: mvn -B -q package ${{ matrix.maven }}
+      - run: java -ea -cp "target/test-classes${{ runner.os == 'Windows' && ';' || ':' }}target/app/*" RookTest
       - name: jpackage
         run: |
           common=(--name Rook --app-version 1.0.0 --vendor Rook --description "Jeu d’échecs" --input target/app --main-jar rook-1.0.0.jar --main-class Rook
