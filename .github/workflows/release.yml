@@ -1,5 +1,5 @@
 # A tag v… puts in a release the programs already built, for each system those of the last run that made, installed and opened them all.
-# A system without any is left out: a later tag brings it
+# A system without any is left out: running this again once it has one adds it to the same release
 name: Release
 on:
   push:
@@ -23,4 +23,5 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$system.zip"
             unzip "$system.zip" -d out
           done
-          gh release create "$GITHUB_REF_NAME" out/* --title "Rook ${GITHUB_REF_NAME#v}" --notes-file app/LISEZMOI.md
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Rook ${GITHUB_REF_NAME#v}" --notes-file app/LISEZMOI.md
+          gh release upload "$GITHUB_REF_NAME" out/* --clobber
