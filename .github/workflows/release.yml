@@ -23,5 +23,6 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$system.zip"
             unzip "$system.zip" -d out
           done
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "Rook ${GITHUB_REF_NAME#v}" --notes-file app/LISEZMOI.md
+          text=(--title "Rook ${GITHUB_REF_NAME#v}" --notes-file app/LISEZMOI.md)
+          gh release create "$GITHUB_REF_NAME" --verify-tag "${text[@]}" || gh release edit "$GITHUB_REF_NAME" "${text[@]}" # it is there already when made by hand on the site, or to be completed
           gh release upload "$GITHUB_REF_NAME" out/* --clobber
