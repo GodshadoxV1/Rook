@@ -1708,14 +1708,17 @@ for(const id in doors){
 for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(drawer.near){drawer.near=false;wake(drawer)}});
 addEventListener('resize',()=>{if(sheet.matches('.live')&&!drawer.near)lay();drawer.a=drawer.b=null;land(drawer)});
 $('shut').onclick=scrim.onclick=()=>shut();
-// a button that moves between the touch and the release gets no click from the browser: it is given one here
-let tap=null;
-addEventListener('pointerdown',e=>{const el=e.isPrimary&&e.pointerType!='mouse'&&e.target.closest?.('button,label');tap=el?{el,x:e.clientX,y:e.clientY}:null},true);
+// under a finger a button acts at the release, without the click of the browser: Safari on iOS sends none when the touch has made
+// something appear, as the sheet drawn beforehand, nor when the button has moved. Its click, if it comes all the same, is dropped
+let tap=null,done=-1e4,mine=false;
+addEventListener('pointerdown',e=>{done=-1e4;const el=e.isPrimary&&e.pointerType!='mouse'&&e.target.closest?.('button,label');tap=el?{el,x:e.clientX,y:e.clientY}:null},true);
 addEventListener('pointercancel',()=>tap=null,true);
 addEventListener('pointerup',e=>{const t=tap;tap=null;
-  if(!t||!e.isPrimary||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||!t.el.isConnected||t.el.disabled||document.elementFromPoint(e.clientX,e.clientY)?.closest('button,label'))return;
-  t.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+  if(!t||!e.isPrimary||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||!t.el.isConnected||t.el.disabled)return;
+  const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('button,label');if(hit&&(hit!=t.el||hit.matches('label')))return; // on another one, nothing. The labels keep their click
+  done=e.timeStamp;mine=true;try{t.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:e.clientX,clientY:e.clientY}))}finally{mine=false}
 });
+addEventListener('click',e=>{if(!mine&&e.isTrusted&&e.timeStamp-done<700){done=-1e4;e.preventDefault();e.stopImmediatePropagation()}},true);
 sheet.onclose=()=>{if(drawer.p.t)drawer.go(0)};
 addEventListener('keydown',e=>{if(!drawer.p.t||sheet.open)return;if(e.key=='Escape')shut();if(e.key=='Tab')sheet.showModal()});
 sheet.addEventListener('pointerdown',e=>{
