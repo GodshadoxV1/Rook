@@ -1,11 +1,11 @@
 # The two programs, built and opened where they run: one machine for each system, as Macs are scarce.
-# A tag v… puts the files already built from that commit in a release. A tag essai… builds a commit again
+# A tag essai… builds a commit again. The release is made by release.yml, from what this has built
 name: Applications
 on:
   push:
     branches: [main]
-    tags: ['v*', 'essai*']
-    paths: ['app/**', '.github/workflows/apps.yml']
+    tags: ['essai*']
+    paths: ['app/**', '!app/LISEZMOI.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -15,7 +15,6 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
     name: ${{ matrix.system }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -87,16 +86,3 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'Rook-${{ matrix.system }}', path: app/out, compression-level: 0 }
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    permissions: { contents: write, actions: read }
-    env: { GH_TOKEN: '${{ github.token }}' }
-    steps:
-      - uses: actions/checkout@v5
-      - run: |
-          run=$(gh run list --workflow apps.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq '.[0].databaseId')
-          gh run download "$run" --pattern 'Rook-*' --dir out
-          ls -l out/*/*
-          gh release create "$GITHUB_REF_NAME" out/*/* --title "Rook ${GITHUB_REF_NAME#v}" --notes-file app/LISEZMOI.md

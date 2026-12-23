@@ -1,0 +1,22 @@
+# A tag v… puts the programs already built in a release
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - run: |
+          read -r run sha < <(gh run list --workflow apps.yml --status success --limit 1 --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
+          git diff --exit-code --stat "$sha" -- . ':!*.md' ':!.github' # they must hold the tagged pages: if not, a tag essai… builds them first
+          gh run download "$run" --pattern 'Rook-*' --dir out
+          ls -l out/*/*
+          gh release create "$GITHUB_REF_NAME" out/*/* --title "Rook ${GITHUB_REF_NAME#v}" --notes-file app/LISEZMOI.md
