@@ -1,4 +1,5 @@
-# A tag v… puts the programs already built in a release
+# A tag v… puts in a release the programs already built, for each system those of the last run that made, installed and opened them all.
+# A system without any is left out: a later tag brings it
 name: Release
 on:
   push:
@@ -15,8 +16,11 @@ jobs:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
       - run: |
-          read -r run sha < <(gh run list --workflow apps.yml --status success --limit 1 --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
-          git diff --exit-code --stat "$sha" -- . ':!*.md' ':!.github' # they must hold the tagged pages: if not, a tag essai… builds them first
-          gh run download "$run" --pattern 'Rook-*' --dir out
-          ls -l out/*/*
-          gh release create "$GITHUB_REF_NAME" out/*/* --title "Rook ${GITHUB_REF_NAME#v}" --notes-file app/LISEZMOI.md
+          for system in Mac Windows; do
+            read -r id sha < <(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Rook-$system&per_page=1" --jq '.artifacts[0] | "\(.id) \(.workflow_run.head_sha)"')
+            if [ "$id" = null ]; then echo "::warning::$system: nothing built"; continue; fi
+            git diff --exit-code --stat "$sha" -- . ':!*.md' ':!.github' ':!app/essai.sh' # it must hold the tagged pages. If not, a tag essai… builds them first
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$system.zip"
+            unzip "$system.zip" -d out
+          done
+          gh release create "$GITHUB_REF_NAME" out/* --title "Rook ${GITHUB_REF_NAME#v}" --notes-file app/LISEZMOI.md
