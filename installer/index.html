@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installer Rook</title>
+<link rel="icon" type="image/png" sizes="64x64" href="../icon-64.png">
+<style>
+/* plain CSS and JavaScript: this page must also work in the Safari of macOS 10.13 */
+@font-face{font-family:Inter;src:url(../inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--back:#e9ebf1;--card:#fff;--ink:#16171b;--soft:#565a66;--fill:#1c1e24;--onfill:#fff;--line:#00000014}
+@media(prefers-color-scheme:dark){:root{--back:#121318;--card:#1f2128;--ink:#f3f4f7;--soft:#a9adba;--fill:#f3f4f7;--onfill:#16171b;--line:#ffffff1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--back);color:var(--ink);font:17px/1.5 Inter,-apple-system,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:48px 20px}
+header{text-align:center;margin-bottom:28px}header img{width:88px;height:88px;border-radius:20px}
+h1{font-size:34px;line-height:1.1;letter-spacing:-.02em;margin:14px 0 6px}h2{font-size:21px;line-height:1.25;margin:0 0 4px}
+p{margin:0}.soft{color:var(--soft)}
+section{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;margin-top:16px}
+.get{display:block;width:100%;margin:18px 0;padding:15px 20px;border:0;border-radius:99px;background:var(--fill);color:var(--onfill);font:600 17px/1.3 Inter,-apple-system,"Segoe UI",sans-serif;text-align:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.get:active{opacity:.8}.get:disabled{opacity:.7;cursor:default}
+.get:focus-visible,a:focus-visible{outline:3px solid #c08a1e;outline-offset:3px}
+ol{margin:0;padding-left:24px}li{margin-top:7px}
+a{color:inherit}nav{text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<header><img src="../icon-180.png" alt=""><h1>Installer Rook</h1><p class="soft" id="say">Choisir son ordinateur.</p></header>
+
+<section id="windows">
+<h2>Windows 10 ou 11</h2><p class="soft">3 Mo</p>
+<a class="get" href="Rook-rust-windows.exe" download>Télécharger pour Windows</a>
+<ol><li>Ouvrir le fichier téléchargé.</li><li>Si un écran bleu s’affiche : « Informations complémentaires », puis « Exécuter quand même ».</li><li>Suivre l’installation, puis lancer Rook.</li></ol>
+</section>
+
+<section id="mac">
+<h2>Mac récent</h2><p class="soft">macOS 13.1 ou plus, puce Apple ou Intel. 9 Mo</p>
+<a class="get" href="Rook-rust-mac.dmg" download>Télécharger pour Mac</a>
+<ol><li>Ouvrir le fichier téléchargé, puis glisser Rook dans Applications.</li><li>Ouvrir Rook, puis fermer le message d’avertissement.</li><li>Dans Réglages Système, Confidentialité et sécurité : « Ouvrir quand même ». Sur macOS 13 et 14 : clic droit sur Rook, puis « Ouvrir ».</li></ol>
+</section>
+
+<section id="ancien">
+<h2>Ancien Mac</h2><p class="soft">Mac Intel, à partir de macOS 10.13. 150 Mo</p>
+<button class="get" type="button" id="join">Télécharger pour ancien Mac</button>
+<ol><li>Garder cette page ouverte jusqu’à la fin du téléchargement.</li><li>Ouvrir le fichier, puis glisser Rook Java dans Applications.</li><li>Clic droit sur Rook Java, puis « Ouvrir », deux fois si besoin.</li></ol>
+</section>
+
+<nav><p class="soft">La version de macOS est dans le menu Pomme, « À propos de ce Mac ».<br>L’avertissement s’affiche car Rook n’est pas signé par un compte développeur payant.</p><p style="margin-top:14px"><a href="../">Jouer dans le navigateur</a></p></nav>
+</main>
+<script>
+(function(){
+var ua=navigator.userAgent,say=document.getElementById('say'),safari=/Version\/(\d+)/.exec(ua),phone=/iPhone|iPad|Android/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+var mine=phone?'':/Windows/.test(ua)?'windows':/Mac OS X/.test(ua)?(/OS X 10[_.]1[1-4]/.test(ua)||(safari&&safari[1]<16)?'ancien':'mac'):'';
+if(phone)say.textContent='Ouvrir cette page sur un ordinateur Windows ou Mac.';
+if(mine){var box=document.getElementById(mine);box.parentNode.insertBefore(box,document.querySelector('section'));say.textContent='La version pour cet ordinateur est en premier.'}
+
+// GitHub takes no file over 100 MB: this one is in four parts, put together here
+var button=document.getElementById('join'),label=button.textContent,name='Rook-java-ancien-mac.dmg',size=153114841;
+button.onclick=function(){
+  var parts=[],had=0;button.disabled=true;
+  function fail(){button.disabled=false;button.textContent='Échec du téléchargement. Réessayer'}
+  function next(){
+    if(parts.length==4){
+      var all=new Blob(parts,{type:'application/octet-stream'});if(all.size!=size)return fail();
+      var a=document.createElement('a'),url=URL.createObjectURL(all);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url)},60000);button.disabled=false;button.textContent=label;return}
+    var x=new XMLHttpRequest();x.open('GET',name+'.'+parts.length);x.responseType='blob';
+    x.onprogress=function(e){button.textContent='Téléchargement : '+Math.min(99,Math.floor((had+e.loaded)/size*100))+' %'};
+    x.onload=function(){if(x.status!=200)return fail();had+=x.response.size;parts.push(x.response);next()};
+    x.onerror=fail;x.send()}
+  next()}
+})()
+</script>
+</body>
+</html>

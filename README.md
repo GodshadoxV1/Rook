@@ -10,13 +10,7 @@ Les parties et le classement restent dans le navigateur : effacer ses données l
 
 ## Application
 
-| Ordinateur | Rust | Java |
-|---|---|---|
-| Mac Apple ou Intel, macOS 13.1 ou plus | [Rook-rust-mac.dmg](https://github.com/GodshadoxV1/rook/releases/latest/download/Rook-rust-mac.dmg) | [Rook-java-mac.dmg](https://github.com/GodshadoxV1/rook/releases/latest/download/Rook-java-mac.dmg) (Apple seulement) |
-| Ancien Mac Intel, à partir de macOS 10.13 | | [Rook-java-ancien-mac.dmg](https://github.com/GodshadoxV1/rook/releases/latest/download/Rook-java-ancien-mac.dmg) |
-| Windows 10 ou 11, 64 bits | [Rook-rust-windows.exe](https://github.com/GodshadoxV1/rook/releases/latest/download/Rook-rust-windows.exe) | [Rook-java-windows.exe](https://github.com/GodshadoxV1/rook/releases/latest/download/Rook-java-windows.exe) |
-
-Les programmes ne sont pas signés : la première ouverture demande une confirmation, décrite dans [app/LISEZMOI.md](app/LISEZMOI.md).
+**[Installer Rook](https://godshadoxv1.github.io/rook/installer/)** : Windows 10 ou 11, Mac à partir de macOS 13.1, anciens Mac Intel à partir de macOS 10.13. La page donne la marche à suivre.
 
 Construire soi-même : `npx @tauri-apps/cli build` dans `app/rust`, ou `app/java/paquet.sh`. Le détail par système est dans [.github/workflows/apps.yml](.github/workflows/apps.yml).
 

@@ -590,6 +590,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <fieldset><legend class="sr">Avis</legend><span class="cap" aria-hidden="true">Avis</span><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="live" id="live-yes" value="yes" checked>En direct</label><label class="it"><input type="radio" name="live" id="live-no" value="no">À la fin</label></div></div></fieldset>
 <fieldset id="motion" hidden><legend class="sr">Animations</legend><span class="cap" aria-hidden="true">Animations</span><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="motion" id="motion-less" value="less" checked>Réduites</label><label class="it"><input type="radio" name="motion" id="motion-full" value="full">Complètes</label></div></div></fieldset>
 <p class="fine" id="engine">Stockfish démarre…</p>
+<p class="fine app" hidden><a href="https://godshadoxv1.github.io/rook/installer/" target="_blank" rel="noopener">Installer l’application</a> sur Windows ou Mac.</p>
 </div>
 <div class="set" data-for="sum">
 <div class="end"><strong id="result"></strong><span id="gain"></span><p id="why"></p></div>
@@ -633,6 +634,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <dt>Ta8#</dt><dd>La tour va en a8 : échec et mat.</dd>
 <dt>O-O</dt><dd>Petit roque. O-O-O est le grand.</dd>
 </dl><p>R roi, D dame, T tour, F fou, C cavalier.</p></div>
+<p class="fine app" hidden><a href="https://godshadoxv1.github.io/rook/installer/" target="_blank" rel="noopener">Installer l’application</a> sur Windows ou Mac.</p>
 <p class="fine">Les adversaires, les indices et le bilan utilisent <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish 19</a>, un moteur d’échecs libre sous <a href="stockfish-licence.txt" target="_blank">licence GPL v3</a>.</p>
 </section>
 </main>
@@ -642,6 +644,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <script>
 (()=>{ // a function, not a mere block: Safari before 17.4 loses the names declared in a block this long
 const $=i=>document.getElementById(i),root=document.documentElement;
+if(location.protocol=='https:'&&matchMedia('(hover:hover)').matches)for(const p of document.querySelectorAll('.app'))p.hidden=false; // neither in the programs themselves nor on a phone
 
 /* ---------- rules and search. Self-contained: a Web Worker runs the same source ---------- */
 function engine(){
