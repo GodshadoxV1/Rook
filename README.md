@@ -1,26 +1,10 @@
 # Rook
 
-Jeu d'échecs dans le navigateur, sans installation ni compte.
-
-- Six adversaires joués par Stockfish, d'environ 400 à plus de 3000 Elo, ou deux joueurs sur le même écran.
-- Avis sur chaque coup en direct, bilan de partie, relecture, classement Elo.
-- Huit jeux de pièces, dont trois de style anime, dix plateaux, thèmes clair et sombre.
-
-Les parties et le classement restent dans le navigateur : effacer ses données les supprime.
+Jeu d'échecs dans le navigateur, sans compte.
 
 ## Application
 
 **[Installer Rook](https://godshadoxv1.github.io/rook/installer/)** : Windows 10 ou 11, Mac à partir de macOS 13.1, anciens Mac Intel à partir de macOS 10.13. La page donne la marche à suivre.
-
-Construire soi-même : `npx @tauri-apps/cli build` dans `app/rust`, ou `app/java/paquet.sh`. Le détail par système est dans [.github/workflows/apps.yml](.github/workflows/apps.yml).
-
-## Lancer en local
-
-```bash
-python3 -m http.server 8000
-```
-
-Puis ouvrir <http://localhost:8000>. Test des règles du jeu : `node test.mjs`.
 
 ## Licences
 
