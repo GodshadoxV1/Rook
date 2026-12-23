@@ -305,6 +305,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .twin{position:absolute;inset:0;margin:auto}.twin>div{display:grid;justify-items:center;gap:2px}
 .frost{position:absolute;inset:0;z-index:-1;background:var(--glow),radial-gradient(110% 80% at 105% 105%,color-mix(in srgb,var(--p11) 46%,#0000),#0000 62%),radial-gradient(120% 90% at -10% 100%,color-mix(in srgb,var(--p9) 62%,#0000),#0000 70%),linear-gradient(var(--p3),var(--p5))}
 .sheet.live{visibility:visible}.live>*{will-change:transform,opacity}.live>:not(.twin){pointer-events:auto} /* drawn once, then only moved */
+@media(pointer:coarse){.sheet.bye>*{pointer-events:none!important}} /* on its way back it lets the touches through to the page */
 .sheet::backdrop{background:none;pointer-events:auto;touch-action:none}
 .sheet header{display:flex;align-items:center;justify-content:space-between;margin:2px -6px 10px 0}
 .sheet h2{margin:0}
@@ -425,6 +426,8 @@ h1{font-size:44px}.head h1{font-size:clamp(24px,2.900vw,40px)}h2{font-size:28px}
 .focus .acts{grid-area:acts}.focus:not(.over) .acts{grid-column:1/-1;justify-content:center}
 .focus .acts button{min-height:48px}
 .focus .dock{grid-template-columns:1fr 1fr;margin:0}.focus .group{--r:99px;padding:0}.focus .tile{--r:99px;border-radius:99px;flex-direction:row;gap:7px;min-height:48px;padding:0 8px;font-size:15px}
+@media(max-width:479px){.focus.over :is(.dock,.acts) svg{display:none}.focus.over .tile,.focus.over .acts button{padding:0 10px;font-size:15px}.focus.over .acts{gap:6px}} /* four buttons in one row: words only */
+@media(max-width:350px){.focus.over .tile,.focus.over .acts button{padding:0 7px;font-size:14px}}
 @media(min-width:900px),(min-width:600px) and (max-height:500px){
 .tabs{--gone:-140%}
 .focus .play{--b:max(270px,min(100vw - 420px,100svh - 126px));max-width:none;gap:12px 28px;align-content:stretch;grid-template:"x stage say" 1fr "x stage dock" auto "x stage acts" 1fr/minmax(0,1fr) var(--b) minmax(0,1fr)}
@@ -1358,7 +1361,7 @@ async function weigh(){
     const last=log.at(-1),had=last?.kind;rate(n-1);rate(n);rate(n+1);
     if(last?.kind&&!had&&direct&&!ending())$('say').textContent+=`. ${KIND[last.kind][0]}`;
     const shown=look??log.length,left_=hist.some(h=>h.ev==null);if(judged()&&!page&&(!left_||n==shown||n==shown-1))refresh(); // the rest waits for the last one
-    if(ending()&&(n%3==0||hist.every(h=>h.ev!=null)))tally();
+    if(ending()&&(n%3==0||hist.every(h=>h.ev!=null)))if(live.has(drawer))drawer.due=true;else tally(); // not while the sheet moves
   }
   weighing=false;
 }
@@ -1623,6 +1626,7 @@ document.querySelectorAll('.three article').forEach((el,n)=>{
 });
 
 /* ---------- settings: the glass of the button opens into the sheet, and flows back into it. It can be caught at any time ---------- */
+const thumb=matchMedia('(pointer:coarse)'); // under a finger the sheet opens faster: its buttons are aimed at sooner
 const sheet=$('sheet'),scrim=$('scrim'),doors={new:'Nouvelle partie',tune:'Réglages',sum:'Bilan'},[frost,inside]=sheet.children,twin=sheet.appendChild(document.createElement('div')),beside=matchMedia('(min-width:900px) and (min-height:501px)'),above=matchMedia('(min-width:900px),(min-width:600px) and (max-height:500px)');
 let door=$('tune');twin.ariaHidden=true; // the glass that grows is a copy of the button; the sheet shows up in it. door: the button it came out of
 const drawer={all:[new Spring(0),new Spring(0),new Spring(0)],get p(){return this.all[0]},get w(){return this.all[1]},get y(){return this.all[2]},grab:null,near:false,home:true, // p: height and place, w: width, from 0, the button, to 1, the sheet. y: how far the finger pulls it, in px. T: how far its top edge travels. near: the finger is on the button. a, b: where the button and the sheet are
@@ -1630,6 +1634,7 @@ const drawer={all:[new Spring(0),new Spring(0),new Spring(0)],get p(){return thi
     const held=!!this.grab||this.near,go=roll(this,dt,!held)||held;
     if(!this.p.t&&this.p.v<.06&&!this.home){this.home=true;gel(door).rebound()}
     if(go)return true;
+    if(this.due){this.due=false;tally()}
     if(!this.p.t){sheet.classList.remove('live');sheet.style.zIndex=door.style.opacity='';return false}
     return false;
   },
@@ -1644,8 +1649,8 @@ const drawer={all:[new Spring(0),new Spring(0),new Spring(0)],get p(){return thi
     put(scrim,{opacity:within(p-Math.max(y,0)/b.height*.8,0,1)*(beside.matches?0:.34)});this.T=a.top-b.top;
   },
   go(t,v=0){
-    land(this);const{p,w,y}=this;this.a=this.b=null;p.t=w.t=t;y.t=0;if(p.v<1&&v<0)p.d=w.d=-v/this.T;else if(v)y.d=v;this.home=false;scrim.classList.toggle('on',!!t);
-    p.z=t?.8:1;p.r=t?.42:.36;w.z=t?.72:1;w.r=t?.5:.3; // it rises first and spreads after; on the way back it narrows first
+    land(this);const{p,w,y}=this;this.a=this.b=null;p.t=w.t=t;y.t=0;if(p.v<1&&v<0)p.d=w.d=-v/this.T;else if(v)y.d=v;this.home=false;scrim.classList.toggle('on',!!t);sheet.classList.toggle('bye',!t);
+    const k=thumb.matches?.7:1;p.z=t?.8:1;p.r=(t?.42:.36)*k;w.z=t?.72:1;w.r=(t?.5:.3)*k; // it rises first and spreads after; on the way back it narrows first
     if(quiet()){p.set(t);w.set(t);y.set(0);keys||sheet.animate({opacity:[1-t,t]},160);this.step(0)}else wake(this);
   },
   off(){shut();for(const q of this.all)q.set(0);this.home=true;this.step(0)}}; // at once, when the page under it goes away
@@ -1703,6 +1708,14 @@ for(const id in doors){
 for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(drawer.near){drawer.near=false;wake(drawer)}});
 addEventListener('resize',()=>{if(sheet.matches('.live')&&!drawer.near)lay();drawer.a=drawer.b=null;land(drawer)});
 $('shut').onclick=scrim.onclick=()=>shut();
+// a button that moves between the touch and the release gets no click from the browser: it is given one here
+let tap=null;
+addEventListener('pointerdown',e=>{const el=e.isPrimary&&e.pointerType!='mouse'&&e.target.closest?.('button,label');tap=el?{el,x:e.clientX,y:e.clientY}:null},true);
+addEventListener('pointercancel',()=>tap=null,true);
+addEventListener('pointerup',e=>{const t=tap;tap=null;
+  if(!t||!e.isPrimary||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||!t.el.isConnected||t.el.disabled||document.elementFromPoint(e.clientX,e.clientY)?.closest('button,label'))return;
+  t.el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
+});
 sheet.onclose=()=>{if(drawer.p.t)drawer.go(0)};
 addEventListener('keydown',e=>{if(!drawer.p.t||sheet.open)return;if(e.key=='Escape')shut();if(e.key=='Tab')sheet.showModal()});
 sheet.addEventListener('pointerdown',e=>{
