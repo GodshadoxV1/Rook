@@ -444,6 +444,14 @@ h1{font-size:44px}.head h1{font-size:clamp(24px,2.900vw,40px)}h2{font-size:28px}
 @media(min-width:600px) and (max-width:780px) and (max-height:500px){.tabs svg{display:none}}
 @media(max-width:359px){#board-pick{grid-template-columns:repeat(3,minmax(0,1fr))}.swatch{height:26px}.kinds{height:58px}.pair .wide{font-size:14px;padding:0 4px}.graph{height:56px}#side,#side+fieldset{grid-template-columns:58px 1fr}.set .it{font-size:14px}.set .it{letter-spacing:-.02em}#side+fieldset .it{font-size:13px}.orb{width:40px;height:40px}.orb svg{width:34px;height:34px}.bot{padding-block:6px 5px}[data-for=new]{gap:9px}}
 </style>
+<script>
+// Safari before 17.5 does not know light-dark(): the style sheet is rewritten with the colours of the theme in use
+if(!CSS.supports('color','light-dark(red,red)')){
+  const el=document.querySelector('style'),css=el.textContent,dark=matchMedia('(prefers-color-scheme:dark)'),part='((?:[^(),]|\\([^()]*\\))+)',pair=new RegExp('light-dark\\('+part+','+part+'\\)','g');let was;
+  const dye=()=>{const t=document.documentElement.dataset.theme||(dark.matches?'dark':'light');if(t!=was){was=t;el.textContent=css.replace(pair,t=='dark'?'$2':'$1')}};
+  dye();dark.onchange=dye;new MutationObserver(dye).observe(document.documentElement,{attributeFilter:['data-theme']});
+}
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs><defs id="bends"></defs></svg>
@@ -573,7 +581,7 @@ h1{font-size:44px}.head h1{font-size:clamp(24px,2.900vw,40px)}h2{font-size:28px}
 <div class="scrim" id="scrim"></div>
 
 <script>
-{
+(()=>{ // a function, not a mere block: Safari before 17.4 loses the names declared in a block this long
 const $=i=>document.getElementById(i),root=document.documentElement;
 
 /* ---------- rules and search. Self-contained: a Web Worker runs the same source ---------- */
@@ -1870,7 +1878,7 @@ function start(d){
     p.l.v=3.2;p.hold=wait(t)();p.draw();p.el.animate({opacity:[0,1]},{duration:240,delay:t*1000,fill:'backwards'});wake(p)});
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-}
+})();
 </script>
 </body>
 </html>
