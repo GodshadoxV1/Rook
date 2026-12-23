@@ -441,6 +441,13 @@ h1{font-size:44px}.head h1{font-size:clamp(24px,2.900vw,40px)}h2{font-size:28px}
 .man svg{transition:translate .3s var(--spring)}.man.mine:not(.held):hover svg{translate:0 -3.5%}}
 :where([data-calm]){*,::before,::after{transition-property:opacity,color,background-color!important}
 .sq::before{transition-property:opacity,background!important}.sq::after{transform:none;transition-property:opacity,--none,inset,background,box-shadow!important}}
+/* phones: no live blur and no soft shadow on what moves. Both are worked out again for every image, and measured to be what holds Safari up most */
+@media(pointer:coarse){
+.tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background-image:var(--glow),linear-gradient(var(--bar),var(--bar)),linear-gradient(var(--bar),var(--bar))}
+.glass{box-shadow:inset 0 0 0 .5px var(--hair),0 1px 0 var(--shade)}
+.orb{box-shadow:inset 0 0 0 1px #ffffff80}.disc,.swatch{box-shadow:inset 0 0 0 1px #ffffffb3}.seg,.strip::before,.mini::before,.face::after{box-shadow:inset 0 0 0 1px var(--hair)}.mini{box-shadow:none}
+.bot:has(:checked){box-shadow:inset 0 0 0 2.5px var(--tint)}.medal{box-shadow:inset 0 0 0 1px #ffffff8c,0 1px 0 #00000052}
+.drop>i{box-shadow:0 0 0 .5px #06313b38}.cup>:last-child{box-shadow:inset 0 0 0 1px #ffffffd1}}
 @media(prefers-reduced-transparency:reduce){.glass{background:var(--glow),var(--p1);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media(prefers-contrast:more){.glass{background:var(--p1);box-shadow:inset 0 0 0 2px currentColor}.glass::before{display:none}}
 @media(max-height:600px){.inside{max-height:calc(100svh - 42px)}#start{position:sticky;bottom:0;z-index:2}}
@@ -1851,7 +1858,7 @@ for(const t of['pointerup','pointercancel','lostpointercapture'])main.addEventLi
 const fold={m:new Spring(0),y:0,run:0,end:0,when:0,
   step(dt){land(tabs);const go=this.m.step(dt),m=tabs.m=this.m.v;tabs.el.style.width=m?`${tabs.W+8-(tabs.W-tabs.H)*m}px`:'';tabs.draw();if(!go)bend(true);return go},
   to(t){
-    if(t==this.m.t||t&&above.matches)return;
+    if(t==this.m.t||t&&(above.matches||thumb.matches))return; // under a finger the bar keeps its size: its width would be laid out again at each image of the scroll
     this.m.t=t;this.m.z=t?1:.76;this.m.r=.44;tabs.copy.children[tabs.i].classList.toggle('bare',!!t);bend(false);
     if(quiet()){this.m.set(t);this.step(0)}else wake(this);
   },
@@ -1908,6 +1915,7 @@ function start(d){
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 })();
+if(location.search=='?mesure')document.head.append(Object.assign(document.createElement('script'),{src:'mesure.js'})); // times the animations on the device itself
 </script>
 </body>
 </html>
