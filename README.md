@@ -18,7 +18,7 @@ Les parties et le classement restent dans le navigateur : effacer ses données l
 
 Les programmes ne sont pas signés : la première ouverture demande une confirmation, décrite dans [app/LISEZMOI.md](app/LISEZMOI.md).
 
-Construire soi-même : `npx @tauri-apps/cli build` dans `app/rust`, ou `mvn package` dans `app/java`. Le détail par système est dans [.github/workflows/apps.yml](.github/workflows/apps.yml).
+Construire soi-même : `npx @tauri-apps/cli build` dans `app/rust`, ou `app/java/paquet.sh`. Le détail par système est dans [.github/workflows/apps.yml](.github/workflows/apps.yml).
 
 ## Lancer en local
 
