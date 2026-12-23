@@ -163,9 +163,9 @@ if(!m||m=='marbre')for(const c of'wb')for(const k of'pnbrqk')new Image().src=`ma
 html{overscroll-behavior-y:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;background:var(--p2)}
 /* where the scrollbar takes room, on Windows for one, the whole page would jump aside when the tabs change: a floating one replaces it */
 .thumb{display:none}
-.bars{scrollbar-gutter:stable}
-@supports(animation-timeline:scroll()){.bars{scrollbar-gutter:auto;scrollbar-width:none}
-.bars .thumb{display:block;position:fixed;z-index:25;right:0;top:4px;width:16px;height:22vh;opacity:0;animation:thumb linear both;animation-timeline:scroll(root);touch-action:none}}
+.bars{scrollbar-width:none}.bars::-webkit-scrollbar{display:none} /* the second one for Safari before 18 */
+.bars .thumb{display:block;position:fixed;z-index:25;right:0;top:4px;width:16px;height:22vh;opacity:0;touch-action:none}
+@supports(animation-timeline:scroll()){.bars .thumb{animation:thumb linear both;animation-timeline:scroll(root)}}
 .thumb::after{content:"";position:absolute;inset:0 4px 0 6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 34%,#0000);transition:background .2s}.thumb:hover::after,.thumb:active::after{background:color-mix(in srgb,var(--ink) 58%,#0000)}
 @keyframes thumb{from{opacity:1}to{opacity:1;transform:translateY(calc(78vh - 8px))}}
 html,body{overscroll-behavior-y:contain} /* elastic edges, but no pull-to-refresh where the browser allows to refuse it */
@@ -2005,7 +2005,10 @@ addEventListener('resize',()=>{if(innerWidth!=across){across=innerWidth;chill()}
 const tabs=new Lens($('tabs'),i=>{if(i==page)scrollTo({top:0,behavior:quiet()?'instant':'smooth'});else{show(i);location.hash=PAGES[i]}},[.12,.34]);
 { // do scrollbars take room here?
   const probe=document.body.appendChild(document.createElement('div')),bar=$('thumb');probe.style.cssText='position:absolute;width:50px;height:50px;overflow:scroll;visibility:hidden';
-  root.classList.toggle('bars',probe.offsetWidth>probe.clientWidth);probe.remove();
+  const bars=probe.offsetWidth>probe.clientWidth;root.classList.toggle('bars',bars);probe.remove();
+  if(bars&&!CSS.supports('animation-timeline:scroll()')){ // Safari before 26: it does not follow the page by itself
+    const follow=()=>{const far=root.scrollHeight-innerHeight;bar.style.opacity=+(far>0);bar.style.transform=`translateY(${far>0?scrollY/far*(innerHeight*.78-8):0}px)`};
+    for(const t of['scroll','resize'])addEventListener(t,follow);new ResizeObserver(follow).observe(document.body)}
   let from=null;bar.onpointerdown=e=>{from=[e.clientY,scrollY];bar.setPointerCapture(e.pointerId)};bar.onlostpointercapture=()=>from=null;
   bar.onpointermove=e=>{if(from)scrollTo({top:from[1]+(e.clientY-from[0])*(root.scrollHeight-innerHeight)/(innerHeight*.78-8),behavior:'instant'})};
 }
