@@ -9,7 +9,7 @@ if [ "$(uname)" = Darwin ]; then
   rm -rf "$app" "$data"; mkdir "$data"
   hdiutil attach -nobrowse -quiet "$1"
   cp -R "/Volumes/$2/$2.app" /Applications/
-  hdiutil detach -quiet "/Volumes/$2"
+  hdiutil detach -quiet -force "/Volumes/$2" # still mounted, it would be tried in place of the next one
   codesign --verify --deep --strict "$app"
   open "$app"
 else
@@ -21,10 +21,11 @@ fi
 # and closes it: nothing to close means that it did not hold
 if [ "$(uname)" = Darwin ]; then
   pkill -f "$app/Contents/MacOS/"
-  needed=$(find "$app" "$data" -type f \( -name '*.dylib' -o -perm +111 \) -exec otool -l {} \; |
-    awk '$1 == "cmd" { c = $2 } c == "LC_BUILD_VERSION" && $1 == "minos" || c == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2 }' | sort -V | tail -1)
+  # "jcef Helper (GPU)" and its like are left out: otool takes brackets for a member of an archive, and they are copies of "jcef Helper"
+  needed=$(find "$app" "$data" -type f \( -name '*.dylib' -o -perm +111 \) ! -name '*(*' -exec otool -arch all -l {} \; |
+    awk '/^\// { f = $0 } $1 == "cmd" { c = $2 } c == "LC_BUILD_VERSION" && $1 == "minos" || c == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2, f }' | sort -V | tail -1)
   echo "macOS $needed needed, $5 announced"
-  [ "$(printf '%s\n' "$needed" "$5" | sort -V | tail -1)" = "$5" ]
+  [ "$(printf '%s\n' "${needed%% *}" "$5" | sort -V | tail -1)" = "$5" ]
 else
   taskkill //F //IM "$2.exe"
   du -sh "$LOCALAPPDATA/$2"

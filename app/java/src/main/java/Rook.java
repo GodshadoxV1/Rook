@@ -111,7 +111,8 @@ public final class Rook {
             if (step == EnumProgress.EXTRACTING) SwingUtilities.invokeLater(() -> note.setText("Première ouverture : préparation de Rook…"));
         });
         // no welcome dialog of the browser. And macOS would ask for the password of the session, for cookies the game has not
-        builder.addJcefArgs("--no-first-run", "--use-mock-keychain");
+        // and this Chromium would call Google at each start, then download parts of a browser: the game needs no network, it gets none
+        builder.addJcefArgs("--no-first-run", "--use-mock-keychain", "--disable-component-update", "--host-resolver-rules=MAP * ~NOTFOUND");
         CefSettings settings = builder.getCefSettings();
         settings.windowless_rendering_enabled = false;
         settings.cache_path = data.resolve("jeu").toString(); // the game in progress, the ranking and the settings
