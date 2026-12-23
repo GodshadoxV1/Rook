@@ -1,4 +1,4 @@
-# The two programs, built and opened where they run: one machine for each system, as Macs are scarce.
+# The two programs, built and opened where they run.
 # A tag essai… builds a commit again. The release is made by release.yml, from what this has built
 name: Applications
 on:
@@ -22,49 +22,43 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { system: Mac, os: macos-latest, target: universal-apple-darwin, made: 'dmg/*.dmg', rust: Rook-rust-mac.dmg, java: Rook-java-mac.dmg, maven: -Dsystem=macosx-arm64 }
-          - { system: Windows, os: windows-latest, target: x86_64-pc-windows-msvc, made: 'nsis/*.exe', rust: Rook-rust-windows.exe, java: Rook-java-windows.exe, maven: -Dsystem=windows-amd64 }
+          # GitHub has few Macs with an Apple chip, and drops a job that has waited for one for a quarter of an hour: only what cannot be made elsewhere asks for one.
+          # Old Macs: the Java of Liberica still starts on macOS 10.12, most others want 11
+          - { system: Mac-Intel, os: macos-15-intel, rust: Rook-rust-mac.dmg, target: universal-apple-darwin, made: 'dmg/*.dmg', java: Rook-java-ancien-mac.dmg, maven: -Pancien, jdk: 17, from: liberica, macos: '10.13', wait: 150 }
+          - { system: Mac-Apple, os: macos-latest, java: Rook-java-mac.dmg, maven: -Dsystem=macosx-arm64, jdk: 21, from: temurin, macos: '13.1', wait: 60 }
+          - { system: Windows, os: windows-latest, rust: Rook-rust-windows.exe, target: x86_64-pc-windows-msvc, made: 'nsis/*.exe', java: Rook-java-windows.exe, maven: -Dsystem=windows-amd64, jdk: 21, from: temurin, wait: 60 }
     defaults: { run: { shell: bash, working-directory: app } }
     steps:
       - uses: actions/checkout@v5
       - run: mkdir out vues && echo "EYE=${JAVA_HOME:-$(/usr/libexec/java_home)}/bin/java" >> $GITHUB_ENV # the Java of the machine, which may look at the screen
 
-      - if: runner.os == 'macOS'
+      - if: matrix.system == 'Mac-Intel'
         run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
-      - uses: actions/cache@v4
+      - if: matrix.rust
+        uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
             app/rust/target
-          key: rust-${{ matrix.target }}-${{ hashFiles('app/rust/Cargo.lock') }}
+          key: rust-${{ matrix.system }}-${{ hashFiles('app/rust/Cargo.lock') }}
       - name: Rust
+        if: matrix.rust
         working-directory: app/rust
         run: |
           cargo test --locked
           npx --yes @tauri-apps/cli@2.13.1 build --target ${{ matrix.target }} --ci -- --locked
           cp target/${{ matrix.target }}/release/bundle/${{ matrix.made }} ../out/${{ matrix.rust }}
-      - run: ./essai.sh out/${{ matrix.rust }} Rook 15 rust 13.1
+      - if: matrix.rust
+        run: ./essai.sh out/${{ matrix.rust }} Rook 15 rust 13.1
 
-      # Macs are scarce: whatever fails, the rest is tried as well
-      # old Macs: an Intel program, made and opened here through Rosetta. The Java of Liberica still starts on macOS 10.12, most others want 11
-      - if: runner.os == 'macOS' && !cancelled()
-        uses: actions/setup-java@v5
-        with: { distribution: liberica, java-version: 17, architecture: x64, cache: maven, cache-dependency-path: app/java/pom.xml }
-      - name: Java, anciens Mac
-        if: runner.os == 'macOS' && !cancelled()
-        run: |
-          arch -x86_64 /usr/bin/true || sudo softwareupdate --install-rosetta --agree-to-license
-          java/paquet.sh Rook-java-ancien-mac.dmg -Pancien
-      - if: runner.os == 'macOS' && !cancelled()
-        run: ./essai.sh out/Rook-java-ancien-mac.dmg "Rook Java" 150 java-ancien 10.13
-
+      # whatever has failed, the other program is tried as well
       - if: ${{ !cancelled() }}
         uses: actions/setup-java@v5
-        with: { distribution: temurin, java-version: 21, cache: maven, cache-dependency-path: app/java/pom.xml }
+        with: { distribution: '${{ matrix.from }}', java-version: '${{ matrix.jdk }}', cache: maven, cache-dependency-path: app/java/pom.xml }
       - if: ${{ !cancelled() }}
         run: java/paquet.sh ${{ matrix.java }} ${{ matrix.maven }}
       - if: ${{ !cancelled() }}
-        run: ./essai.sh out/${{ matrix.java }} "Rook Java" 60 java 13.1
+        run: ./essai.sh out/${{ matrix.java }} "Rook Java" ${{ matrix.wait }} java ${{ matrix.macos }}
 
       - if: always()
         uses: actions/upload-artifact@v4
