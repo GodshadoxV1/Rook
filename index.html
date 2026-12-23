@@ -435,8 +435,8 @@ button.mini:focus-visible{outline:3px solid var(--tint);outline-offset:3px}
 .edge span{display:none}
 .play{max-width:1280px;gap:14px 34px;grid-template:"stage head" auto "stage ask" auto "stage log" minmax(120px,1fr) "stage dock" auto/auto minmax(320px,1fr)}
 .stage{margin:0;width:clamp(290px,min(54vw,100svh - 226px),760px)}
-.dock,.log{margin-top:0}.ask{grid-area:ask;position:relative;inset:auto;padding:8px 8px 8px 16px}
-.log{contain:size}#moves{max-height:none;min-height:0}#mane{width:min(76%,68cqh,330px);right:-1%;bottom:-3%}.log:has(.none:not([hidden])) #mane{opacity:1}
+.dock,.log{margin-top:0}.ask{grid-area:ask;position:relative;inset:auto;padding:8px 8px 8px 16px}.ask p{flex-basis:130px}
+.log{container-type:size}#moves{max-height:none;min-height:0}#mane{width:min(76%,100cqh - 70px,330px);right:-1%;bottom:-3%}.log:has(.none:not([hidden])) #mane{opacity:1}
 fieldset{grid-template-columns:88px 1fr;align-items:center}}
 @media(min-width:900px) and (min-height:501px){
 h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px}.head h1 .pc{display:block;width:46px;height:46px;margin:-3px 0 0 -5px}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #mark{filter:invert(.94)}}:root[data-theme=dark] #mark{filter:invert(.94)} /* the black rook turns white in the dark */
