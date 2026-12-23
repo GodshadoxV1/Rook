@@ -417,8 +417,8 @@ h1{font-size:44px}.head h1{font-size:clamp(24px,2.900vw,40px)}h2{font-size:28px}
 
 /* ---------- focus: the game alone. The buttons for what comes next only show once it is over ---------- */
 /* « Quitter » can lie right where the tabs are: on their way in or out, they do not take its click */
-.tabs{transition:translate .5s var(--spring),opacity .3s,visibility 0s,pointer-events 0s .35s;transition-behavior:allow-discrete}
-.focus .tabs{translate:0 var(--gone,140%);opacity:0;visibility:hidden;pointer-events:none;transition-delay:0s,0s,.5s,0s}
+.tabs{transition:translate .5s var(--spring),opacity .3s,pointer-events 0s .35s;transition-behavior:allow-discrete}
+.focus .tabs{translate:0 var(--gone,140%);opacity:0;pointer-events:none;transition-delay:0s}
 .focus :is(.edge,h1,.log,.ask,#flip,#tune,#tip),.focus:not(.over) .dock{display:none}
 .focus .play{--b:max(280px,min(100vw - 12px,100svh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-width:calc(var(--b) + 12px);min-height:100svh;padding:calc(10px + env(safe-area-inset-top)) 6px calc(12px + env(safe-area-inset-bottom));gap:10px 8px;align-content:center;grid-template:"say say" auto "stage stage" auto "dock acts" auto/minmax(0,1fr) auto}
 .focus .head{display:contents}.focus #status{grid-area:say;text-align:center}
@@ -765,15 +765,22 @@ class Spring{
     this.set(this.t);return false;
   }
 }
-function wake(p){land(p);p.shown=p.all?.some(q=>q.d)&&p.shown||0;live.add(p);raf||=requestAnimationFrame(t=>{clock=t-pace;tick(t)})}
+function wake(p){land(p);p.shown=p.all?.some(q=>q.d)&&p.shown||0;live.add(p);wakeUp()}
 function tick(t){
   // a late frame must not make the men jump: they take barely more than their usual step, then carry on
   const slow=t-clock>pace*1.6;early=[...live].some(p=>!(p instanceof Gel)&&(!p.shown||slow&&p.shown<4)); // a glass that gives is quickly painted, it holds nobody up
   const dt=Math.min(Math.max(t-clock,0),pace*1.3);clock=t;if(dt)pace+=(dt-pace)*.2; // a slow screen is followed within a few frames
   for(const p of live)p.step(dt/1000)||live.delete(p);
   for(const p of live)p.shown++;
-  raf=live.size?requestAnimationFrame(tick):0;
+  raf=0;clearTimeout(nap);if([...live].every(p=>p.air)){clock=0;doze()}else raf=requestAnimationFrame(tick);
 }
+/* once the browser plays everything by itself, the script looks in now and then only: called at each image, it would have the page worked out again for nothing, and that is what makes images late */
+let nap=0;
+function doze(){nap=live.size?setTimeout(()=>{
+  if(raf)return; // clock is 0: where() then goes by the image the browser is at, not by the last one of the script
+  for(const p of live)p.step(0)||live.delete(p);
+  if([...live].every(p=>p.air))doze();else wakeUp()},32):0}
+const wakeUp=()=>raf||=requestAnimationFrame(t=>{clock=t-pace;tick(t)});
 
 /* Once the finger lets go, the whole course of a spring is known. It is worked out at once and handed to the browser, which plays it apart
    from the work of the page: nothing the script does can hold it up, and an iPhone shows it at the full rate of its screen, twice what a script gets.
@@ -793,11 +800,13 @@ function fly(p){
   do shoot();while(p.move(1/60));
   shoot();p.draw(); // the last image is already in place under the film
   const now=document.timeline.currentTime; // dated from the image in hand: left to start by itself, it would stand still for an image or two first
-  p.air={path,films:[...films].map(([el,f])=>{const a=el.animate(f,(path.length-1)*1000/60);a.startTime=now;return a})};where(p);
+  // what stays the same all along is left out: an animation without effect is not taken over by the browser, and holds the page awake at every image
+  for(const[el,f]of films){for(const k in f)if(f[k].every(v=>v==f[k][0]))delete f[k];if(!Object.keys(f).length)films.delete(el)}
+  p.air={path,t:now,films:[...films].map(([el,f])=>{const a=el.animate(f,(path.length-1)*1000/60);a.startTime=now;return a})};where(p);
 }
 function where(p,ahead){ // sets the springs as they are on the film: on the image in hand, for the next step to start from there, or a little further. False once it is over
-  const now=performance.now(),at=ahead!=null?now+ahead:now-clock<pace*1.5?clock:now; // after a hold-up the film has moved on without us
-  const{path,films:[{startTime:t}]}=p.air,i=t==null?0:within((at-t)*.06,0,path.length-1),n=Math.floor(i),a=path[n],b=path[n+1]??a;
+  const now=performance.now(),at=ahead!=null?now+ahead:now-clock<pace*1.5?clock:clock?now:document.timeline.currentTime; // after a hold-up the film has moved on without us
+  const{path,t}=p.air,i=within((at-t)*.06,0,path.length-1),n=Math.floor(i),a=path[n],b=path[n+1]??a;
   p.all.forEach((q,j)=>{q.v=a[j][0]+(b[j][0]-a[j][0])*(i-n);q.d=a[j][1]+(b[j][1]-a[j][1])*(i-n)});
   return i<path.length-1;
 }
@@ -1542,7 +1551,7 @@ $('again').onclick=()=>{shut();begin(game,solo()&&!flip)}; // the other colour t
 $('other').onclick=()=>{drawer.off();unfold($('new'))};
 for(const[id,to]of[['ask-full','motion-full'],['ask-less','motion-less']])$(id).onclick=()=>{const el=$(to);if(el.checked)el.onchange();else el.click()};
 // all of them look the same once turned
-for(const[id,deg]of[['new',90],['undo',-360],['flip',180],['tip',360]])$(id).addEventListener('click',()=>twirl($(id).firstElementChild,deg,deg<0?.9:.55));
+for(const[id,deg]of[['undo',-360],['flip',180],['tip',360]])$(id).addEventListener('click',()=>twirl($(id).firstElementChild,deg,deg<0?.9:.55));
 const chosen=seg=>[...seg.querySelectorAll('input')].findIndex(e=>e.checked);
 const segs=[...document.querySelectorAll('.seg')].map(seg=>{const l=new Lens(seg,i=>{seg.querySelectorAll('input')[i].click();l.set(chosen(seg))},[.09,.3]);seg.addEventListener('change',()=>l.set(chosen(seg)));return l});
 for(const el of document.querySelectorAll('input[name=motion]')){
@@ -1668,7 +1677,7 @@ function zen(on,now=quiet()){
     ghost.style.cssText=`position:fixed;margin:0;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;pointer-events:none`;
     document.body.append(ghost);ghost.animate({opacity:[1,0]},{duration:200,easing:'ease-out',fill:'forwards'}).onfinish=()=>ghost.remove();
   }
-  root.classList.toggle('focus',on);stage.style.transform='';scrollTo({top:0,behavior:'instant'});fold.still();crest();
+  root.classList.toggle('focus',on);$('tabs').inert=on;stage.style.transform='';scrollTo({top:0,behavior:'instant'});fold.still();crest();
   wide=layer.clientWidth;arrange({snap:true});refresh(); // measured before the board is sent back to where it was
   if(now){for(const q of zoom.all)q.set(0);zoom.step(0);if(!keys)els[0].animate({opacity:[0,1]},240);return}
   const b=stage.getBoundingClientRect();zoom.W=b.width;
@@ -1679,7 +1688,8 @@ function zen(on,now=quiet()){
 $('zen').onclick=()=>page||zen(!root.matches('.focus')); // or its page is already leaving
 addEventListener('keydown',e=>{if(e.key=='Escape'&&sel<0&&root.matches('.focus'))zen(false)},true); // a first press lets go of the chosen man
 let watch=null; // on Android, the back gesture closes the sheet as well
-function shut(v){watch?.destroy();watch=null;drawer.go(0,v);if(sheet.open)sheet.close()}
+function shut(v){setTimeout(()=>{for(const g of live)if(g instanceof Gel&&inside.contains(g.el))g.off()}); // what was pressed in there is on its way out: its bounce would go on behind
+  watch?.destroy();watch=null;drawer.go(0,v);if(sheet.open)sheet.close()}
 function lay(){
   const r=door.getBoundingClientRect(),H=innerHeight,W=root.clientWidth; // on a wide screen it opens right where the button is, and nothing else is dimmed
   sheet.style.inset=beside.matches?`auto ${within(W-Math.max(root.matches('.focus')?W:r.right,$('p-jouer').querySelector('.log').getBoundingClientRect().left+sheet.offsetWidth),8,W-sheet.offsetWidth-8)}px ${within(door.id=='sum'?H-sheet.offsetHeight-$('p-jouer').querySelector('.log').getBoundingClientRect().top:H-r.bottom,8,Math.max(8,H-sheet.offsetHeight-8))}px auto`:'';
