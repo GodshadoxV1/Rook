@@ -19,5 +19,5 @@ Les programmes ne sont pas signés par un compte développeur payant : le systè
 - **macOS 14 et moins** : clic droit sur Rook, « Ouvrir », puis « Ouvrir ».
 - **Windows** : « Informations complémentaires », puis « Exécuter quand même ».
 
-La version Java prépare son moteur à la première ouverture, ce qui prend quelques secondes.
+La version Java prépare son moteur à la première ouverture : quelques secondes, et environ 600 Mo une fois installée.
 La partie, le classement et les réglages restent sur l’ordinateur. Ils ne sont pas partagés avec le site.
