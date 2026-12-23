@@ -9,6 +9,7 @@ Rook en application : le même jeu que le site, sans connexion.
 | Windows 10 ou 11, 64 bits | `Rook-java-windows.exe` (Java, 210 Mo) | Chromium fourni |
 
 En cas de doute, prendre la version Rust. La version Java affiche exactement la même image partout.
+Les deux peuvent être installées côte à côte : elles s’appellent Rook et Rook Java.
 
 ## Première ouverture
 

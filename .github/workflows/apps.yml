@@ -22,8 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { system: Mac, os: macos-latest, target: universal-apple-darwin, made: 'dmg/*.dmg', rust: Rook-rust-mac.dmg, java: Rook-java-mac.dmg -Dsystem=macosx-arm64 }
-          - { system: Windows, os: windows-latest, target: x86_64-pc-windows-msvc, made: 'nsis/*.exe', rust: Rook-rust-windows.exe, java: Rook-java-windows.exe -Dsystem=windows-amd64 }
+          - { system: Mac, os: macos-latest, target: universal-apple-darwin, made: 'dmg/*.dmg', rust: Rook-rust-mac.dmg, java: Rook-java-mac.dmg, maven: -Dsystem=macosx-arm64 }
+          - { system: Windows, os: windows-latest, target: x86_64-pc-windows-msvc, made: 'nsis/*.exe', rust: Rook-rust-windows.exe, java: Rook-java-windows.exe, maven: -Dsystem=windows-amd64 }
     defaults: { run: { shell: bash, working-directory: app } }
     steps:
       - uses: actions/checkout@v5
@@ -43,42 +43,34 @@ jobs:
           cargo test --locked
           npx --yes @tauri-apps/cli@2.13.1 build --target ${{ matrix.target }} --ci -- --locked
           cp target/${{ matrix.target }}/release/bundle/${{ matrix.made }} ../out/${{ matrix.rust }}
-      - name: Rust, ouvert
-        working-directory: app/rust/target/${{ matrix.target }}/release
-        run: |
-          if [ $RUNNER_OS = macOS ]; then
-            codesign --verify --deep --strict bundle/macos/Rook.app; lipo -archs bundle/macos/Rook.app/Contents/MacOS/*
-            open bundle/macos/Rook.app
-          else (./rook.exe &); fi
-      - run: |
-          "$EYE" Essai.java 15 vues/rust.png
-          [ $RUNNER_OS = macOS ] && pkill -f Rook.app/Contents/MacOS/ || taskkill //F //IM rook.exe || true
+      - run: ./essai.sh out/${{ matrix.rust }} Rook 15 rust
 
+      # Macs are scarce: whatever fails, the rest is tried as well
       # old Macs: an Intel program, made and opened here through Rosetta
-      - if: runner.os == 'macOS'
+      - if: runner.os == 'macOS' && !cancelled()
         uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17, architecture: x64, cache: maven, cache-dependency-path: app/java/pom.xml }
       - name: Java, anciens Mac
-        if: runner.os == 'macOS'
+        if: runner.os == 'macOS' && !cancelled()
         run: |
           arch -x86_64 /usr/bin/true || sudo softwareupdate --install-rosetta --agree-to-license
           java/paquet.sh Rook-java-ancien-mac.dmg -Pancien
-          open java/target/Rook.app
-      - if: runner.os == 'macOS'
+      - if: runner.os == 'macOS' && !cancelled()
         run: |
-          "$EYE" Essai.java 90 vues/java-ancien.png
-          pkill -f Rook.app/Contents/MacOS/ || true
-          sleep 3; rm -rf ~/Library/Application\ Support/Rook
+          ./essai.sh out/Rook-java-ancien-mac.dmg "Rook Java" 90 java-ancien
+          rm -rf ~/Library/Application\ Support/io.github.godshadoxv1.rook.java
 
-      - uses: actions/setup-java@v5
+      - if: ${{ !cancelled() }}
+        uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21, cache: maven, cache-dependency-path: app/java/pom.xml }
-      - name: Java
+      - if: ${{ !cancelled() }}
+        run: java/paquet.sh ${{ matrix.java }} ${{ matrix.maven }}
+      - if: ${{ !cancelled() }}
         run: |
-          java/paquet.sh ${{ matrix.java }}
-          if [ $RUNNER_OS = macOS ]; then open java/target/Rook.app; else (./java/target/Rook/Rook.exe &); fi
-      - run: |
-          "$EYE" Essai.java 60 vues/java.png
-          [ $RUNNER_OS != macOS ] || find ~/Library/Application\ Support/Rook -name libjcef.dylib -exec otool -l {} + | grep -E "minos|version [0-9]+\." # the oldest macOS this Chromium starts on
+          ./essai.sh out/${{ matrix.java }} "Rook Java" 60 java
+          if [ $RUNNER_OS = macOS ]; then
+            find ~/Library/Application\ Support/io.github.godshadoxv1.rook.java -name libjcef.dylib -exec otool -l {} + | grep -E "minos|version [0-9]+\." # the oldest macOS this Chromium starts on
+          else du -sh "$LOCALAPPDATA"/*ook*; fi
 
       - if: always()
         uses: actions/upload-artifact@v4

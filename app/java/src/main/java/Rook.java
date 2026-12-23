@@ -41,9 +41,10 @@ public final class Rook {
 
     /** Where the system wants a program to keep its files. */
     static Path data(String system, String user, String local) {
-        if (system.startsWith("Mac")) return Path.of(user, "Library", "Application Support", "Rook");
-        if (system.startsWith("Windows") && local != null) return Path.of(local, "Rook");
-        return Path.of(user, ".local", "share", "rook");
+        String name = "io.github.godshadoxv1.rook.java";
+        if (system.startsWith("Mac")) return Path.of(user, "Library", "Application Support", name);
+        if (system.startsWith("Windows") && local != null) return Path.of(local, name);
+        return Path.of(user, ".local", "share", name);
     }
 
     /** The pages packed with the program. Any other address belongs in a browser. */
@@ -103,7 +104,9 @@ public final class Rook {
 
     private static void open(JFrame window, JLabel note, Path pages, Path data) throws Exception {
         CefAppBuilder builder = new CefAppBuilder();
-        builder.setInstallDir(data.resolve("chromium").toFile());
+        // on Windows, beside the program, which takes it away when it is removed. On a Mac, nothing may be added to a program
+        Path home = System.getProperty("os.name").startsWith("Windows") ? pages : data;
+        builder.setInstallDir(home.resolve("chromium").toFile());
         builder.setProgressHandler((step, percent) -> {
             if (step == EnumProgress.EXTRACTING) SwingUtilities.invokeLater(() -> note.setText("Première ouverture : préparation de Rook…"));
         });
