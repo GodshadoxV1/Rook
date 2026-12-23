@@ -187,12 +187,12 @@ button{all:unset;box-sizing:border-box;cursor:pointer;user-select:none;-webkit-u
    One blurred shadow for each, the glows are gradients: with four, Safari took so long to paint a page that it missed the start of its own motion */
 .glass{--glow:linear-gradient(color-mix(in srgb,var(--hi) 34%,#0000),color-mix(in srgb,var(--hi) 8%,#0000) 10px,#0000 21px),linear-gradient(to top,color-mix(in srgb,var(--hi2) 36%,#0000),color-mix(in srgb,var(--hi2) 9%,#0000) 11px,#0000 23px);
 position:relative;border-radius:var(--r,26px);background:var(--glow),var(--glass);box-shadow:inset 0 0 0 .5px var(--hair),inset 0 -9px 14px -11px light-dark(#06313b4d,#fff3),0 12px 26px -12px var(--shade)}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from -50deg,#fff0,var(--hi) 7%,var(--hi) 15%,#fff0 31%,#bff3ff4d 42%,var(--hi2) 55%,var(--hi2) 63%,#ffd9c24d 74%,#fff0 86%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.glass::before{content:"";position:absolute;inset:0;border-radius:var(--r,26px);padding:1.5px;background:conic-gradient(from -50deg,#fff0,var(--hi) 7%,var(--hi) 15%,#fff0 31%,#bff3ff4d 42%,var(--hi2) 55%,var(--hi2) 63%,#ffd9c24d 74%,#fff0 86%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 @media(pointer:coarse){.glass::before{padding:0;background:none;mask:none;box-shadow:inset 1px 1.5px 1px -.5px var(--hi),inset -1px -1.5px 1px -.5px var(--hi2)}} /* phones: the same rim as a shadow. The masked gradient above is painted again at each frame that moves, and halves their number in Safari */
 /* light that spreads from the finger, and goes along with a mouse */
-.lit{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.lit{position:absolute;inset:0;border-radius:var(--r,26px);overflow:hidden;pointer-events:none} /* never « inherit » here: under a film it has the children worked out again at each image, and Chromium then starts their own films over and over */
 .lit i{position:absolute;width:200px;height:200px;margin:-100px;background:radial-gradient(closest-side,light-dark(#ffffffe6,#ffffff5c),light-dark(#ffffff80,#ffffff2e) 45%,#fff0);opacity:0}
-@supports(corner-shape:squircle){.card,.tile,.frost{corner-shape:squircle;border-radius:calc(var(--r,26px)*1.45)}:is(.card,.tile,.frost)::before,:is(.card,.tile)>.lit{corner-shape:inherit}}
+@supports(corner-shape:squircle){.card,.tile,.frost,:is(.card,.tile,.frost)::before,:is(.card,.tile)>.lit{corner-shape:squircle;border-radius:calc(var(--r,26px)*1.45)}}
 
 /* the pages lie in one cell: one comes in over the other without either being laid out or painted again */
 main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:relative;overflow-y:clip}
@@ -244,7 +244,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 #status{font-weight:500;font-size:17px;line-height:1.35}body:not(.focus) #status{display:none}
 .stage{grid-area:stage;justify-self:center;width:min(100% + 20px,clamp(var(--least,300px),100svh - var(--chrome,302px) - env(safe-area-inset-top) - env(safe-area-inset-bottom),680px));margin-inline:-10px}
 .dock{grid-area:dock;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr);gap:10px;margin-top:2px}
-.group{--r:24px;display:flex;padding:3px}.group>.tile{flex:1;min-height:52px;border-radius:21px}
+.group{--r:24px;display:flex;padding:3px}.group>.tile{flex:1;min-height:52px}.group>.tile,.group .lit{border-radius:21px}
 .log{grid-area:log;margin-top:8px}
 
 .acts{display:flex;gap:8px;grid-area:1/2}
@@ -320,7 +320,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .wait>svg{animation:breathe .5s ease-in-out infinite alternate}
 .gel.main,.twin.main{background:var(--glow),linear-gradient(color-mix(in oklab,var(--fill) 92%,#fff),var(--fill));color:var(--onfill)}
 .knob{--r:99px;position:relative;border-radius:99px;display:grid;place-items:center;width:44px;height:44px}.knob:disabled{cursor:default}.knob:disabled>*{opacity:.35}
-.choose{position:absolute;z-index:20;--r:22px;display:flex;width:50%;padding:3px;background:var(--glow),linear-gradient(var(--p3),var(--p5))}.choose button{flex:1;position:relative;border-radius:19px;min-height:44px}.choose .pc{display:block;width:100%}
+.choose{position:absolute;z-index:20;--r:22px;display:flex;width:50%;padding:3px;background:var(--glow),linear-gradient(var(--p3),var(--p5))}.choose button{--r:19px;flex:1;position:relative;border-radius:19px;min-height:44px}.choose .pc{display:block;width:100%}
 .wide{--r:99px;display:grid;place-items:center;min-height:52px;font-size:18px;font-weight:650;letter-spacing:-.01em}
 
 .log{overflow:hidden;display:flex;flex-direction:column;padding:8px 14px 14px 18px}
@@ -459,16 +459,15 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 
 @property --b{syntax:'*';inherits:false} /* nothing below reads it: it must not have everything below worked out again */
 /* ---------- focus: the game alone. The buttons for what comes next only show once it is over ---------- */
-/* « Quitter » can lie right where the tabs are: on their way in or out, they do not take its click */
-.tabs{transition:translate .5s var(--spring),opacity .3s,pointer-events 0s .35s;transition-behavior:allow-discrete}
-.focus .tabs{translate:0 var(--gone,140%);opacity:0;pointer-events:none;transition-delay:0s}
+.tabs{transition:translate .5s var(--spring),opacity .3s}
+.focus .tabs{translate:0 var(--gone,140%);opacity:0;pointer-events:none}
 .focus :is(.edge,h1,.log,.ask,#flip,#tune,#tip),html:not(.over) .focus .dock{display:none}
 .focus .play{--b:max(280px,min(100vw - 12px,100svh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-width:calc(var(--b) + 12px);min-height:100svh;padding:calc(10px + env(safe-area-inset-top)) 6px calc(12px + env(safe-area-inset-bottom));gap:10px 8px;align-content:center;grid-template:"say say" auto "stage stage" auto "dock acts" auto/minmax(0,1fr) auto}
 .focus .head{display:contents}.focus #status{grid-area:say;text-align:center}
 .focus .stage{width:100%;margin:0}
 .focus .acts{grid-area:acts}html:not(.over) .focus .acts{grid-column:1/-1;justify-content:center}
 .focus .acts .gel{min-height:48px} /* no tag names here: every button of the page, the 64 squares too, would be worked out again */
-.focus .dock{grid-template-columns:1fr 1fr;margin:0}.focus .group{--r:99px;padding:0}.focus .tile{--r:99px;border-radius:99px;flex-direction:row;gap:7px;min-height:48px;padding:0 8px;font-size:15px}
+.focus .dock{grid-template-columns:1fr 1fr;margin:0}.focus .group{--r:99px;padding:0}.focus .group .lit{border-radius:99px}.focus .tile{--r:99px;border-radius:99px;flex-direction:row;gap:7px;min-height:48px;padding:0 8px;font-size:15px}
 @media(max-width:479px){.over .focus :is(.dock,.acts) .ico{display:none}.over .focus .tile,.over .focus .acts .gel{padding:0 10px;font-size:15px}.over .focus .acts{gap:6px}} /* four buttons in one row: words only */
 @media(max-width:350px){.over .focus .tile,.over .focus .acts .gel{padding:0 7px;font-size:14px}}
 @media(min-width:900px),(min-width:600px) and (max-height:500px){
@@ -1127,7 +1126,7 @@ class Gel{
   leave(){this.over=false;if(!this.held)this.rest()}
   press(e){
     this.size();this.held=true;this.s.t=+!calm.matches;this.shine(1);this.el.style.willChange='transform';this.aim(e);
-    const next=e.pointerType!='mouse'?[]:[...this.el.parentNode.children].filter(n=>n!=this.el&&n.matches('.gel')).map(gel),light=(e,o)=>{for(const g of next){if(o!=null){g.size();g.shine(o)}g.mx=e.clientX-g.L;g.my=e.clientY-g.T;wake(g)}};
+    const next=e.pointerType!='mouse'?[]:[...this.el.parentNode.children].filter(n=>n!=this.el&&n.matches('.gel')&&n.offsetWidth).map(gel),light=(e,o)=>{for(const g of next){if(o!=null){g.size();g.shine(o)}g.mx=e.clientX-g.L;g.my=e.clientY-g.T;wake(g)}};
     light(e,.7);
     const move=e=>{this.aim(e);light(e)};
     const end=unpress=e=>{unpress=null;this.held=false;if(e?.type=='pointerup')this.pulse();this.rest();for(const g of next)g.rest();removeEventListener('pointermove',move);for(const t of['pointerup','pointercancel'])removeEventListener(t,end)};
@@ -1878,13 +1877,14 @@ function zen(on,now=quiet()){
   if(document.body.matches('.focus')==on)return;
   if(sheet.matches('.live'))drawer.off();if(drag)letGo();sel=-1;land(zoom);
   const a=stage.getBoundingClientRect(),[head,dock,log]=['.head','.dock','.log'].map(q=>els[0].querySelector(q));
-  document.body.classList.toggle('focus',on);aside($('tabs'),on);stage.style.transform='';scrollTo({top:0,behavior:'instant'});fold.still();crest();
+  document.body.classList.toggle('focus',on);aside($('tabs'),on);if(!on){const s=$('tabs').style;s.pointerEvents='none';setTimeout(()=>s.pointerEvents='',350)} // « Quitter » can lie right where the tabs are: on their way back they do not take its click
+  stage.style.transform='';scrollTo({top:0,behavior:'instant'});fold.still();crest();
   wide=layer.clientWidth;arrange({snap:true});refresh(); // measured before the board is sent back to where it was
   if(now){for(const q of zoom.all)q.set(0);zoom.step(0);if(!keys)els[0].animate({opacity:[0,1]},240);return}
-  const b=stage.getBoundingClientRect();zoom.W=b.width;
+  const b=stage.getBoundingClientRect(),shown=(on?[$('status'),$('zen').parentNode,dock]:[head,dock,log]).filter(el=>el.offsetWidth);zoom.W=b.width; // a film on what is hidden would keep the page awake at every image
   [a.left+a.width/2-b.left-b.width/2,a.top+a.height/2-b.top-b.height/2,a.width-b.width].forEach((v,i)=>{zoom.all[i].v=v});
   stage.style.willChange='transform';zoom.draw();wake(zoom);
-  for(const el of on?[$('status'),$('zen').parentNode,dock]:[head,dock,log])el.animate({opacity:[0,1]},{duration:320,delay:90,easing:'ease-out',fill:'backwards'});
+  for(const el of shown)el.animate({opacity:[0,1]},{duration:320,delay:90,easing:'ease-out',fill:'backwards'});
 }
 $('zen').onclick=()=>page||zen(!document.body.matches('.focus')); // or its page is already leaving
 addEventListener('keydown',e=>{if(e.key=='Escape'&&sel<0&&document.body.matches('.focus'))zen(false)},true); // a first press lets go of the chosen man
@@ -2095,8 +2095,8 @@ function start(d){
   recall();dress();think();refresh();arrange({snap:true});wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();weigh();
   setTimeout(()=>fish.load(),900);setTimeout(develop,1500); // once the page has arrived
   if(calm.matches)return;
-  // the page arrives: its rows rise one after the other, then the men are set down
-  const rise=(el,from,delay)=>el.animate({opacity:[0,1],transform:[from,'none']},{duration:760,delay,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+  // the page arrives: its rows rise one after the other, then the men are set down. Each film is let go at its end: Chromium keeps it otherwise, and then plays no later transition of the same element by itself
+  const rise=(el,from,delay)=>el.animate({opacity:[0,1],transform:[from,'none']},{duration:760,delay,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}).onfinish=e=>e.target.cancel();
   rows[page].filter(el=>el.getBoundingClientRect().top<innerHeight).forEach((el,j)=>rise(el,'translateY(56px) scale(.96)',j*70));rise(tabs.el,`translateY(${above.matches?-80:96}px) scale(.9)`,160);
   if(!page&&!log.length)men.forEach(p=>{ // back rank first
     const t=.12+(Math.abs(p.x.v-3.5)+(p.y.v>3.5?7-p.y.v:p.y.v)*2.4)*.035;
