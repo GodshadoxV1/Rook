@@ -1548,7 +1548,7 @@ function comment(n){
 const LOW=100,NEW=250,VOL=.09,UNIT=173.7178,START={r:LOW,rd:NEW,v:VOL,t:0};
 const odds=(m,q,rd=40)=>1/(1+Math.exp(-(m.r-q)/UNIT/Math.sqrt(1+3*(rd/UNIT/Math.PI)**2))); // what a player can expect against q: 1 for a win, a half for a draw
 const rust=(m,t)=>m.t?Math.min(NEW,Math.sqrt(m.rd**2+(m.v*UNIT)**2*Math.max(0,t-m.t)/864e5/4.7)):NEW; // time off makes less sure
-function rate(m,q,far,s,t){ // the same player after a game against q, known to within far, that brought s
+function rerate(m,q,far,s,t){ // the same player after a game against q, known to within far, that brought s
   const phi=rust(m,t)/UNIT,g=1/Math.sqrt(1+3*(far/UNIT/Math.PI)**2),e=odds(m,q,far),w=1/(g*g*e*(1-e)),d=w*g*(s-e),a=Math.log(m.v**2);
   const f=x=>{const z=Math.exp(x),k=phi*phi+w+z;return z*(d*d-k)/(2*k*k)-(x-a)/.25}; // .25: the square of the pace at which v may change
   let A=a,B=d*d>phi*phi+w?Math.log(d*d-phi*phi-w):a-.5;while(f(B)<0)B-=.5;
@@ -1560,7 +1560,7 @@ function replay(games){
   let m={...START,top:LOW};
   for(const g of[...games].sort((a,b)=>a.t-b.t)){
     g.d=g.e=null;if(g.u||g.m=='2p')continue;
-    const n=rate(m,g.q,g.m=='ai'?40:120,g.r,g.t);
+    const n=rerate(m,g.q,g.m=='ai'?40:120,g.r,g.t);
     g.d=Math.round(n.r)-Math.round(m.r);g.e=Math.round(n.r);m={...n,top:Math.max(m.top,n.r)}}
   return m}
 /* the steps of the ladder: from which rating, the name, the colour */
@@ -2165,7 +2165,7 @@ g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);at(e)};g.onpointermove=e=>{
 /* the sheet of a new game: nothing changes before « Commencer » */
 $('bots').innerHTML=RISE.map(i=>{const b=BOTS[i];return`<label class="bot"><input type="radio" name="lvl" id="lvl-${i}" value="${i}"${i==6?' checked':''}>${orb(i)}<b>${b.name}</b><small>${b.rank}</small></label>`}).join('');
 // what a win and a loss would change
-const bid=q=>{const[up,even,down]=[1,.5,0].map(s=>sign(Math.round(rate(mark,q,40,s,Date.now()).r)-elo()));return`Victoire ${up}, nulle ${even}, défaite ${down}. Chances : ${within(Math.round(odds(mark,q)*100),1,99)} %.`};
+const bid=q=>{const[up,even,down]=[1,.5,0].map(s=>sign(Math.round(rerate(mark,q,40,s,Date.now()).r)-elo()));return`Victoire ${up}, nulle ${even}, défaite ${down}. Chances : ${within(Math.round(odds(mark,q)*100),1,99)} %.`};
 const about=()=>{const b=BOTS[pick('lvl')],far=!tab&&pick('mode')=='net',two=!tab&&pick('mode')=='2p',waits=far&&online()&&game.host&&!game.peer;
   $('vs').hidden=!!tab;$('foes').hidden=$('side').hidden=two; // two people round one screen: nobody to choose, nor any colour
   $('foes').classList.toggle('duel',far);$('bots').inert=far;$('room').inert=!far;$('room').classList.toggle('waits',waits);$('start').textContent=!far?'Commencer':waits?'Créer un autre code':'Créer un code';if(waits)$('ticket').textContent=game.code;

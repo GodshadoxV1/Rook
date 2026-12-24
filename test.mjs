@@ -47,6 +47,8 @@ const qr=new Function(`${cut('function qr(','// end of the qr')};return qr`)();a
 // every bot has something to say in every situation
 const VOICE=new Function(`${cut('const VOICE=','\nconst MINE=')};return VOICE`)(),faces=[...page.matchAll(/\{face:'(\w+)',name/g)].map(x=>x[1]);assert.equal(faces.length,10);
 for(const f of faces){assert.deepEqual(Object.keys(VOICE[f]),Object.keys(VOICE.poussin),f);for(const[k,l]of Object.entries(VOICE[f]))for(const t of l.split('|'))assert.ok(t&&t.length<70&&!/\{(?![mpco]\})/.test(t)&&(!t.includes('{p}')||k=='prise'||k=='aie')&&(!t.includes('{o}')||k=='livre'),f+' '+k+' '+t)}
+// two functions of one name: the last one silently takes the place of the first
+const names=[...page.matchAll(/^(?:async )?function (\w+)/gm)].map(x=>x[1]);assert.deepEqual(names.filter((n,i)=>names.indexOf(n)!=i),[]);
 // the frame of a photo: it never shows past an edge, whatever the shape, the place and the size asked for
 const{frame}=new Function(`${cut('const frame=(w,h','\n// end of the frame')};return{frame}`)();
 for(const[w,h]of[[900,600],[600,900],[300,300],[900,90]])for(const z of[-1,1,1.7,9])for(const x of[-9,-.2,0,9])for(const y of[-9,.3,9]){const q=frame(w,h,{z,x,y});assert.ok(q.left>-1e-6&&q.top>-1e-6&&q.left+q.n<w+1e-6&&q.top+q.n<h+1e-6&&q.z>=1&&q.z<=4,JSON.stringify([w,h,z,x,y,q]))}
