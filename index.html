@@ -8,6 +8,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
+<script>if(window.RookApp||navigator.standalone){ // a program follows the size of its device: a narrow phone shows the page a little smaller, a large one and a tablet larger, where a browser gives every screen the same pixels
+document.documentElement.dataset.app='';const view=document.querySelector('[name=viewport]'),fit=()=>{
+  const w=outerWidth||screen.width,s=Math.min(w,screen.width,screen.height),to=s<360?360:s<=390?s:390+(s-390)*.6; // s: the short side, and not the height of the window, which a keyboard changes
+  const n=Math.max(Math.round(w*to/s),w>s&&w>=900?900:0),c=n==w?'width=device-width,initial-scale=1,viewport-fit=cover':`width=${n},initial-scale=${w/n},viewport-fit=cover`; // 900: a tablet lying down keeps its two columns
+  if(view.content!=c)view.content=c;document.documentElement.style.setProperty('--dot-px',n/w/devicePixelRatio+'px')}; // one dot of the screen: the squares of the board are a whole number of them
+fit();addEventListener('resize',fit)}</script>
 <script>{ // before anything is drawn: the board, the wallpaper and the light of last time, and the pictures of the men, asked for at once
 const d=document.documentElement.dataset,get=(k,list,first,gone=first)=>{let v;try{v=localStorage.getItem(k)}catch{}return!v?first:list.split(' ').includes(v)?v:gone};
 d.board=get('rook-board','onyx vert ruines marbre noyer azur lilas corail ardoise sable','vert');d.fond=get('rook-fond','argent polaire lagon aurore sauge ambre rose uni','argent');
@@ -162,7 +168,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .page.near{position:absolute;inset:0 0 auto;transform:translateX(100vw)} /* ready, just out of sight. main clips it: the page in hand does not get any longer for it. Only properties that children do not inherit: nothing in it is computed again */
 .page.away{content-visibility:hidden}
 @supports not (content-visibility:hidden){.page.away{display:none}}
-:root.desk .page:not(.play),:root.desk .page>:not(.six,.three,.sheet),:root.desk .page>:is(.six,.three)>*{will-change:transform} /* on a computer each row stays a picture of its own, drawn once: a page then sets off without being painted */
+:root.desk .page:not(.play),:root.desk .page>:not(.six,.three,.sheet),:root.desk .page>:is(.six,.three)>*{will-change:transform} /* Chromium: each row stays a picture of its own, drawn once: a page then sets off without being painted */
 .lead{margin-top:8px;max-width:60ch}
 .page h2{margin:34px 0 14px}
 
@@ -245,7 +251,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 @media(max-width:899px){.talks body:not(.focus) #top .disc{width:62px;height:62px;margin-block:-22px 0;transform-origin:20% 90%}}
 
 .board{--r:26px;padding:8px;background:var(--glow),var(--frame,light-dark(#ffffff7a,#ffffff24))}
-.field{position:relative;container-type:inline-size;aspect-ratio:1;margin:auto;width:100%;width:round(down,100%,8px);border-radius:18px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.field{position:relative;container-type:inline-size;aspect-ratio:1;margin:auto;width:100%;width:round(down,100%,calc(8*var(--dot-px,1px)));border-radius:18px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .face,.squares,.coords,.men{position:absolute;inset:0;border-radius:inherit}
 .face{overflow:hidden;will-change:transform;background:conic-gradient(var(--dk) 25%,var(--lt) 0 50%,var(--dk) 0 75%,var(--lt) 0) 0 0/25% 25%,var(--under)}
 .face::before,.face::after{content:"";position:absolute;inset:0;border-radius:inherit}
@@ -481,6 +487,16 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 /* ---------- focus: the game alone. The buttons for what comes next only show once it is over ---------- */
 .tabs{transition:translate .5s var(--spring),opacity .3s}
 .focus .tabs{translate:0 var(--gone,140%);opacity:0;pointer-events:none}
+/* the programs for phones and tablets: everything on one screen, and the moves take what is left, down to a single line */
+@media(max-width:899px) and (min-height:501px){
+:root[data-app]{--chrome:342px}:root[data-app].tutored{--chrome:368px}
+[data-app] body:not(.focus) .play{box-sizing:border-box;height:100svh;padding-bottom:calc(84px + env(safe-area-inset-bottom));grid-template-rows:auto auto auto minmax(0,1fr)}
+[data-app] .log{container-type:size;min-height:40px;margin-top:4px;padding-block:3px}[data-app] .bar{margin-top:5px}[data-app] #moves{min-height:0;max-height:none}
+@container(max-height:82px){[data-app] .bar{position:absolute;inset:0 0 0 auto;margin:0 6px 0 0}[data-app] .page .bar h2,[data-app] #mane{display:none}[data-app] #moves{margin-right:84px}[data-app] #moves .none{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}}}
+@media(max-width:374px){[data-app] body:not(.focus) .dock{grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:8px}}
+@media(max-width:599px) and (min-height:641px) and (max-height:700px){:root[data-app]{--chrome:302px}:root[data-app].tutored{--chrome:328px}[data-app] .tabs{height:54px;bottom:calc(6px + env(safe-area-inset-bottom))}[data-app] .tabs svg{width:22px;height:22px}[data-app] body:not(.focus) .stage{--h:36px}[data-app] .group>.tile,[data-app] .dock>.tile{min-height:46px}[data-app] body:not(.focus) .play{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
+@media(max-width:599px) and (min-height:501px) and (max-height:640px){:root[data-app]{--chrome:290px}:root[data-app].tutored{--chrome:306px}[data-app] body:not(.focus) .play{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
+
 .focus :is(.edge,h1,.log,.ask,#flip,#tune,#tip),html:not(.over) .focus .dock{display:none}
 .focus .play{--b:max(280px,min(100vw - 12px,100svh - 210px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));max-width:calc(var(--b) + 12px);min-height:100svh;padding:calc(10px + env(safe-area-inset-top)) 6px calc(12px + env(safe-area-inset-bottom));gap:10px 8px;align-content:center;grid-template:"say say" auto "stage stage" auto "dock acts" auto/minmax(0,1fr) auto}
 .focus .head{display:contents}.focus #status{grid-area:say;text-align:center}
@@ -860,7 +876,7 @@ obey();less.onchange=obey;
 const live=new Set;
 /* Chromium does not paint what is fully clear, or further out than a few steps, and shows no new image at all while something that moves is not painted: the first cards of a page
    to come in would each hold up the whole slide. There, what is about to move is painted ahead in its place, too faint to be seen. Safari does well without, and is slower with it */
-const ahead=!!navigator.userAgentData,faint=ahead?.001:0;
+const ahead=/Chrome\//.test(navigator.userAgent),faint=ahead?.001:0;
 let keys=false; // the last command came from the keyboard: the interface then changes at once. Only the men still travel, their way is the move itself
 for(const t of['keydown','pointerdown'])addEventListener(t,()=>{keys=t=='keydown'},true);
 const quiet=()=>keys||calm.matches;
@@ -1307,7 +1323,7 @@ function refresh(){
     const seen=x.kind&&judged()&&!'ex ok only'.includes(x.kind)?x.kind:'',text=x.san+seen;
     if(c.was!=text){c.was=text;c.textContent=x.san;if(seen)c.insertAdjacentHTML('beforeend',medal(seen))}
     if(c.on!=(j==n-1)){c.on=j==n-1;c.className=c.on?'cur':''}});
-  if(box.at!=n+'/'+log.length){box.at=n+'/'+log.length;const c=cells[n-1];requestAnimationFrame(()=>box.scrollTo({top:live?1e6:c?c.offsetTop-box.clientHeight/2:0,behavior:opening||calm.matches?'instant':'smooth'}))} // measured with the frame, not in the middle of the changes
+  if(box.at!=n+'/'+log.length){box.at=n+'/'+log.length;const c=cells[n-1];requestAnimationFrame(()=>box.scrollTo({top:live?1e6:c?c.offsetTop+(c.offsetHeight-box.clientHeight)/2:0,behavior:opening||calm.matches?'instant':'smooth'}))} // measured with the frame, not in the middle of the changes
   comment(n);tutor(n);chat.draw();scrawl();
   $('prev').disabled=$('back').disabled=!n;$('next').disabled=$('on').disabled=live;
   root.classList.toggle('over',!!e);$('quit').hidden=!!e||!!ex;$('sum').hidden=!e||!!ex;$('quit').disabled=!played()||online()&&!game.peer;
@@ -2417,7 +2433,7 @@ let page=0,at=[0],depth=[0,0,0,0],span=0,swipe=null; // at: the place of every p
 /* every row of a page hangs on a spring of its own: the further down it is, the later it sets off and lands. They all go with pos while a finger holds the page */
 const rows=els.map(el=>[...el.querySelectorAll(':scope>:not(.six,.three,.sheet),:scope>:is(.six,.three)>*')]),tail=Array.from({length:7},(_,j)=>{const q=new Spring(0);q.r=.52+j*.035;q.z=.88;return q});
 let lines=[]; // the rows in sight of every page on show
-root.classList.toggle('desk',ahead&&!thumb.matches);
+root.classList.toggle('desk',ahead); // on an emulated phone this divides by three to six the painting of a page that slides in
 const pager={all:[pos,...tail],was:0,
   move(dt){
     if(swipe?.on){const k=Math.exp(-dt*14);for(const q of tail)q.set(pos.v+(q.v-this.was)*k);this.was=pos.v;return true}

@@ -34,10 +34,15 @@ final class Game: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
         web.navigationDelegate = self
         web.uiDelegate = self
         web.scrollView.contentInsetAdjustmentBehavior = .never // the page leaves by itself the room of the notch
-        web.isOpaque = false
+        web.isOpaque = false // until the page is there: no white flash
         web.backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0.09, green: 0.09, blue: 0.12, alpha: 1) : UIColor(red: 0.91, green: 0.92, blue: 0.95, alpha: 1) }
         view = web
         web.load(URLRequest(url: URL(string: "rook://app/index.html")!))
+    }
+
+    /// A view one can see through is mixed with what lies behind it at every image: that is work for nothing once the page fills it
+    func webView(_ view: WKWebView, didCommit navigation: WKNavigation!) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { view.isOpaque = true }
     }
 
     /// Any address but the packed pages belongs in Safari
@@ -81,6 +86,14 @@ final class Game: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScript
             case .failure(let error): print("ESSAI KO \(error)")
             }
             fflush(stdout)
+            // then lying down, as the simulator cannot be turned from outside
+            if #available(iOS 16, *) { view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                view.evaluateJavaScript("[innerWidth, innerHeight, outerWidth, screen.width, document.querySelector('[name=viewport]').content, document.documentElement.scrollHeight].join(' ')") { said, _ in
+                    print("COUCHE \(said ?? "?")")
+                    fflush(stdout)
+                }
+            }
         }
     }
     #endif

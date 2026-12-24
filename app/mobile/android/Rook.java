@@ -35,6 +35,10 @@ public final class Rook extends Activity {
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowContentAccess(false);
+        // the page chooses its own width, to suit the screen. The size of text set in Android would enlarge the words alone, out of their buttons
+        web.getSettings().setUseWideViewPort(true);
+        web.getSettings().setLoadWithOverviewMode(true);
+        web.getSettings().setTextZoom(100);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {

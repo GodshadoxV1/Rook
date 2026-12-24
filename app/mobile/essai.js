@@ -18,6 +18,14 @@ location.hash = '#profil'; await wait(1500); $('move-make').click();
 said.code = await until(() => /^[2-9A-Z]{6}$/.test($('move-code').textContent), 30000); // the broker has answered
 said.width = document.documentElement.scrollWidth <= innerWidth;
 $('pair-x').click(); location.hash = '#jouer'; await wait(1500);
-said.screen = [innerWidth, innerHeight, devicePixelRatio];
-said.ok = ['engine', 'answer', 'kept', 'save', 'light', 'lines', 'code', 'width'].every(k => said[k]) && !said.missing.length;
+said.screen = [innerWidth, innerHeight, outerWidth, screen.width, screen.height, devicePixelRatio, getComputedStyle($('p-jouer')).paddingTop];
+const box = q => document.querySelector(q).getBoundingClientRect();
+said.fits = document.documentElement.scrollHeight <= innerHeight + 1 && (innerWidth >= 900 || box('.log').bottom <= box('#tabs').top); // the whole game on one screen, nothing under the tabs
+const root = document.documentElement, slide = async () => { const gaps = []; let last = performance.now(), on = true; // the longest waits between two images while the pages change
+  const f = t => { gaps.push(t - last); last = t; if (on) requestAnimationFrame(f) }; requestAnimationFrame(f);
+  for (const h of ['regles', 'jouer', 'profil', 'jouer']) { location.hash = h; await wait(1400) }
+  on = false; return Math.round(gaps.sort((a, b) => b - a).slice(0, 8).reduce((a, b) => a + b, 0)) };
+await slide(); // once for nothing: everything is drawn for the first time
+if (root.matches('.desk')) { said.slide = [await slide()]; root.classList.remove('desk'); said.slide.push(await slide()); root.classList.add('desk') } else said.slide = [await slide()];
+said.ok = ['engine', 'answer', 'kept', 'save', 'light', 'lines', 'code', 'width', 'fits'].every(k => said[k]) && !said.missing.length;
 return JSON.stringify(said);

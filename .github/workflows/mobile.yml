@@ -40,7 +40,11 @@ jobs:
           adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $app)
           node essai.mjs 9333 || { adb logcat -d | grep 'I chromium\|AndroidRuntime' | tail -40; adb exec-out screencap -p > vues/echec.png; exit 1; }
           sleep 40; adb exec-out screencap -p > vues/joue.png # with no graphics card, an animation takes a long time there
-          adb shell am force-stop $app; adb shell cmd uimode night yes; adb shell am start -W -n $app/.Rook; sleep 60; adb exec-out screencap -p > vues/revenu.png
+          show() { adb shell am force-stop $app; adb shell am start -W -n $app/.Rook; sleep ${2:-45}; adb exec-out screencap -p > vues/$1.png; }
+          adb shell settings put system font_scale 1.3; adb shell cmd uimode night yes; show revenu 60
+          adb shell wm size 720x1280; adb shell wm density 320; show petit
+          adb shell wm size 1600x2560; adb shell wm density 320; show tablette
+          adb shell wm size reset; adb shell wm density reset; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; show couche
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: vues-android, path: app/mobile/android/vues }
@@ -55,15 +59,18 @@ jobs:
       - run: ./paquet.sh out/Essai.app essai
       - name: Opened, played, opened again
         run: |
-          app=io.github.godshadoxv1.rook; mkdir -p vues
-          phone=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
-          xcrun simctl boot $phone; xcrun simctl bootstatus $phone -b > /dev/null
-          xcrun simctl install $phone out/Essai.app
-          (xcrun simctl launch --console $phone $app > vues/dit.txt 2>&1 &)
-          for i in $(seq 120); do grep -q ESSAI vues/dit.txt && break; sleep 2; [ $i = 15 ] && xcrun simctl io $phone screenshot vues/ouvert.png; done
-          cat vues/dit.txt; sleep 2; xcrun simctl io $phone screenshot vues/joue.png
-          grep -q '"ok":true' vues/dit.txt
-          xcrun simctl terminate $phone $app; xcrun simctl ui $phone appearance dark; xcrun simctl launch $phone $app; sleep 12; xcrun simctl io $phone screenshot vues/revenu.png
+          app=io.github.godshadoxv1.rook; mkdir -p vues; xcrun simctl list devices available | grep 'iPhone\|iPad'
+          one() { # <picture> <start of the name of the device>: plays, then again in the dark
+            phone=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('$2')][-1])")
+            xcrun simctl boot $phone; xcrun simctl bootstatus $phone -b > /dev/null; xcrun simctl install $phone out/Essai.app
+            (xcrun simctl launch --console $phone $app > vues/$1.txt 2>&1 &)
+            for i in $(seq 100); do grep -q ESSAI vues/$1.txt && break; sleep 2; done
+            xcrun simctl io $phone screenshot vues/$1.png; sleep 6; xcrun simctl io $phone screenshot vues/$1-couche.png; cat vues/$1.txt
+            grep -q '"ok":true' vues/$1.txt
+            xcrun simctl terminate $phone $app; xcrun simctl ui $phone appearance dark; xcrun simctl launch $phone $app; sleep 12; xcrun simctl io $phone screenshot vues/$1-revenu.png
+            xcrun simctl shutdown $phone
+          }
+          one petit 'iPhone SE'; one encoche 'iPhone 1'; one tablette iPad
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: vues-ios, path: app/mobile/ios/vues }
