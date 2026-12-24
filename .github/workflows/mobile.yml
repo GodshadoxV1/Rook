@@ -8,12 +8,10 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: mobile-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   android:
+    concurrency: { group: 'android-${{ github.ref }}', cancel-in-progress: true }
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: { run: { working-directory: app/mobile/android } }
@@ -38,8 +36,9 @@ jobs:
           adb shell am start -W -n $app/.Rook; sleep 15
           mkdir -p vues; adb exec-out screencap -p > vues/ouvert.png
           adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $app)
-          node essai.mjs 9333 || { adb logcat -d | grep 'I chromium\|AndroidRuntime' | tail -40; adb exec-out screencap -p > vues/echec.png; exit 1; }
-          sleep 40; adb exec-out screencap -p > vues/joue.png # with no graphics card, an animation takes a long time there
+          (while sleep 6; do adb shell dumpsys meminfo $app | grep 'TOTAL PSS\|Graphics:' | tr -s ' \n' ' '; free -m | sed -n 2p; done) & watch=$!
+          node essai.mjs 9333 || { kill $watch; tail -30 /tmp/emulator.log; sudo dmesg | grep -i 'oom\|killed' | tail -5; adb logcat -d | grep 'I chromium\|AndroidRuntime' | tail -40; adb exec-out screencap -p > vues/echec.png; exit 1; }
+          kill $watch; sleep 40; adb exec-out screencap -p > vues/joue.png # with no graphics card, an animation takes a long time there
           show() { adb shell am force-stop $app; adb shell am start -W -n $app/.Rook; sleep ${2:-45}; adb exec-out screencap -p > vues/$1.png; }
           adb shell settings put system font_scale 1.3; adb shell cmd uimode night yes; show revenu 60
           adb shell wm size 720x1280; adb shell wm density 320; show petit
@@ -50,6 +49,7 @@ jobs:
         with: { name: vues-android, path: app/mobile/android/vues }
 
   ios:
+    concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: true }
     runs-on: macos-15-intel
     timeout-minutes: 45
     defaults: { run: { working-directory: app/mobile/ios } }
