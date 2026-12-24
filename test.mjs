@@ -36,4 +36,12 @@ const{clean}=new Function('ID','ENDS','HOW','BOTS',`${cut('const FACES=[','\ncon
 const jpeg='data:image/jpeg;base64,'+'A'.repeat(400);assert.equal(acct({pic:jpeg}).pic,jpeg);
 for(const pic of['data:image/svg+xml;base64,'+'A'.repeat(400),'https://example.com/a.jpg',jpeg+'" onerror="x',jpeg.repeat(200),7])assert.equal(acct({pic}).pic,undefined);
 assert.equal(acct({face:99}).face,0);assert.equal(clean({id:'<b>',games:[]}),null);
+// the frame of a photo: it never shows past an edge, whatever the shape, the place and the size asked for
+const{frame}=new Function(`${cut('const frame=(w,h','\n// end of the frame')};return{frame}`)();
+for(const[w,h]of[[900,600],[600,900],[300,300],[900,90]])for(const z of[-1,1,1.7,9])for(const x of[-9,-.2,0,9])for(const y of[-9,.3,9]){const q=frame(w,h,{z,x,y});assert.ok(q.left>-1e-6&&q.top>-1e-6&&q.left+q.n<w+1e-6&&q.top+q.n<h+1e-6&&q.z>=1&&q.z<=4,JSON.stringify([w,h,z,x,y,q]))}
+assert.equal(frame(900,600,{z:2,x:0,y:0}).left,300);
+// every set of men of the list is there, whole
+const{SETS,bare,own,solid}=new Function(`${cut('const SETS=','\nlet set=')}
+;return{SETS,bare,own,solid}`)();
+for(const v of SETS.flatMap(([,l])=>l.split(' ')).map(bare))if(own(v))for(const c of'wb')for(const k of'pnbrqk')readFileSync(new URL(`${v=='marbre'?v:'pieces/'+v}/${c+k}.${solid(v)?'webp':'svg'}`,import.meta.url));
 console.log('ok');

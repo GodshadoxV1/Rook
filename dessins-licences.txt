@@ -1,6 +1,8 @@
 Dessins de Rook : auteurs et licences
 
-PIÈCES (dessins inclus dans index.html ; copies compactées, sans autre changement, de https://github.com/lichess-org/lila/tree/master/public/piece)
+PIÈCES (Celtique dans index.html, les autres dans les dossiers pieces et marbre ; copies compactées et mises à l'échelle des cases, sans autre changement)
+
+Venant de https://github.com/lichess-org/lila/tree/master/public/piece
 
 Celtique, Fantaisie, Spatial   "celtic", "fantasy", "spatial", Maurizio Monge, licence MIT (texte plus bas)   https://github.com/maurimo/chess-art
 Merida      Armando Hernandez Marroquin, GNU GPL version 2 ou suivante (texte de la version 3 : stockfish-licence.txt)
@@ -9,16 +11,48 @@ Papier      "papercut", Nikolay Anzarov, CC BY 4.0   https://nikoichu.itch.io/  
 Pirouetti   pirouetti, GNU AGPL version 3 ou suivante (dessins-agpl.txt)   https://lichess.org/@/pirouetti
 Pixel       therealqtpi, GNU AGPL version 3 ou suivante (dessins-agpl.txt)
 Rhos        RhosGFX, CC0 1.0   https://rhosgfx.itch.io/
-Marbre      fait pour Rook
+Chessnut    Alexis Luengas, licence Apache 2.0   https://github.com/LexLuengas/chessnut-pieces   https://www.apache.org/licenses/LICENSE-2.0
+MPChess     Maxime Chupin, GNU GPL version 3 ou suivante (stockfish-licence.txt)   https://github.com/chupinmaxime
+Totoy       Kosal Sen, CC BY 4.0   https://creativecommons.org/licenses/by/4.0/
 
-PORTRAITS (dossier tetes, réduits)
+Venant d'ailleurs
 
-Fluent Emoji, Copyright (c) Microsoft Corporation, licence MIT (texte plus bas)   https://github.com/microsoft/fluentui-emoji
+Pablok      "JohnPablok's improved Cburnett chess set", JohnPablok, d'après Colin M.L. Burnett, CC BY-SA 3.0, et ces copies aussi   https://opengameart.org/content/chess-pieces-and-board-squares   https://creativecommons.org/licenses/by-sa/3.0/
+Staunton, Or, Émeraude, Rubis   images calculées pour Rook à partir du modèle "Chess Set" de Riley Queen, Poly Haven, CC0 1.0   https://polyhaven.com/a/chess_set
+Marbre, Club, Classique, Opale, Braise, Arcade, Forêt, Savane, Frimousse, Légion   faits pour Rook
 
-LICENCE MIT, pour Maurizio Monge et pour Microsoft Corporation
+PORTRAITS (dossier tetes)
+
+Photographies d'animaux trouvées sur iNaturalist. Toutes ont été modifiées pour Rook : recadrées, détourées, posées sur un fond de studio, retouchées en lumière et en couleur, réduites.
+CC BY 4.0 : https://creativecommons.org/licenses/by/4.0/   CC0 1.0 : https://creativecommons.org/publicdomain/zero/1.0/
+
+poussin     Rachel Stringham, CC BY 4.0                 https://www.inaturalist.org/observations/72319326
+mulot       Donald Hobern, CC BY 4.0                    http://www.inaturalist.org/observations/4328863
+pepin       Donsky, CC BY 4.0                           https://www.inaturalist.org/observations/391139660
+trotte      Michelle W. （鍾偉瑋）, CC BY 4.0                https://www.inaturalist.org/observations/52225246
+galop       CC0 1.0                                     https://www.inaturalist.org/observations/188928888
+crecelle    Roberto Eizemberg, CC BY 4.0                https://www.inaturalist.org/observations/132962539
+biais       Michael D Fox, CC BY 4.0                    http://www.inaturalist.org/observations/2402257
+donjon      Lucy Keith-Diagne, CC BY 4.0                https://www.inaturalist.org/observations/92834495
+regine      CC0 1.0                                     https://www.inaturalist.org/observations/368498398
+sire        Tim, CC BY 4.0                              https://www.inaturalist.org/observations/264082407
+chouette    Rajan Rao, CC BY 4.0                        https://www.inaturalist.org/observations/293650407
+lapin       Yves Bas, CC BY 4.0                         https://www.inaturalist.org/observations/126483868
+renard      Matt Felperin, CC BY 4.0                    https://www.inaturalist.org/observations/193271760
+chat        CC0 1.0                                     https://www.inaturalist.org/observations/234370227
+ours        CC0 1.0                                     https://www.inaturalist.org/observations/179552115
+manchot     John Barkla, CC BY 4.0                      http://naturewatch.org.nz/observations/1577083
+herisson    Esteban Stefano Pavan, CC BY 4.0            https://www.inaturalist.org/observations/50172897
+panda       Julien Lepage, CC BY 4.0                    https://www.inaturalist.org/observations/239818398
+grenouille  Brian Gratwicke, CC BY 4.0                  http://www.inaturalist.org/observations/14412
+koala       Sockrosma, CC BY 4.0                        https://www.inaturalist.org/observations/198609778
+loup        James Telford, CC BY 4.0                    https://www.inaturalist.org/observations/168328453
+singe       Mark Bolnik, CC BY 4.0                      https://www.inaturalist.org/observations/99696554
+aigle       Robert Roach, CC BY 4.0                     https://www.inaturalist.org/observations/156509962
+
+LICENCE MIT, pour Maurizio Monge
 
 Copyright (c) Maurizio Monge
-Copyright (c) Microsoft Corporation.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

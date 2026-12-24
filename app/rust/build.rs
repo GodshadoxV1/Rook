@@ -25,11 +25,20 @@ fn main() {
         }
         fs::create_dir_all(pages.join(set)).expect("no folder for the pages");
     }
-    fs::create_dir_all(pages.join("tetes")).expect("no folder for the pages");
-    println!("cargo:rerun-if-changed={}", site.join("tetes").display());
-    for face in fs::read_dir(site.join("tetes")).expect("no faces") {
-        let name = face.expect("no face").file_name().into_string().expect("a plain name");
-        names.push(format!("tetes/{name}"));
+    // these folders are taken whole, with the folders inside them
+    let mut folders = vec![String::from("tetes"), String::from("pieces")];
+    while let Some(folder) = folders.pop() {
+        fs::create_dir_all(pages.join(&folder)).expect("no folder for the pages");
+        println!("cargo:rerun-if-changed={}", site.join(&folder).display());
+        for entry in fs::read_dir(site.join(&folder)).expect("a folder is missing") {
+            let entry = entry.expect("a folder cannot be read");
+            let name = format!("{folder}/{}", entry.file_name().into_string().expect("a plain name"));
+            if entry.path().is_dir() {
+                folders.push(name);
+            } else {
+                names.push(name);
+            }
+        }
     }
     for name in names {
         let from = site.join(&name);
