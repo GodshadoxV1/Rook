@@ -12,7 +12,7 @@ permissions:
 jobs:
   android:
     concurrency: { group: 'android-${{ github.ref }}-${{ matrix.gpu }}-${{ matrix.page }}', cancel-in-progress: true }
-    strategy: { fail-fast: false, matrix: { gpu: [swiftshader_indirect, swangle_indirect], page: [''], include: [{ gpu: swangle_indirect, page: 51244d7ca259f217b0b5e30d6f6dd5b51a381609 }] } } # the two ways to draw without a graphics card do not fail at the same things
+    strategy: { fail-fast: false, matrix: { gpu: [swiftshader_indirect, swangle_indirect], page: [''], include: [{ gpu: swiftshader_indirect, page: 51244d7ca259f217b0b5e30d6f6dd5b51a381609 }] } } # the two ways to draw without a graphics card do not fail at the same things
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: { run: { working-directory: app/mobile/android } }
@@ -69,10 +69,10 @@ jobs:
             phone=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('$2')][-1])")
             xcrun simctl boot $phone; xcrun simctl bootstatus $phone -b > /dev/null; xcrun simctl install $phone out/Essai.app
             (xcrun simctl launch --console $phone $app > vues/$1.txt 2>&1 &)
-            for i in $(seq 100); do grep -q ESSAI vues/$1.txt && break; sleep 2; done
+            for i in $(seq 150); do grep -q ESSAI vues/$1.txt && break; sleep 2; done
             xcrun simctl io $phone screenshot vues/$1.png; sleep 6; xcrun simctl io $phone screenshot vues/$1-couche.png; cat vues/$1.txt
             grep -q '"ok":true' vues/$1.txt
-            xcrun simctl terminate $phone $app; xcrun simctl ui $phone appearance dark; xcrun simctl launch $phone $app; sleep 12; xcrun simctl io $phone screenshot vues/$1-revenu.png
+            xcrun simctl terminate $phone $app; xcrun simctl ui $phone appearance dark; xcrun simctl launch $phone $app; sleep 25; xcrun simctl io $phone screenshot vues/$1-revenu.png
             xcrun simctl shutdown $phone
           }
           one petit 'iPhone SE'; one encoche 'iPhone 1'; one tablette iPad

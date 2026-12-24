@@ -20,7 +20,7 @@ said.width = document.documentElement.scrollWidth <= innerWidth;
 $('pair-x').click(); location.hash = '#jouer'; await wait(1500);
 said.screen = [innerWidth, innerHeight, outerWidth, screen.width, screen.height, devicePixelRatio, getComputedStyle($('p-jouer')).paddingTop];
 const box = q => document.querySelector(q).getBoundingClientRect();
-said.fits = await until(() => document.documentElement.scrollHeight <= innerHeight + 1 && (innerWidth >= 900 || box('.log').bottom <= box('#tabs').top), 9000); // the whole game on one screen, nothing under the tabs, once the page has come to rest
+said.fits = await until(() => document.documentElement.scrollHeight <= innerHeight + 1 && (innerWidth >= 900 || box('.log').bottom <= box('#tabs').top), 40000); // the whole game on one screen, nothing under the tabs, once the page has come to rest: with no graphics card, that takes more than nine seconds
 said.page = [location.hash, document.documentElement.scrollHeight, scrollY, ...[...document.querySelectorAll('.page')].filter(e => getComputedStyle(e).position != 'absolute' && e.checkVisibility()).map(e => e.id + ' ' + Math.round(e.offsetHeight))];
 said.gap = Math.round(box('#tabs').top - box('.log').bottom);
 const root = document.documentElement, slide = async () => { const gaps = []; let last = performance.now(), on = true; // the longest waits between two images while the pages change
