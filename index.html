@@ -1383,9 +1383,9 @@ const fish={
   tell(t){$('engine').textContent=t||`Adversaires, indices et avis : Stockfish 19${this.big?' complet':''}.`},
   light(){const{js,wasm}=STOCKFISH;return[`const wasm=Uint8Array.from(atob("${wasm}"),c=>c.charCodeAt(0));self.fetch=async()=>new Response(wasm,{headers:{'content-type':'application/wasm'}});`,js]}, // the engine fetches its wasm by itself: it is given the one that came along
   // ms is long: a slow phone may take ten seconds, and one that cannot start it says so at once
-  hire(code,ms,wasm){return new Promise((ok,no)=>{setTimeout(no,ms);
-    const w=new Worker(URL.createObjectURL(new Blob(code,{type:'text/javascript'})));w.onerror=no;if(wasm)w.postMessage(wasm);w.postMessage('uci');
-    w.onmessage=e=>{const l=e.data;if(l=='uciok')ok(w);else if(/^bestmove/.test(l)){this.end?.(l.split(' ')[1]);this.end=null}else if(/ pv /.test(l)&&!/bound/.test(l))this.heard?.(l)}})},
+  hire(code,ms,wasm){return new Promise((ok,no)=>{
+    const w=new Worker(URL.createObjectURL(new Blob(code,{type:'text/javascript'}))),fail=()=>{w.terminate();no()},late=setTimeout(fail,ms);w.onerror=fail;if(wasm)w.postMessage(wasm);w.postMessage('uci');
+    w.onmessage=e=>{const l=e.data;if(l=='uciok'){clearTimeout(late);w.onerror=null;ok(w)}else if(/^bestmove/.test(l)){this.end?.(l.split(' ')[1]);this.end=null}else if(/ pv /.test(l)&&!/bound/.test(l))this.heard?.(l)}})},
   /* the whole Stockfish, with its large network: 79 MB to fetch once, then kept by the browser. In 27 games against the light one, a fifth of a second per move, it won 11 and lost 2.
      The light one plays until the other is ready, and they change places between two questions */
   from:'', // the programs do not carry it: they fetch it from the site
@@ -1394,21 +1394,40 @@ const fish={
     if(!this.from)return caches.open('rook-moteur');
     const db=await new Promise((ok,no)=>{const q=indexedDB.open('rook-moteur',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=no}),
       ask=(mode,f)=>new Promise((ok,no)=>{const q=f(db.transaction('f',mode).objectStore('f'));q.onsuccess=()=>ok(q.result);q.onerror=no});
-    return{match:async u=>{const b=await ask('readonly',s=>s.get(u));return b&&new Response(b)},put:async(u,a)=>{const b=await a.blob();return ask('readwrite',s=>s.put(b,u))}}},
-  async grow(){
-    if(this.big||this.growing)return;this.growing=true;
+    return{match:async u=>{const b=await ask('readonly',s=>s.get(u));return b&&new Response(b)},put:async(u,a)=>{const b=await a.blob();return ask('readwrite',s=>s.put(b,u))},delete:u=>ask('readwrite',s=>s.delete(u))}},
+  // one file, whatever the connection does: a download that is cut, or silent for 20 s, goes on from where it was. It gives up after eight tries in a row without one more byte
+  async pull(u,say){
+    let list=[],size=0,rest=true;
+    for(let n=0;;){
+      const cut=new AbortController(),from=rest?size:0;let nap,a;const watch=()=>{clearTimeout(nap);nap=setTimeout(()=>cut.abort(),20000)};
+      try{
+        watch();a=await fetch(this.from+u,{cache:'no-store',signal:cut.signal,headers:from?{range:`bytes=${from}-`}:{}});if(!a.ok)throw 0;
+        if(a.status!=206){list=[];size=0}
+        const body=a.body.getReader();for(let x;!(x=await body.read()).done;){list.push(x.value);size+=x.value.length;n=0;say(size);watch()}
+        clearTimeout(nap);return new Blob(list);
+      }catch(e){
+        clearTimeout(nap);if(++n==8)throw e;
+        if(!a?.ok)rest=!rest; // an old browser may refuse to ask for the rest of a file on another site: every other time, the whole of it
+        await new Promise(ok=>setTimeout(ok,Math.min(15000,500*2**n)))}
+    }
+  },
+  async grow(again){
+    if(this.big||this.growing)return;this.growing=true;let what='téléchargé';
     try{
-      const box=await this.box(),parts=[];let got=0;const say=()=>this.tell(`Stockfish complet : ${Math.min(99,Math.round(got/791000))} %. La partie peut continuer.`);say();
-      for(const u of['moteur/fort.0','moteur/fort.1','moteur/fort.js']){
-        let a=await box.match(u);const old=!!a;a??=await fetch(this.from+u);if(!a.ok)throw 0;const list=[],from=a.body.getReader();
-        for(let x;!(x=await from.read()).done;){list.push(x.value);got+=x.value.length;say()}
-        const b=new Blob(list);parts.push(b);if(!old)await box.put(u,new Response(b)).catch(()=>{}) // no room to keep it: it will be fetched again
+      const files=['moteur/fort.0','moteur/fort.1','moteur/fort.js'],box=await this.box().catch(()=>0),parts=[];let got=0,old=false;const say=n=>this.tell(`Stockfish complet : ${Math.min(99,Math.round((got+n)/791000))} %. La partie peut continuer.`);say(0);
+      for(const u of files){
+        let b=box&&await box.match(u).then(a=>a?.blob()).catch(()=>0);
+        if(b)old=true;else{b=await this.pull(u,say);if(box)await box.put(u,new Response(b)).catch(()=>{})} // no room to keep it: it will be fetched again
+        parts.push(b);got+=b.size;say(0);
       }
-      const js=await parts.pop().text(),wasm=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-      await this.load();const w=await this.hire([`{let got;const had=new Promise(ok=>got=ok);addEventListener('message',e=>{if(e.data instanceof Blob){e.stopImmediatePropagation();got(new Response(e.data,{headers:{'content-type':'application/wasm'}}))}});self.fetch=()=>had}`,js],60000,wasm);w.postMessage('setoption name Hash value 64');
+      const js=await parts.pop().text(),wasm=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).blob().catch(async e=>{
+        if(box)for(const u of files)await box.delete(u).catch(()=>{}); // what was kept is damaged: without this it would fail at each opening
+        if(!old||again)throw e});
+      if(!wasm){this.growing=false;return this.grow(true)}
+      what='lancé';await this.load();const w=await this.hire([`{let got;const had=new Promise(ok=>got=ok);addEventListener('message',e=>{if(e.data instanceof Blob){e.stopImmediatePropagation();got(new Response(e.data,{headers:{'content-type':'application/wasm'}}))}});self.fetch=()=>had}`,js],180000,wasm);w.postMessage('setoption name Hash value 64');
       this.growing=false;if(!this.wants)return w.terminate();
       this.change(w,true);
-    }catch{this.growing=false;this.tell('Le Stockfish complet n’a pas pu être installé ici : le léger continue.')}
+    }catch{this.growing=false;this.tell(`Le Stockfish complet n’a pas pu être ${what} : le léger continue. Toucher « Complet » pour réessayer.`)}
   },
   change(w,big){const swap=()=>{this.w?.terminate();this.w=w;this.dead=false;this.big=big;this.tell()};this.tail=(this.tail||Promise.resolve()).then(swap,swap)},
   async shrink(){if(!this.big)return;this.change(await this.hire(this.light(),30000),false)},
@@ -2259,7 +2278,8 @@ const program=/^(tauri|file):$/.test(location.protocol)||location.hostname=='tau
 if(program)fish.from='https://godshadoxv1.github.io/rook/';
 if((site&&window.caches||program)&&!matchMedia('(pointer:coarse)').matches&&window.DecompressionStream){ // a phone would run out of memory
   $('force').hidden=false;try{const v=localStorage.getItem('rook-moteur');fish.wants=v?v=='oui':program}catch{} // a program takes the strongest by itself
-  for(const el of document.querySelectorAll('input[name=force]')){el.checked=(el.value=='oui')==!!fish.wants;el.onchange=()=>{fish.wants=el.value=='oui';keep('rook-moteur',el.value);if(fish.wants)fish.grow();else fish.shrink()}}}
+  for(const el of document.querySelectorAll('input[name=force]')){el.checked=(el.value=='oui')==!!fish.wants;el.onchange=()=>{fish.wants=el.value=='oui';keep('rook-moteur',el.value);if(fish.wants)fish.grow();else fish.shrink()};if(el.value=='oui')el.addEventListener('click',()=>fish.wants&&fish.grow())} // again, after a failure
+  addEventListener('online',()=>fish.wants&&fish.grow())}
 document.querySelector('.set').onsubmit=e=>e.preventDefault();
 let wide=0;const fit=new ResizeObserver(()=>{if(layer.clientWidth&&layer.clientWidth!=wide){wide=layer.clientWidth;arrange({snap:true});clearTimeout(fit.tm);fit.tm=setTimeout(develop,900)}});
 
