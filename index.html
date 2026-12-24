@@ -6,7 +6,7 @@
 <title>Rook</title>
 <link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local à passer d’un appareil à l’autre. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
+<meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
 <script>{ // before anything is drawn: the board, the wallpaper and the light of last time, and the pictures of the men, asked for at once
 const d=document.documentElement.dataset,get=(k,list,first,gone=first)=>{let v;try{v=localStorage.getItem(k)}catch{}return!v?first:list.split(' ').includes(v)?v:gone};
 d.board=get('rook-board','onyx vert ruines marbre noyer azur lilas corail ardoise sable','vert');d.fond=get('rook-fond','argent polaire lagon aurore sauge ambre rose uni','argent');
@@ -231,10 +231,17 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .strip time{min-width:74px;padding:4px 10px;border-radius:99px;background:var(--track);font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;text-align:center;transition:background .25s,color .25s}
 .strip.on time{background:var(--ink);color:light-dark(#fff,#06232b)}.strip.on time.low{background:light-dark(#b3261e,#ff8a7a);color:light-dark(#fff,#3a0a05)}
 .tray{flex:1;align-self:stretch}
-#chat{all:unset;box-sizing:border-box;position:absolute;z-index:16;left:50px;top:calc(var(--h)/2);width:max-content;max-width:calc(100% - 60px);padding:6px 13px;border-radius:16px;background:light-dark(#fff,#e9f3f5);color:#10252c;font-size:15px;font-weight:600;line-height:1.18;box-shadow:0 0 0 1px #0000000f,0 6px 18px -6px #0006;transform:translateY(-50%);transform-origin:0 50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#chat::before{content:"";position:absolute;left:-4px;top:50%;width:11px;height:11px;margin-top:-5.500px;border-radius:2px;background:inherit;transform:rotate(45deg)}
-#chat[hidden]{display:none}#top:has(time:not([hidden]))+#chat{max-width:calc(100% - 146px)}
-.plus{font-size:15px;padding-right:6px;font-variant-numeric:tabular-nums}
+/* a bot that talks: its portrait grows out of its strip and the bubble takes the place of the title. On a wide screen both have a row of their own */
+.talk{grid-area:head;align-self:end;display:flex;align-items:center;gap:10px;height:52px;margin:0 106px 0 72px}.talk[hidden],.tutored .talk,.focus .talk{display:none}
+.talk .orb,.talk small{display:none}
+.talk p{--r:20px;position:relative;box-sizing:border-box;display:grid;align-items:center;min-width:58px;min-height:40px;padding:7px 14px;border-radius:20px 20px 20px 6px;background:var(--glow),linear-gradient(color-mix(in srgb,var(--o) 20%,var(--p3)),color-mix(in srgb,var(--o) 32%,var(--p5)));font-size:16px;font-weight:600;line-height:1.2;letter-spacing:-.008em;text-wrap:pretty;transform-origin:0 100%}
+.talk .long{font-size:13.500px;line-height:1.16;margin:-2px -3px}.talk p>*{grid-column:1}
+.talk i{display:none;gap:5px;grid-row:1;height:20px;align-items:center}.talk u{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.4}
+.talk.types p span{display:none}.talk.types i{display:flex}
+:where(:root:not([data-calm])) .talk.types u{animation:type .5s ease-in-out infinite alternate}.talk u+u{animation-delay:.16s!important}.talk u+u+u{animation-delay:.32s!important}
+@keyframes type{to{opacity:.95;transform:translateY(-3px)}}
+.talks body:not(.focus) .head h1{visibility:hidden}.talks .strip.busy .disc{animation:none}
+@media(max-width:899px){.talks body:not(.focus) #top .disc{width:62px;height:62px;margin-block:-22px 0;transform-origin:20% 90%}}
 
 .board{--r:26px;padding:8px;background:var(--glow),var(--frame,light-dark(#ffffff7a,#ffffff24))}
 .field{position:relative;container-type:inline-size;aspect-ratio:1;margin:auto;width:100%;width:round(down,100%,8px);border-radius:18px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -363,15 +370,23 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .entry{all:unset;box-sizing:border-box;width:100%;min-height:50px;border-radius:99px;padding:0 18px;background:var(--track);box-shadow:inset 0 1px 3px #0000001f,inset 0 0 0 1px var(--hair);font-size:18px;font-weight:600;user-select:text;-webkit-user-select:text}.entry::placeholder{color:inherit;opacity:.45;font-weight:450}.entry:focus-visible{box-shadow:inset 0 0 0 2px var(--fill)}#move-in{text-align:center;text-transform:uppercase;letter-spacing:.12em}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{--r:99px;display:grid;place-items:center;min-height:44px;padding:0 16px;font-size:15px;font-weight:600}
 .shots{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.shots .wide{text-align:center;font-size:16px;letter-spacing:-.015em}
-#crop{width:min(100% - 24px,372px,100svh - 236px);min-width:236px;box-sizing:border-box;padding:18px;border:0;border-radius:34px;color:inherit;background:linear-gradient(160deg,var(--p3),var(--p1));box-shadow:0 30px 80px -20px #000a,inset 0 0 0 1px var(--hair);user-select:none;-webkit-user-select:none}#crop[open]{display:grid;gap:12px}#crop h2{margin:0;font-size:21px}#crop .cap{margin:0 0 -10px}
-#crop::backdrop{background:#000a}
+#crop{width:min(100% - 24px,372px,100svh - 236px);min-width:236px}.card-box{box-sizing:border-box;padding:18px;border:0;border-radius:34px;color:inherit;background:linear-gradient(160deg,var(--p3),var(--p1));box-shadow:0 30px 80px -20px #000a,inset 0 0 0 1px var(--hair);user-select:none;-webkit-user-select:none}.card-box[open]{display:grid;gap:12px}.card-box h2{margin:0;font-size:21px}#crop .cap{margin:0 0 -10px}
+.card-box::backdrop{background:#000a}
 #pane{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;background:#101114;touch-action:none;cursor:grab}#pane:active{cursor:grabbing}#pane:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
 #pane img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none}#pane::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px #0009,inset 0 0 0 2px #fffffff0}
 #zoom{width:100%;height:34px;margin:0;accent-color:var(--fill);touch-action:none;cursor:pointer}
-@media(prefers-reduced-motion:no-preference){#crop{transition:opacity .22s ease-out,transform .22s cubic-bezier(.23,1,.32,1)}@starting-style{#crop[open]{opacity:0;transform:scale(.95)}}}
+@media(prefers-reduced-motion:no-preference){.card-box{transition:opacity .22s ease-out,transform .22s cubic-bezier(.23,1,.32,1)}@starting-style{.card-box[open]{opacity:0;transform:scale(.95)}}}
 .gym .card.card,#account,#move{display:flex;align-items:stretch;text-align:left;flex-direction:column;gap:12px;height:100%;cursor:auto;padding:16px}.gym .card.card>p{margin:0;flex:1}.gym h3{display:flex;align-items:center;gap:10px;min-height:40px}.gym .owl{width:40px;height:40px}#account .fine{margin-top:auto}
 #face-pick{grid-template-columns:repeat(6,minmax(0,1fr))}#face-pick .orb{width:42px;height:42px}.me{display:flex;align-items:center;gap:14px}.me>div{flex:1;display:grid;gap:6px}#mug{width:84px;height:84px;flex:none}#nick.no{animation:no .3s}#board-of:has(#ladder[hidden]){grid-template-columns:minmax(0,1fr)}
-#move-code{font-size:42px;font-weight:750;letter-spacing:.14em;text-align:center;line-height:1.1;user-select:all;-webkit-user-select:all}#move-note{font-weight:550;min-height:1.45em}#move .slip{margin-top:-2px}
+#move-code,#ask-code{font-size:36px;font-weight:750;letter-spacing:.14em;margin-right:-.14em;text-align:center;line-height:1.1;user-select:all;-webkit-user-select:all}
+#move h3{display:flex;align-items:center;gap:12px}.gears{display:flex;align-items:flex-end}.gears svg,#devices svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}.gears svg+svg{width:24px;height:24px;margin-left:-9px;fill:light-dark(#fff,#2c3238)}
+#move-make span{display:flex;align-items:center;gap:10px}#move-make svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}#file-note:empty{display:none}#move .plain{display:grid;gap:8px;margin-top:auto}
+#devices{list-style:none;margin:0;padding:0;border-radius:20px;background:var(--track);overflow:hidden}#devices li{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;font-weight:600}#devices li+li{border-top:1px solid var(--hair)}#devices svg{width:26px;height:26px}#devices span{flex:1}#devices small{font-size:14px;font-weight:550;opacity:.8}#devices .on small{color:light-dark(#1d7a3f,#7fe0a0);opacity:1}
+#pair{width:min(100% - 24px,380px);max-height:calc(100svh - 24px);overflow:hidden auto;overscroll-behavior:contain}#pair-t{outline:0}#pair header{display:flex;align-items:center;justify-content:space-between}#pair-x{--r:99px;display:grid;place-items:center;width:44px;height:44px}#pair p{margin:0;font-size:16px;line-height:1.35;text-align:center;text-wrap:balance}#pair [data-view]{display:none;gap:12px}#pair[data-at=show] [data-view=show],#pair[data-at=ask] [data-view=ask],#pair[data-at=pick] [data-view=pick],#pair[data-at=done] [data-view=done]{display:grid}#move-note:empty{display:none}#move-note{font-weight:600}#pair .cap{margin:4px 0 -6px}
+#qr{justify-self:center;width:min(100%,232px,100svh - 390px);min-width:150px;aspect-ratio:1;box-sizing:border-box;padding:9px;border-radius:26px;background:#fff;box-shadow:inset 0 0 0 1px #0000001a,0 14px 30px -18px #0009}#qr svg{display:block;width:100%;height:100%;fill:#111}
+@media(min-width:600px) and (max-height:500px){#pair[data-at=show]{width:600px}#pair[data-at=show] [data-view=show]{grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center}#qr{grid-row:1/5;width:212px}#move-code{font-size:32px}}
+#pick{display:grid;gap:8px}#pick button{--r:22px;display:flex;align-items:center;gap:12px;min-height:66px;padding:7px 14px 7px 9px;text-align:left;font-size:17px;font-weight:650}#pick button>span:last-child{flex:1}#pick small{display:block;font-size:14px;font-weight:500}#pick .orb{flex:none;margin:0}#pick .two .orb+.orb{margin-left:-26px}.two{display:flex}
+#bond{display:flex;align-items:center;justify-content:center;gap:0;height:92px}#bond svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.300;stroke-linecap:round;stroke-linejoin:round}#bond .orb{width:58px;height:58px;margin:0 6px}#pair #done-elo{font-size:18px;font-weight:600}
 #past{margin-top:12px}#past ol{list-style:none;margin:0;padding:0}#sumup{padding:10px 2px;font-weight:550;border-bottom:1px solid color-mix(in srgb,var(--ink) 11%,#0000)}#more{width:100%;font-size:16px;min-height:48px;color:var(--tint)}
 .fine{font-size:14px;line-height:1.4;opacity:.85}.page>.fine{margin-top:18px}.fine a{color:var(--tint)}
 .end{display:grid;grid-template-columns:1fr auto;align-items:center}.end p{grid-column:1/-1}#gain{text-align:right;line-height:1.1}#gain b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}#gain small{font-size:14px}
@@ -433,7 +448,7 @@ button.mini:focus-visible{outline:3px solid var(--tint);outline-offset:3px}
 @media(min-width:900px){.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.note dl{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
 /* a wide screen, or a phone on its side: the tab bar goes to the top, the board beside the rest */
 @media(min-width:900px),(min-width:600px) and (max-height:500px){
-.tutor{grid-area:ask}.tutored .play .ask{display:none}.tutored body:not(.focus) .head{visibility:visible}.free body:not(.focus) #zen{display:flex}.tutor p,.tutor p.long{font-size:15px;line-height:1.3}.free .tutor.tutor{margin-right:0!important}
+.tutor,.talk{grid-area:ask}.talk{margin:0;height:62px}.talk .long{font-size:16px;line-height:1.2;margin:0}.talk .orb{display:block;flex:none;width:60px;height:60px}.talk small{display:block;font-size:13.500px;font-weight:600;opacity:.7}.talk p{min-height:60px;min-width:84px;align-content:center;padding:8px 18px;border-radius:24px 24px 24px 7px}.talk.types small{display:none}.talks body:not(.focus) .head h1{visibility:visible}.talks body:not(.focus) #top .disc.disc{width:32px;height:32px;margin:0}.tutored .play .ask{display:none}.tutored body:not(.focus) .head{visibility:visible}.free body:not(.focus) #zen{display:flex}.tutor p,.tutor p.long{font-size:15px;line-height:1.3}.free .tutor.tutor{margin-right:0!important}
 .tabs{--full:520px;inset:calc(12px + env(safe-area-inset-top)) 0 auto;height:52px}
 .tabs .it{grid-auto-flow:column;justify-content:center;gap:7px;font-size:15px}.tabs svg{width:22px;height:22px}
 .edge span{display:none}
@@ -500,7 +515,7 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 @media(max-width:599px) and (max-height:700px){#bots .orb{width:32px;height:32px}#bots .bot{padding:5px 1px 4px;gap:2px}#about{font-size:14px;line-height:1.3;min-height:48px}#about .orb{width:48px;height:48px}}
 .inside:focus,.sheet:focus{outline:none}
 /* a short screen, or the bars of the browser: everything gets thinner, so that the tab bar never lies over the buttons */
-@media(max-width:374px){#chat{font-size:13.500px;padding:5px 11px}}
+@media(max-width:374px){.talk{margin:0 56px 0 64px;height:48px}.talks body:not(.focus) #zen{display:none}.talk p{font-size:15px;padding:6px 12px}.talk .long{font-size:13px}.talks body:not(.focus) #top .disc{width:54px;height:54px}}
 @media(max-width:599px) and (max-height:640px){:root{--least:236px;--chrome:250px}:root.tutored{--chrome:266px}.tutor{min-height:52px;padding:4px 7px;gap:8px}.tutor p{font-size:13.500px;line-height:1.16}.tutor p.long{font-size:12px}.tutor .owl{width:38px;height:38px}.tabs{height:54px;bottom:calc(6px + env(safe-area-inset-bottom))}.tabs svg{width:22px;height:22px}body:not(.focus) .stage{--h:34px}.group>.tile,.dock>.tile{min-height:44px}.group{padding:1px}.coach{min-height:46px;padding-block:1px}.tile svg{width:19px;height:19px}.head{padding:0}.play{gap:3px}.log{margin-top:26px}}
 @media(min-width:600px) and (max-width:780px) and (max-height:500px){.tabs svg{display:none}}
 @media(max-width:359px){#men-pick .bot{font-size:10.5px;letter-spacing:-.04em}.sides strong{font-size:17px;white-space:nowrap}#board-pick .bot{font-size:11px;letter-spacing:-.03em}.kinds{height:58px}.pair .wide{font-size:14px;padding:0 4px}.graph{height:56px}:is(#side,#side+fieldset){grid-template-columns:58px 1fr}#bots .orb{width:34px;height:34px}#bots .bot{font-size:11px;letter-spacing:-.04em}.looks .bot{font-size:12px;letter-spacing:-.02em}#face-pick .orb{width:36px;height:36px}.set .it{font-size:14px}.set .it{letter-spacing:-.02em}#side+fieldset .it{font-size:13px}.orb{width:40px;height:40px}.orb .pc{width:34px;height:34px}.bot{padding-block:6px 5px}[data-for=new]{gap:9px}}
@@ -551,10 +566,10 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <button type="button" class="glass gel" id="zen" title="Mode focus : ne garder que la partie"><svg class="ico out" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg><svg class="ico in" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg><span class="out">Focus</span><span class="in">Quitter</span></button>
 </div><p id="status"></p></div>
 <div class="tutor glass" id="tutor"><span class="owl" aria-hidden="true"><img class="pic" src="tetes/chouette.webp" alt=""></span><p id="lesson" role="status"></p><button type="button" class="glass gel main" id="retry" aria-label="Rejouer ce coup" hidden>Rejouer</button></div>
+<div class="talk" id="chat" aria-hidden="true" hidden><span class="orb" id="chat-face"></span><p class="glass"><small></small><span></span><i><u></u><u></u><u></u></i></p></div>
 <div class="ask glass" id="ask" hidden><p>Cet appareil coupe les animations.</p><button type="button" class="glass gel main" id="ask-full">Les activer ici</button><button type="button" class="glass gel" id="ask-less">Non merci</button></div>
 <div class="stage">
 <div class="strip" id="top"><span class="disc" aria-hidden="true"></span><b></b><small></small><span class="tray"></span><span class="plus"></span><time hidden></time></div>
-<button type="button" id="chat" tabindex="-1" aria-hidden="true" hidden></button>
 <div class="board glass"><div class="field">
 <div class="face"><i></i></div>
 <div class="squares" id="squares" role="group" aria-label="Échiquier. Flèches pour se déplacer, Entrée pour choisir une pièce puis sa case."></div>
@@ -579,7 +594,15 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <div class="coach glass" role="group" aria-label="Revoir la partie"><button type="button" class="knob gel" id="back" aria-label="Coup précédent"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg></button><div id="word" role="status"></div><button type="button" class="knob gel" id="on" aria-label="Coup suivant"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button><button type="button" class="knob gel" id="leave" aria-label="Fermer la relecture"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button></div>
 <div class="coach exo glass" role="group" aria-label="Exercice"><button type="button" class="knob gel" id="ex-out" aria-label="Quitter l’exercice"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button><button type="button" class="gel" id="ex-tip">Indice</button><button type="button" class="gel" id="ex-show">Solution</button><button type="button" class="glass gel main" id="ex-next">Suivant</button></div>
 <div class="log card glass"><img class="pc" id="mane" data-k="n" alt=""><div class="bar"><h2>Coups</h2><button type="button" class="knob gel" id="prev" aria-label="Coup précédent"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg></button><button type="button" class="knob gel" id="next" aria-label="Coup suivant"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button></div><ol id="moves" aria-label="Coups joués"></ol></div>
-<dialog id="crop" aria-labelledby="crop-t"><h2 id="crop-t">Cadrer la photo</h2>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="g-desk" viewBox="0 0 24 24"><rect x="2.500" y="4" width="19" height="12.500" rx="2.500"/><path d="M9 20.500h6M12 16.500v4"/></symbol><symbol id="g-hand" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="3"/><path d="M11 18.500h2"/></symbol></svg>
+<dialog id="pair" class="card-box" aria-labelledby="pair-t"><header><h2 id="pair-t" tabindex="-1"></h2><button type="button" class="glass gel" id="pair-x" aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+<div data-view="show"><div id="qr" role="img" aria-label="Code à scanner"></div><p>Scanner avec l’appareil photo de l’autre appareil, ou y taper ce code :</p><strong id="move-code"></strong>
+<label class="cap" for="move-in">L’autre appareil affiche un code ?</label><div class="slip"><input type="text" id="move-in" class="entry" maxlength="8" placeholder="K7M2QX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="wide glass gel" id="move-join">Relier</button></div></div>
+<div data-view="ask"><p>Le compte, les parties et l’Elo passeront d’un appareil à l’autre. Relier seulement si ce code est affiché sur un de ses propres appareils :</p><strong id="ask-code"></strong><div class="pair"><button type="button" class="wide glass gel" id="ask-no">Annuler</button><button type="button" class="wide glass gel main" id="ask-yes">Relier</button></div></div>
+<div data-view="pick"><p>Chaque appareil a son compte. Lequel garder sur les deux ?</p><div id="pick"></div></div>
+<div data-view="done"><div id="bond" aria-hidden="true"></div><p id="done-elo"></p><button type="button" class="wide glass gel main" id="pair-ok">Terminé</button></div>
+<p id="move-note" role="status"></p></dialog>
+<dialog id="crop" class="card-box" aria-labelledby="crop-t"><h2 id="crop-t">Cadrer la photo</h2>
 <div id="pane" tabindex="0" role="group" aria-label="Cadre de la photo. Glisser pour déplacer, pincer pour agrandir. Au clavier : flèches, plus et moins."><img alt="" draggable="false"></div>
 <label class="cap" for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="4" step=".01" value="1">
 <div class="pair"><button type="button" class="wide glass gel" id="crop-no">Annuler</button><button type="button" class="wide glass gel main" id="crop-ok">Valider</button></div></dialog>
@@ -647,12 +670,11 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <div class="shots"><button type="button" class="wide glass gel" id="snapshot">Choisir une photo</button><button type="button" class="wide glass gel" id="recrop" hidden>Recadrer</button></div><input type="file" id="photo" accept="image/*" hidden>
 <span class="cap" id="face-cap">Ou un animal</span><div class="bots looks" id="face-pick" role="radiogroup" aria-labelledby="face-cap"></div><p class="fine" id="photo-note" role="status" hidden></p>
 <button type="button" class="wide glass gel main" id="create" data-new hidden>Créer mon profil</button><p class="fine">Le compte vit dans cet appareil : ni serveur, ni mot de passe. En ligne, l’adversaire voit le pseudo, le portrait ou la photo, et l’Elo.</p></div>
-<div class="card glass" id="move"><h3><span data-old>Un autre appareil</span><span data-new hidden>Déjà un profil ailleurs ?</span></h3><p>Ouvrir Rook sur les deux appareils. Créer un code sur celui qui a le compte, le taper sur l’autre. Une seule fois suffit : ensuite, parties et Elo se mettent à jour ensemble quand Rook est ouvert des deux côtés.</p>
-<p id="linked" class="fine" role="status" hidden></p>
-<strong id="move-code" hidden></strong><button type="button" class="wide glass gel main" id="move-make">Créer un code</button>
-<div class="slip"><input type="text" id="move-in" class="entry" maxlength="8" placeholder="K7M2QX" aria-label="Code du compte" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="wide glass gel" id="move-join">Recevoir</button></div>
-<p id="move-note" role="status"></p>
-<div class="chips"><button type="button" class="glass gel" id="save-file">Enregistrer un fichier</button><button type="button" class="glass gel" id="load-file">Ouvrir un fichier</button><button type="button" class="glass gel" id="swap-back" hidden></button><button type="button" class="glass gel" id="unlink" hidden>Délier cet appareil</button></div><input type="file" id="file" accept=".json,application/json" hidden></div></div>
+<div class="card glass" id="move"><h3><span class="gears" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#g-desk"/></svg><svg viewBox="0 0 24 24"><use href="#g-hand"/></svg></span><span><span data-old>Mes appareils</span><span data-new hidden>Déjà un profil ailleurs ?</span></span></h3>
+<p id="linked" role="status"></p><ul id="devices" hidden></ul>
+<button type="button" class="wide glass gel main" id="move-make" aria-haspopup="dialog"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3M8.500 8.500h2v2h-2zM13.500 8.500h2v2h-2zM8.500 13.500h2v2h-2zM13.500 13.500h2v2h-2z"/></svg>Relier un appareil</span></button>
+<p id="file-note" role="status"></p>
+<div class="plain"><span class="cap">Sans internet</span><div class="chips"><button type="button" class="glass gel" id="save-file">Envoyer un fichier</button><button type="button" class="glass gel" id="load-file">Ouvrir un fichier</button><button type="button" class="glass gel" id="swap-back" hidden></button><button type="button" class="glass gel" id="unlink" hidden>Délier cet appareil</button></div></div><input type="file" id="file" accept=".json,application/json" hidden></div></div>
 </section>
 
 <section class="page" id="p-regles" aria-label="Règles" hidden>
@@ -1285,7 +1307,7 @@ function refresh(){
     if(c.was!=text){c.was=text;c.textContent=x.san;if(seen)c.insertAdjacentHTML('beforeend',medal(seen))}
     if(c.on!=(j==n-1)){c.on=j==n-1;c.className=c.on?'cur':''}});
   if(box.at!=n+'/'+log.length){box.at=n+'/'+log.length;const c=cells[n-1];requestAnimationFrame(()=>box.scrollTo({top:live?1e6:c?c.offsetTop-box.clientHeight/2:0,behavior:opening||calm.matches?'instant':'smooth'}))} // measured with the frame, not in the middle of the changes
-  comment(n);tutor(n);scrawl();
+  comment(n);tutor(n);chat.draw();scrawl();
   $('prev').disabled=$('back').disabled=!n;$('next').disabled=$('on').disabled=live;
   root.classList.toggle('over',!!e);$('quit').hidden=!!e||!!ex;$('sum').hidden=!e||!!ex;$('quit').disabled=!played()||online()&&!game.peer;
   $('zen').hidden=!!ex;$('undo').disabled=!gone&&!played()&&!old;$('undo').hidden=online()&&!!game.peer;$('tip').hidden=!solo();$('flip').hidden=versus();$('tip').disabled=!mine;
@@ -2028,7 +2050,7 @@ mulot:{salut:'Oh, de la visite. On joue, tout doucement ?|Bonjour. Tu n’aurais
 calme:'Un petit pas en {c}.|Sans bruit, {m}.|Je préfère rester près du mur.|Je grignote une case.|Doucement, doucement.|{c}, ça sent bon par ici.|Je ne fais que passer.|Ne me regarde pas comme ça.',
 prise:'Je grignote {p}.|{p} traînait. Je range.|Miam. Avec du gruyère, ce serait parfait.',aie:'Aïe, {p}…|Je savais bien que j’oubliais quelque chose.|Tu prends tout, dis donc.',
 echange:'Miette contre miette.|Partageons.',echec:'Oh pardon, échec.|Échec, sans vouloir déranger.',pare:'Au trou, vite !|Le chat ! Ah non, juste un échec.',
-roque:'Le roi rentre dans son trou.',livre:'{o}. Je l’ai lu dans un livre que je mangeais.',mene:'J’ai fait des réserves pour l’hiver.|Mon garde-manger est plein.',perd:'Le placard est vide…|Il me reste des miettes.',finale:'C’est calme, tout à coup.',
+roque:'Le roi rentre dans son trou.',livre:'{o}. J’ai grignoté ce livre.',mene:'J’ai fait des réserves pour l’hiver.|Mon garde-manger est plein.',perd:'Le placard est vide…|Il me reste des miettes.',finale:'C’est calme, tout à coup.',
 promo:'La souris qui devient reine !',gagne:'J’ai gagné ? Je n’ai pas fait exprès.',perdu:'Je retourne dans mon trou. Belle partie.|Tu m’as eu, bien joué.',nulle:'On partage le fromage.',bravo:'Oh, joli. Je n’ai rien vu venir.',gaffe:'Tu as laissé tomber quelque chose, non ?'},
 pepin:{salut:'Vite vite, on joue ! J’ai des noisettes à ranger.|Prêt ? Moi oui. Depuis longtemps !',
 calme:'Hop, {c} !|{m}, saute !|Déjà joué ! À toi !|Je réfléchis après, c’est plus rapide.|Une noisette en {c}.|D’une branche à l’autre !|Oh, une case libre !|Allez, allez, allez !',
@@ -2058,7 +2080,7 @@ biais:{salut:'Pose tes pièces là, je ne touche à rien. Promis.|Bonsoir. Belle
 calme:'{m} se glisse en {c}. Tu n’as rien vu.|Je passe par la fenêtre.|Toujours de biais, jamais de face.|Je repère les lieux.|{c} : bonne cachette.|Continue, je regarde juste.|Un coup discret.|Les diagonales, c’est ma ruelle.',
 prise:'{p} ? Jamais vu.|Je l’ai trouvé par terre.|Dans le sac.',aie:'Voler un voleur… bien joué.|{p} ! C’est ma spécialité, normalement.|D’accord, on est quittes.',
 echange:'Un marché honnête, pour une fois.|Je prends le mien, tu prends le tien.',echec:'Échec. Les mains en l’air.|J’ai trouvé la porte du roi.',pare:'Jamais pris.|Je connais toutes les sorties.',
-roque:'Le roi se fait oublier dans un coin.',livre:'{o}. Je l’ai empruntée à un grand maître.',mene:'Le butin est bon, ce soir.|Mon sac devient lourd.',perd:'Un coup de filet, on dirait.|J’ai connu des nuits meilleures.',finale:'La ville dort. À nous deux.',
+roque:'Le roi se fait oublier dans un coin.',livre:'{o}. Volée à un maître.',mene:'Le butin est bon, ce soir.|Mon sac devient lourd.',perd:'Un coup de filet, on dirait.|J’ai connu des nuits meilleures.',finale:'La ville dort. À nous deux.',
 promo:'Nouvelle identité, nouveau visage.',gagne:'Tout est là. Je file. Merci pour la partie.',perdu:'Pris la main dans le sac. Bravo.|Je plaide coupable. Revanche ?',nulle:'On partage le butin.',bravo:'Tu as des doigts agiles, toi aussi.',gaffe:'Tu devrais fermer à clé.'},
 donjon:{salut:'Bonjour. Prenons notre temps.|Je n’oublie jamais une partie. Commençons.',
 calme:'{m} en {c}. Solide.|Un pas, puis un autre.|Rien ne presse.|J’ai déjà vu cette position.|Je consolide.|{c}. Je ne bougerai plus.|La patience est une force.|Je m’en souviendrai.',
@@ -2076,7 +2098,7 @@ sire:{salut:'Approchez. Le trône vous accorde une partie.|On vient encore défi
 calme:'{c}. Le royaume s’étend.|{m} obéit.|Tout était écrit.|J’ai vu la fin de cette partie.|Un ordre, une case.|Le royaume est calme.|Vous jouez. Je règne.|Prenez votre temps. J’ai le mien.',
 prise:'{p}, au nom de la couronne.|Un tribut. Merci.|Vos terres rétrécissent.',aie:'{p} ? Peu osent.|Une perte prévue.|Intéressant sacrifice. Le mien, bien sûr.',
 echange:'Un échange entre souverains.|Moins de monde à la cour.',echec:'Échec. Inclinez-vous.|Un roi s’adresse à un roi.',pare:'La couronne n’a pas bougé.|On m’a menacé cent fois.',
-roque:'Le roi gagne son château.',livre:'{o}. Mes archives en sont pleines.',mene:'Le règne suit son cours.|L’issue ne fait plus de doute.',perd:'Les rumeurs disaient vrai.|Ma crinière en frémit.',finale:'Il ne reste que l’essentiel : les rois.',
+roque:'Le roi gagne son château.',livre:'{o}. Du déjà-vu.',mene:'Le règne suit son cours.|L’issue ne fait plus de doute.',perd:'Les rumeurs disaient vrai.|Ma crinière en frémit.',finale:'Il ne reste que l’essentiel : les rois.',
 promo:'Le peuple aussi peut porter la couronne.',gagne:'La couronne reste où elle est. Vous avez bien combattu.',perdu:'Le roi est tombé. Longue vie à vous.',nulle:'Deux couronnes, une paix.',bravo:'Un coup digne de ma cour.',gaffe:'Un faux pas devant le trône.'}};
 const MINE={k:'mon roi',q:'ma dame',r:'ma tour',b:'mon fou',n:'mon cavalier',p:'mon pion'};
 // what there is to say about the move that the bot has just played, the most striking thing first
@@ -2086,16 +2108,22 @@ function mood(){
   const what=inCheck(n)?'echec':m.p?'promo':k=='k'&&Math.abs(m.t-m.f)==2?'roque':got?lost&&u.m.t==m.t?'echange':'prise':lost&&WORTH[lost.toLowerCase()]>2?'aie':inCheck(s)?'pare':judged()&&'bad err'.includes(u?.kind||'-')?'gaffe':judged()&&'top great'.includes(u?.kind||'-')?'bravo':name&&name!=chat.book&&j>2?'livre':Math.random()<.5?lead>4?'mene':lead<-4?'perd':few?'finale':'calme':'calme';
   if(what=='livre')chat.book=name;
   return[what,{m:MINE[k],p:what=='aie'?THE[lost.toLowerCase()]:got?THE[got.toLowerCase()]:'',c:sqName(m.t),o:name}]}
-/* the bubble by the portrait: there for the time it takes to read it */
-const chat={book:'',said:[],tm:0,
+/* the bubble: three dots while the bot thinks, then its line, until the next one. The coach speaks alone in the training */
+const chat={book:'',said:[],text:'',was:'',tm:0,
   say(what,to={},wait=0){
-    clearTimeout(this.tm);if(!solo()||ex)return this.hush();
+    clearTimeout(this.tm);if(ex||game.free)return;if(!solo())return this.hush();
     const all=VOICE[bot().face][what].split('|'),l=all.filter(t=>!this.said.includes(t)),t=(l[0]?l:all)[Math.random()*(l.length||all.length)|0];this.said=[...this.said,t].slice(-9);
-    const own=t.replace(/\{(\w)\}/g,(_,k)=>to[k]),text=t.startsWith('{c}')?own:big(own); // a square keeps its small letter
-    this.tm=setTimeout(()=>{const el=$('chat');el.textContent=text;el.hidden=false;$('say').textContent+=` ${bot().name} : ${text}`;if(!calm.matches)el.animate({opacity:[0,1],transform:['translate(-6px,-50%) scale(.9)','translate(0,-50%)']},{duration:260,easing:'cubic-bezier(.23,1,.32,1)'});
-      this.tm=setTimeout(()=>this.hush(),2400+text.length*55)},wait)},
-  hush(){clearTimeout(this.tm);const el=$('chat');if(el.hidden)return;el.animate({opacity:[1,0]},160).onfinish=()=>el.hidden=true}};
-$('chat').onclick=()=>chat.hush();
+    const own=t.replace(/\{(\w)\}/g,(_,k)=>to[k]),show=()=>{this.text=t.startsWith('{c}')?own:big(own);$('say').textContent+=` ${bot().name} : ${this.text}`;this.draw()}; // a square keeps its small letter
+    if(wait)this.tm=setTimeout(show,wait);else show()},
+  hush(){clearTimeout(this.tm);this.text='';this.draw()},
+  draw(){
+    const on=!!this.text&&solo()&&!game.free&&!ex&&!root.matches('.tutored'),types=on&&busy,key=on?game.lvl+(types?'':this.text):'';if(key==this.was)return;
+    const el=$('chat'),[face,p]=el.children,[name,line]=p.children,first=!this.was,soft={duration:first?460:300,easing:'cubic-bezier(.22,1,.36,1)'};this.was=key;
+    root.classList.toggle('talks',on);el.hidden=!on;if(!on)return arrange();
+    el.className=`talk o${game.lvl}${types?' types':''}`;line.className=this.text.length>27?'long':'';line.textContent=this.text;
+    if(name.textContent!=bot().name||!face.firstChild){name.textContent=bot().name;face.innerHTML=head(bot().face)}
+    if(first)arrange();if(calm.matches)return first&&p.animate({opacity:[0,1]},200);
+    p.animate({transform:[`translateY(${first?10:4}px) scale(${first?.6:.9})`,'none'],opacity:[first?0:.5,1]},soft);if(first)$('top').firstChild.animate({transform:['scale(.6)','none']},soft)}};
 // end of the bubble
 
 function begin(g,black){
@@ -2111,10 +2139,10 @@ function face(black,how={}){ // the side at the bottom
   if(calm.matches){turn.set(turn.t);arrange({snap:true});if(turned)layer.animate({opacity:[0,1]},260)}else{if(turned)wake(spin);arrange(how)}
 }
 $('undo').onclick=()=>{ // back to our last turn; past the start, back to the game that the new one replaced
-  chat.hush();if(online())net.quit();unchoose();if(drag)letGo();look=hint=null;tour=false;if(played())if(game.past){game.done=game.past=0;game.o=null}else if(game.done)uncount();else if(!gone)game.help=true;
+  if(online())net.quit();unchoose();if(drag)letGo();look=hint=null;tour=false;if(played())if(game.past){game.done=game.past=0;game.o=null}else if(game.done)uncount();else if(!gone)game.help=true;
   if(gone)gone=null; // the game goes on where it was given up
   else if(played())do{hist.pop();log.pop()}while(log.length&&!(!solo()||cur().s.turn==me()));
-  else{let f;[hist,log,gone,game,f,left]=old;old=null;if(f!=flip)face(f)}
+  else{let f;[hist,log,gone,game,f,left]=old;old=null;chat.hush();if(f!=flip)face(f)}
   if(!gone)left=log.length&&log.at(-1).left||full();if(timed()&&!Math.min(left.w,left.b))left=full(); // the clocks go back as well
   since=performance.now();sel=-1;arrange();weigh();think();refresh();snap()};
 $('quit').onclick=()=>{ // no question asked: « Annuler » takes it back
@@ -2574,25 +2602,58 @@ function adopt(d){ // an account that comes from elsewhere. Same one: the games 
   else if(mine.name&&mine.games.length){keep(PREV,written());acct=d;t=`Compte ${d.name||'reçu'} installé. Celui de ${mine.name} est gardé de côté.`}
   else{acct=merge(d,{...mine,at:-1});t=`Compte ${d.name||'reçu'} installé.`}
   store();profile();refresh();return t}
-const moved=t=>{$('move-note').textContent=t};
+const moved=t=>{$($('pair').open?'move-note':'file-note').textContent=t};
+/* a QR code of version 4, level L: up to 78 signs, all that a link needs */
+function qr(text){
+  const N=33,n=[4,text.length>>4,text.length&15,...[...text].flatMap(c=>[c.charCodeAt()>>4,c.charCodeAt()&15]),0],data=[];for(let i=0;i<n.length;i+=2)data.push(n[i]<<4|n[i+1]);for(let i=0;data.length<80;i++)data.push(i%2?17:236);
+  const exp=[1],log=[];for(let i=1;i<255;i++)exp[i]=exp[i-1]<<1^(exp[i-1]>127?285:0);exp.forEach((v,i)=>log[v]=i);const mul=(a,b)=>a&&b?exp[(log[a]+log[b])%255]:0;
+  let gen=[1];for(let i=0;i<20;i++)gen=[...gen,0].map((v,j)=>v^mul(gen[j-1]||0,exp[i]));
+  const rest=[...data,...Array(20).fill(0)];for(let i=0;i<80;i++){const f=rest[i];gen.forEach((g,j)=>rest[i+j]^=mul(g,f))}
+  const bits=[...data,...rest.slice(80)].flatMap(b=>[7,6,5,4,3,2,1,0].map(i=>b>>i&1)),m=Array.from({length:N},()=>Array(N).fill(null)),put=(x,y,v)=>{if(x>=0&&y>=0&&x<N&&y<N)m[y][x]=+v};
+  for(let i=0;i<N;i++){put(i,6,i%2<1);put(6,i,i%2<1)}
+  for(const[cx,cy]of[[3,3],[N-4,3],[3,N-4]])for(let y=-4;y<5;y++)for(let x=-4;x<5;x++){const d=Math.max(Math.abs(x),Math.abs(y));put(cx+x,cy+y,d!=2&&d<4)}
+  for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)put(26+x,26+y,Math.max(Math.abs(x),Math.abs(y))!=1);
+  let f=8<<10;for(let i=14;i>9;i--)if(f>>i&1)f^=1335<<i-10;f=(8<<10|f)^21522; // level L, mask 0
+  for(let i=0;i<15;i++){const v=f>>i&1;put(8,i<6?i:i<8?i+1:N-15+i,v);put(i<8?N-1-i:i<9?7:14-i,8,v)}put(8,N-8,1);
+  let k=0,up=true;for(let x=N-1;x>0;x-=2){if(x==6)x--;for(let j=0;j<N;j++)for(const c of[x,x-1]){const y=up?N-1-j:j;if(m[y][c]==null)m[y][c]=(bits[k++]||0)^((c+y)%2<1)}up=!up}
+  return m}
+// end of the qr
+/* the sheet that links two devices: a code to scan or to type, a question when both have an account, then the result */
+const pair={el:$('pair'),code:'',
+  at(view,title){const el=this.el;el.dataset.at=view;$('pair-t').textContent=title;$('move-note').textContent='';if(!el.open)el.showModal();$('pair-t').focus();el.scrollTop=0;if(!calm.matches)el.querySelector(`[data-view=${view}]`).animate({opacity:[0,1],transform:['translateY(8px)','none']},{duration:260,easing:'cubic-bezier(.23,1,.32,1)'})},
+  show(){if(!window.RTCPeerConnection)return moved('Impossible dans ce navigateur : passer par un fichier.');this.at('show','Relier un appareil');$('move-in').value='';bridge.open(token(6),true)},
+  draw(code){$('move-code').textContent=code;const m=qr((site?location.origin+location.pathname.replace('index.html',''):'https://godshadoxv1.github.io/rook/')+'#relier-'+code);$('qr').innerHTML=`<svg viewBox="-2 -2 37 37" shape-rendering="crispEdges"><path d="${m.flatMap((l,y)=>l.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'')).join('')}"/></svg>`},
+  ask(code){this.code=code;$('ask-code').textContent=code;this.at('ask','Relier cet appareil ?')}, // a link can come from anybody: nothing goes before a yes
+  pick(d,then){
+    const row=(k,face,t,s)=>`<button type="button" class="glass gel" data-k="${k}"><span class="two">${face}</span><span>${t}<small>${s}</small></span></button>`,of=a=>`Elo ${Math.round(replay(a.games).r)}, ${many(a.games.length,'partie')}`,both=merge(d,acct);
+    $('pick').innerHTML=row('both',likeness(d)+likeness(acct),'Réunir les deux',of(both))+row('theirs',likeness(d),esc(d.name||'Sans pseudo'),of(d)+', l’autre appareil')+row('mine',likeness(acct),esc(acct.name||'Sans pseudo'),of(acct)+', ici');replay(acct.games);
+    $('pick').onclick=e=>{const b=e.target.closest('button');if(b){$('pick').onclick=null;then(b.dataset.k)}};this.at('pick','Deux comptes')},
+  done(t){$('bond').innerHTML=`<svg><use href="#g-desk"/></svg>${likeness(acct)}<svg><use href="#g-hand"/></svg>`;$('done-elo').textContent=`${acct.name||'Compte'} : Elo ${elo()} sur les deux appareils. Il suivra tout seul quand Rook est ouvert des deux côtés.`;
+    this.at('done','C’est relié');moved(t);if(!calm.matches)$('bond').childNodes.forEach((q,i)=>q.animate({opacity:[0,1],transform:[`translateX(${(1-i)*26}px) scale(.8)`,'none']},{duration:480,delay:i==1?0:90,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'}));$('pair-ok').focus({focusVisible:false})}};
+pair.el.onclose=()=>bridge.stop();pair.el.onkeydown=e=>e.stopPropagation();
+$('pair-x').onclick=$('pair-ok').onclick=$('ask-no').onclick=()=>pair.el.close();$('ask-yes').onclick=()=>bridge.open(pair.code,false);
 const bridge=(()=>{
 let ws=null,pc=null,tm=0;
-const stop=()=>{clearTimeout(tm);clearInterval(stop.beat);const w=ws,p=pc;ws=pc=null;w?.close();setTimeout(()=>p?.close(),1500);$('move-code').hidden=true;$('move-make').textContent='Créer un code'};
-const send=c=>{const t=written().replace(/[\u0080-\uffff]/g,h=>'\\u'+h.charCodeAt().toString(16).padStart(4,'0'));for(let i=0;i<t.length;i+=12000)c.send(t.slice(i,i+12000));c.send('\n')};
+const stop=()=>{clearTimeout(tm);clearInterval(stop.beat);const w=ws,p=pc;ws=pc=null;w?.close();setTimeout(()=>p?.close(),1500)};
+const send=(c,win)=>{const t=(win?JSON.stringify({...JSON.parse(written()),win}):written()).replace(/[\u0080-\uffff]/g,h=>'\\u'+h.charCodeAt().toString(16).padStart(4,'0'));for(let i=0;i<t.length;i+=12000)c.send(t.slice(i,i+12000));c.send('\n')};
 function open(code,host){
   stop();if(!window.RTCPeerConnection)return moved('Impossible dans ce navigateur : passer par un fichier.');
   const id=token(8),to='compte-'+code;let w;
   try{w=ws=new WebSocket(`wss://0.peerjs.com/peerjs?key=peerjs&id=${host?to:'copie-'+id}&token=${id}&version=1.5.4`)}catch{return moved('Service injoignable.')}
-  moved(host?'En attente de l’autre appareil…':'Connexion…');if(host){$('move-code').textContent=code;$('move-code').hidden=false;$('move-make').textContent='Annuler'}
-  tm=setTimeout(()=>{if(w==ws){stop();moved(host?'Code expiré.':'Aucune réponse. Vérifier le code, et que l’autre appareil affiche toujours le sien.')}},host?3e5:25000);
+  moved(host?'En attente de l’autre appareil…':'Connexion…');if(host)pair.draw(code);
+  tm=setTimeout(()=>{if(w!=ws)return;if(host&&!pc)return open(token(6),true);stop();moved('Aucune réponse. Vérifier le code, et que l’autre appareil affiche toujours le sien.')},host?3e5:25000); // an old code gives way to a new one
   stop.beat=setInterval(()=>w.readyState==1&&w.send('{"type":"HEARTBEAT"}'),4000);
   const tell=(type,dst,sdp,more)=>{if(w==ws&&w.readyState==1)w.send(JSON.stringify({type,dst,payload:{sdp:{type:type.toLowerCase(),sdp},type:'data',browser:'chrome',...more}}))};
   const link=()=>{pc?.close();return pc=new RTCPeerConnection(WAYS)};
   const wire=c=>{let got='';const go=()=>{if(host){bond.key();send(c)}};if(c.readyState=='open')go();else c.onopen=go; // the one with the account speaks first; the other takes it, then gives back all that they have together
     c.onmessage=({data})=>{
       if(typeof data!='string'||got.length>6e6)return stop();if(data!='\n'){got+=data;return}
-      let d;try{d=clean(JSON.parse(got))}catch{}got='';if(!d){stop();return moved('Compte illisible.')}
-      if(!host){if(blank(d)&&!blank(acct)){acct.key=d.key;store();moved('Compte envoyé.')}else moved(adopt(d));send(c);setTimeout(stop,3000)}else{moved(d.id==acct.id||blank(acct)?adopt(d):'Compte envoyé.');bond.start();stop()}}};
+      let d,win;try{const o=JSON.parse(got);win=o.win===true;d=clean(o)}catch{}got='';if(!d){stop();return moved('Compte illisible.')}
+      if(host){const t=win||d.id==acct.id||blank(acct)?adopt(d):'Compte envoyé.';bond.start();stop();return pair.done(t)}
+      clearTimeout(tm);const end=(t,win)=>{send(c,win);setTimeout(()=>w==ws&&stop(),3000);pair.done(t)},share=()=>{acct.key=[acct.key,d.key].filter(Boolean).sort()[0];store()};
+      if(blank(d)&&!blank(acct)){share();end('Compte envoyé.')}
+      else if(d.id==acct.id||blank(acct))end(adopt(d));
+      else pair.pick(d,k=>{if(w!=ws||c.readyState!='open')return pair.show();if(k=='theirs')return end(adopt(d));if(k=='both'){keep(PREV,written());acct=merge(d,acct);store();profile();refresh();return end('Comptes réunis.')}share();end('Compte envoyé.',true)})}};
   w.onmessage=async({data})=>{let d;try{d=JSON.parse(data)}catch{return}if(w!=ws)return;const p=d.payload||{};
     try{
       if(d.type=='OPEN'&&!host){const q=link();wire(q.createDataChannel('c'));const sdp=await gather(q);if(q==pc)tell('OFFER',to,sdp,{connectionId:'dc_'+id,label:'c',reliable:true,serialization:'raw'})}
@@ -2624,9 +2685,10 @@ function post(hear){ // a letter box at the broker, opened again when it closes
 /* the devices of the account */
 const main=()=>'rook-s-'+acct.key; // shortcut: the broker sees this name, as it sees the codes of the games. A rogue broker could join in; a hash of it would take crypto.subtle, which the programs may not have
 const text=o=>JSON.stringify(o).replace(/[\u0080-\uffff]/g,h=>'\\u'+h.charCodeAt().toString(16).padStart(4,'0'));
-const push=(all=false,not=null)=>{const l=[...lines].filter(q=>q!=not);if(!l.length)return;const a=JSON.parse(written());if(!all)a.games=a.games.slice(0,3);const t=text({...a,f:amis});for(const q of l)try{for(let i=0;i<t.length;i+=12000)q.c.send(t.slice(i,i+12000));q.c.send('\n')}catch{q.p.close()}};
+const push=(all=false,not=null)=>{const l=[...lines].filter(q=>q!=not);if(!l.length)return;const a=JSON.parse(written());if(!all)a.games=a.games.slice(0,3);const t=text({...a,f:amis,w:kind});for(const q of l)try{for(let i=0;i<t.length;i+=12000)q.c.send(t.slice(i,i+12000));q.c.send('\n')}catch{q.p.close()}};
 function take(raw,from){
   const d=clean(raw);if(!d||d.id!=acct.id||!d.key||d.key!=acct.key)return;
+  if(KINDS[raw.w]&&from.w!==raw.w){from.w=raw.w;status()}
   let fresh=false;for(const o of Object.values(raw.f&&typeof raw.f=='object'?raw.f:{}).slice(0,60))if(card(o,o?.at))fresh=true;
   const was=written();acct=merge(acct,d);
   if(written()!=was){save();profile();refresh();push(true,from)}else if(fresh){standings();push(false,from)}}
@@ -2667,7 +2729,10 @@ const hall=post(async d=>{const s=d.payload?.sdp?.sdp,id=String(d.src).replace('
     else if(d.type=='OFFER'){const p=new RTCPeerConnection(WAYS);p.ondatachannel=e=>greet(id,p,e.channel);await p.setRemoteDescription({type:'offer',sdp:s});hall.tell('ANSWER',d.src,{sdp:{type:'answer',sdp:await gather(p)},type:'data',connectionId:d.payload.connectionId,browser:'chrome'})}
     else if(d.type=='ANSWER')await asked.get(id)?.setRemoteDescription({type:'answer',sdp:s})
   }catch{}});
-const status=()=>{const on=!!acct.key;$('unlink').hidden=$('linked').hidden=!on;$('linked').textContent=lines.size?'Relié en direct : l’Elo se met à jour ici et là-bas en même temps.':'Appareils reliés. Mise à jour dès qu’un autre est ouvert.'};
+const KINDS=['iPhone','iPad','Android','Mac','Windows','Linux','Appareil'],kind=/iPhone/.test(navigator.userAgent)?0:/iPad|Macintosh/.test(navigator.userAgent)?navigator.maxTouchPoints>1?1:3:/Android/.test(navigator.userAgent)?2:/Windows/.test(navigator.userAgent)?4:/Linux/.test(navigator.userAgent)?5:6;
+const status=()=>{const on=!!acct.key,row=(k,t,c)=>`<li class="${c}"><svg aria-hidden="true"><use href="#g-${k<3?'hand':'desk'}"/></svg><span>${KINDS[k]}</span><small>${t}</small></li>`;$('unlink').hidden=$('devices').hidden=!on;
+  $('linked').textContent=!on?'Un scan, et le compte passe directement d’un appareil à l’autre : pseudo, parties, Elo. Il reste ensuite à jour des deux côtés.':lines.size?'Reliés en direct. L’Elo change partout en même temps.':'Ouvrir Rook sur l’autre appareil : l’Elo s’y met à jour tout seul.';
+  if(on)$('devices').innerHTML=row(kind,'Cet appareil','')+[...lines].map(q=>row(q.w??6,'En direct','on')).join('')};
 const cut=()=>{for(const q of lines)q.p.close();lines.clear()};
 const start=()=>{status();if(acct.key&&window.RTCPeerConnection){if(own.key!=acct.key){own.key=acct.key;cut();join()}}else own.shut();const n='rook-p-'+acct.id;if(!met().length||!window.RTCPeerConnection)hall.shut();else if(hall.name!=n)hall.open(n)};
 const wake_=()=>{for(const q of here)q.p.close();here.clear();asked.clear();cut();own.key='';own.shut();hall.shut();start()};
@@ -2676,14 +2741,16 @@ setInterval(()=>{
 addEventListener('pagehide',()=>{for(const q of[...lines,...here])q.p.close();own.shut();hall.shut()});
 addEventListener('pageshow',e=>{if(e.persisted)wake_()});addEventListener('online',wake_);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=now();else if(now()-hid>15000)wake_()}); // a phone cuts everything while another app is in front
-return{start,on,said(){start();push();for(const q of here)try{q.c.send(JSON.stringify(mine_()))}catch{}setTimeout(()=>{if(hall.name)for(const id of met())hello(id)},1500)},
+return{start,status,on,said(){start();push();for(const q of here)try{q.c.send(JSON.stringify(mine_()))}catch{}setTimeout(()=>{if(hall.name)for(const id of met())hello(id)},1500)},
   key(){if(!acct.key){acct.key=token(20);save()}},
   off(){delete acct.key;save();cut();own.key='';own.shut();status()}}})();
 $('unlink').onclick=()=>{bond.off();moved('Cet appareil n’est plus relié. Un nouveau code le relie à nouveau.')};
-$('move-make').onclick=()=>{if(bridge.on&&!$('move-code').hidden){bridge.stop();return moved('')}bridge.open(token(6),true)};
-$('move-join').onclick=()=>{const c=codeIn('move-in');if(c.length!=6)return moved('Un code a six signes.');$('move-in').blur();$('move-in').value='';bridge.open(c,false)};
+$('move-make').onclick=()=>pair.show();
+$('move-join').onclick=()=>{const c=codeIn('move-in');if(c.length!=6)return moved('Un code a six signes.');$('move-in').blur();bridge.open(c,false)};
 $('move-in').onkeydown=e=>{if(e.key=='Enter')$('move-join').click()};
-$('save-file').onclick=()=>{bond.key();bond.start();const a=document.createElement('a'),u=URL.createObjectURL(new Blob([written()],{type:'application/json'}));a.href=u;a.download='rook-compte.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);moved('Fichier enregistré. L’ouvrir ici, sur l’autre appareil.')};
+$('save-file').onclick=async()=>{bond.key();bond.start();const f=new File([written()],'rook-compte.json',{type:'application/json'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return} // on a phone: AirDrop and the like
+  const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);moved('Fichier enregistré. L’ouvrir ici, sur l’autre appareil.')};
 $('save-file').hidden=!site; // the programs and the page on Claude do not save files: the code does the job there
 $('load-file').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let d;try{if(f.size<2e7)d=clean(JSON.parse(await f.text()))}catch{}moved(d?adopt(d):'Ce fichier n’est pas un compte Rook.')};
@@ -2727,10 +2794,11 @@ $('photo').onchange=async()=>{
 $('recrop').onclick=()=>{let o;try{o=JSON.parse(localStorage.getItem(RAW))}catch{}framing(o?.of==acct.pic.slice(-40)&&/^data:image\/jpeg;base64,/.test(o.src)?o.src:acct.pic).catch(refused)};
 function profile(){const n=fresh();if(!n||document.activeElement!=$('nick')&&!$('nick').value)$('nick').value=acct.name;for(const el of $('p-profil').querySelectorAll('[data-new]'))el.hidden=!n;for(const el of $('p-profil').querySelectorAll('[data-old]'))el.hidden=n;$('who').textContent=n?'Créer un profil':'Profil';$('mug').innerHTML=avatar(acct);$('recrop').hidden=!acct.pic;$('snapshot').textContent=acct.pic?'Changer la photo':'Choisir une photo';
   for(const el of document.querySelectorAll('input[name=face]'))el.checked=!acct.pic&&el.value==acct.face;let d;try{d=clean(JSON.parse(localStorage.getItem(PREV)))}catch{}$('swap-back').hidden=!d;if(d)$('swap-back').textContent=`Revenir à ${d.name||'l’autre compte'}`;if(store.full)moved('La mémoire du navigateur est pleine : enregistrer un fichier.')}
-profile();setTimeout(()=>bond.start(),2500);
+profile();bond.status();setTimeout(()=>bond.start(),2500);
 
 let shown=false;addEventListener('popstate',e=>shown=!!e.hasUAVisualTransition); // the browser has already slid the pages itself
-const route=now=>{const h=location.hash.slice(1),on=h=='seance'; // the training game has an address of its own
+const route=now=>{const c=/^#relier-([2-9A-HJ-NP-Z]{6})$/.exec(location.hash);if(c){history.replaceState(null,'','#profil');setTimeout(()=>pair.ask(c[1]),now===true?900:0)}
+  const h=location.hash.slice(1),on=h=='seance'; // the training game has an address of its own
   if(on&&!ex&&!game.free){if(!bench)return location.replace('#entrainement');trade();arrange({snap:true});think();refresh();weigh();snap()}
   show(on?0:Math.max(0,PAGES.indexOf(h.replace('classement','profil').replace('pieces','regles'))),0,now===true||shown||quiet(),on?1:undefined)};
 addEventListener('hashchange',route);
@@ -2752,7 +2820,7 @@ function revive(d){ // the globals of a game, from what was saved of it
 function start(d){
   if(!d?.h)try{d=JSON.parse(localStorage.getItem('roque-game'))}catch{} // the page was reloaded
   d=d||{};if(d.bench&&!d.bench.free!=!d.free){revive(d.bench);bench=freeze()}revive(d);
-  recall();dress();think();refresh();arrange({snap:true});wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();else if(online())net.open();weigh();
+  recall();dress();think();refresh();arrange({snap:true});wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();else if(online())net.open();else chat.say('salut',{},900);weigh();
   setTimeout(()=>fish.load().then(()=>fish.wants&&fish.grow()),900);setTimeout(develop,1500); // once the page has arrived
   if(calm.matches)return;
   // the page arrives: its rows rise one after the other, then the men are set down. Each film is let go at its end: Chromium keeps it otherwise, and then plays no later transition of the same element by itself

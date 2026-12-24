@@ -1,5 +1,6 @@
 // node test.mjs : checks the rules engine inside index.html against known move counts
 import{readFileSync}from'node:fs';
+import{createHash}from'node:crypto';
 import assert from'node:assert/strict';
 const page=readFileSync(new URL('index.html',import.meta.url),'utf8');
 const src=page.slice(page.indexOf('function engine(){'),page.indexOf('\nconst{startState,make'));
@@ -41,6 +42,8 @@ assert.equal(acct({face:99}).face,0);assert.equal(clean({id:'<b>',games:[]}),nul
 // two devices of one account: the same thing whichever way they are put together, and a game taken back on one stays away
 const won=t=>({t,m:'ai',b:6,c:'w',r:1,why:'mat',h:'4D7C'}),K='ABCDEFGHJKLMNPQRSTUV',one=acct({games:[won(3),won(1)],at:5,key:K}),two=acct({games:[won(2),won(1)],off:[3],name:'Léo',at:9,key:'2'+K.slice(1)}),both=merge(one,two);
 assert.deepEqual(both,merge(two,one));assert.deepEqual(both.games.map(x=>x.t),[2,1]);assert.equal(both.name,'Léo');assert.equal(both.key,'2'+K.slice(1));assert.deepEqual(clean(both),both);assert.equal(acct({key:'court'}).key,undefined);
+// the QR code: these squares were read back by a real decoder (jsQR)
+const qr=new Function(`${cut('function qr(','// end of the qr')};return qr`)();assert.equal(createHash('sha1').update(qr('https://godshadoxv1.github.io/rook/#relier-K7M2QX').flat().join('')).digest('hex').slice(0,12),'d4aee92f855b');
 // every bot has something to say in every situation
 const VOICE=new Function(`${cut('const VOICE=','\nconst MINE=')};return VOICE`)(),faces=[...page.matchAll(/\{face:'(\w+)',name/g)].map(x=>x[1]);assert.equal(faces.length,10);
 for(const f of faces){assert.deepEqual(Object.keys(VOICE[f]),Object.keys(VOICE.poussin),f);for(const[k,l]of Object.entries(VOICE[f]))for(const t of l.split('|'))assert.ok(t&&t.length<70&&!/\{(?![mpco]\})/.test(t)&&(!t.includes('{p}')||k=='prise'||k=='aie')&&(!t.includes('{o}')||k=='livre'),f+' '+k+' '+t)}

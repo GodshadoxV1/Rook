@@ -1,6 +1,6 @@
 # Rook
 
-Jeu d'échecs dans le navigateur/application, sans inscription : le compte reste sur l'appareil et passe de l'un à l'autre avec un code. Les appareils reliés gardent ensuite le même Elo en direct.
+Jeu d'échecs dans le navigateur/application, sans inscription : le compte reste sur l'appareil et passe de l'un à l'autre avec un code à scanner. Les appareils reliés gardent ensuite le même Elo en direct.
 
 ## Navigateur
 
