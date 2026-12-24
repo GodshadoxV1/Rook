@@ -6,7 +6,7 @@
 <title>Rook</title>
 <link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Elo à la manière des grands sites, départ à 100, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local à passer d’un appareil à l’autre. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
+<meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local à passer d’un appareil à l’autre. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
 <script>{ // before anything is drawn: the board, the wallpaper and the light of last time, and the pictures of the men, asked for at once
 const d=document.documentElement.dataset,get=(k,list,first,gone=first)=>{let v;try{v=localStorage.getItem(k)}catch{}return!v?first:list.split(' ').includes(v)?v:gone};
 d.board=get('rook-board','onyx vert ruines marbre noyer azur lilas corail ardoise sable','vert');d.fond=get('rook-fond','argent polaire lagon aurore sauge ambre rose uni','argent');
@@ -204,7 +204,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .head{container:head/inline-size;grid-area:head;padding:0 2px 2px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}#status{grid-column:1/-1}.head h1{display:flex;align-items:center;gap:3px;font-size:clamp(19px,6.200vw,28px);white-space:nowrap}.head h1 .pc{display:none}
 #status{font-weight:500;font-size:17px;line-height:1.35}body:not(.focus) #status{display:none}
 .tutored{--chrome:328px}
-.stage{grid-area:stage;justify-self:center;width:min(100% + 20px,clamp(var(--least,300px),100svh - var(--chrome,302px) - env(safe-area-inset-top) - env(safe-area-inset-bottom),680px));margin-inline:-10px}
+.stage{--h:44px;position:relative;grid-area:stage;justify-self:center;width:min(100% + 20px,clamp(var(--least,300px),100svh - var(--chrome,302px) - env(safe-area-inset-top) - env(safe-area-inset-bottom),680px));margin-inline:-10px}
 .dock{grid-area:dock;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr);gap:10px;margin-top:2px}
 .group{--r:24px;display:flex;padding:3px}.group>.tile{flex:1;min-height:52px}.group>.tile,.group .lit{border-radius:21px}
 .log{grid-area:log;margin-top:8px}
@@ -219,7 +219,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 
 .ask{position:absolute;inset:calc(6px + env(safe-area-inset-top)) 10px auto;z-index:5;--r:24px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:12px 12px 12px 16px;font-size:16px;background:var(--glow),linear-gradient(var(--p3),var(--p5))}
 .ask p{flex:1 1 250px}.ask button{--r:99px;display:grid;place-items:center;min-height:44px;padding:0 18px;font-weight:600}
-.strip{--h:44px;position:relative;isolation:isolate;display:flex;align-items:center;gap:9px;height:var(--h);margin:0 4px;padding:0 6px 0 5px;font-size:17px;font-weight:600;letter-spacing:-.005em}
+.strip{position:relative;isolation:isolate;display:flex;align-items:center;gap:9px;height:var(--h);margin:0 4px;padding:0 6px 0 5px;font-size:17px;font-weight:600;letter-spacing:-.005em}
 .strip::before{content:"";position:absolute;inset:3px 0;z-index:-1;border-radius:99px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--hair),inset 0 8px 12px -10px var(--hi);opacity:0;transition:opacity .25s}
 .strip.on::before{opacity:1}
 .strip small{font-size:15px;font-weight:500;opacity:.82}
@@ -231,6 +231,9 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .strip time{min-width:74px;padding:4px 10px;border-radius:99px;background:var(--track);font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;text-align:center;transition:background .25s,color .25s}
 .strip.on time{background:var(--ink);color:light-dark(#fff,#06232b)}.strip.on time.low{background:light-dark(#b3261e,#ff8a7a);color:light-dark(#fff,#3a0a05)}
 .tray{flex:1;align-self:stretch}
+#chat{all:unset;box-sizing:border-box;position:absolute;z-index:16;left:50px;top:calc(var(--h)/2);width:max-content;max-width:calc(100% - 60px);padding:6px 13px;border-radius:16px;background:light-dark(#fff,#e9f3f5);color:#10252c;font-size:15px;font-weight:600;line-height:1.18;box-shadow:0 0 0 1px #0000000f,0 6px 18px -6px #0006;transform:translateY(-50%);transform-origin:0 50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#chat::before{content:"";position:absolute;left:-4px;top:50%;width:11px;height:11px;margin-top:-5.500px;border-radius:2px;background:inherit;transform:rotate(45deg)}
+#chat[hidden]{display:none}#top:has(time:not([hidden]))+#chat{max-width:calc(100% - 146px)}
 .plus{font-size:15px;padding-right:6px;font-variant-numeric:tabular-nums}
 
 .board{--r:26px;padding:8px;background:var(--glow),var(--frame,light-dark(#ffffff7a,#ffffff24))}
@@ -420,7 +423,7 @@ button.mini:focus-visible{outline:3px solid var(--tint);outline-offset:3px}
 .list li.you{margin:0 -8px;padding:0 8px;width:calc(100% + 16px);border-radius:18px;background:var(--track);border-color:#0000}.list li.you+li{border-color:#0000}.orb.you{--o:light-dark(#c9d6ea,#5d6f8d);margin:0;padding:0;border-radius:50%}.list .none{padding:14px 2px}
 #mine{display:flex;flex-direction:column;gap:14px;padding:18px 18px 16px;overflow:hidden}#mine>div>small{font-size:15px;font-weight:600}#mine strong{display:block;font-size:64px;font-weight:700;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}#mine em{font-style:normal;font-size:15px}
 #mine dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#mine dl div{padding:8px 10px;border-radius:18px;background:var(--track)}#mine .top{display:flex;align-items:center;gap:14px}#mine .top>div{flex:1}#mine .orb{width:76px;height:76px}#mine .fine{margin:0}#mine dt{font-size:14px}#mine dd{font-size:24px;font-weight:700;letter-spacing:-.02em}
-#mine>svg{flex:1;width:100%;min-height:90px;max-height:200px;overflow:visible}#mine path{fill:none;stroke:var(--tint);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}#mine .under{fill:color-mix(in srgb,var(--tint) 16%,#0000);stroke:none}
+#mine>svg{flex:1;width:100%;min-height:90px;max-height:200px;overflow:visible}#mine path{fill:none;stroke:var(--tint);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}#mine .rung{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 8px}.crest{flex:none;width:24px;height:26px;fill:var(--k)}.crest path+path{fill:#fff;opacity:.28}#mine .crest path{fill:var(--k);stroke:none}#mine .crest path+path{fill:#fff}.rung b{font-size:18px}.rung small{text-align:right;font-size:14px}.rung i{grid-column:1/-1;height:9px;border-radius:99px;background:var(--track);overflow:hidden}.rung u{display:block;height:100%;border-radius:inherit;background:var(--k)}#ladder .crest{width:20px;height:22px}#mine .under{fill:color-mix(in srgb,var(--tint) 16%,#0000);stroke:none}
 
 @container(max-width:264px){.seg b{display:none}}
 @media(max-width:350px){.tabs{--full:calc(100vw - 20px)}}
@@ -444,7 +447,7 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .over body:not(.focus) #status{display:block}
 .page{padding-top:calc(82px + env(safe-area-inset-top));padding-bottom:calc(36px + env(safe-area-inset-bottom))}
 .edge{height:52px}
-.strip{--h:50px;margin:0 6px}.group>.tile{min-height:58px}
+.stage{--h:50px}.strip{margin:0 6px}.group>.tile{min-height:58px}
 .tile{min-height:64px;font-size:14px}
 .card{--r:30px;padding:16px}.six .card{gap:0 22px}.six h3{font-size:24px}.card p{font-size:17px}
 .sheet{--r:30px;width:460px;margin:0}
@@ -454,7 +457,7 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .tabs{inset:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) auto auto;--full:min(440px,53vw - 24px);height:48px}.tabs .it{gap:4px;letter-spacing:-.02em}
 .page{padding-block:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-bottom))}
 .play{gap:8px 24px;grid-template-rows:auto auto minmax(80px,1fr) auto}
-.head{margin-top:56px}.head h1{font-size:24px}.strip{--h:36px}.disc{width:28px;height:28px}.disc .pc{width:24px;height:24px}.strip time{font-size:16px;padding-block:2px}
+.head{margin-top:56px}.head h1{font-size:24px}.stage{--h:36px}.disc{width:28px;height:28px}.disc .pc{width:24px;height:24px}.strip time{font-size:16px;padding-block:2px}
 .stage{width:clamp(220px,100svh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom),54vw)}}
 @media(min-width:540px) and (max-height:500px){fieldset{grid-template-columns:88px 1fr;align-items:center}.sheet{width:min(100% - 16px,560px)}.sheet header{margin-bottom:4px}.set{gap:8px}#bots{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}#bots .bot{font-size:11px;letter-spacing:-.03em}.orb{width:44px;height:44px}[data-for=new]{grid-template-columns:1fr 1fr}[data-for=new]>:is(.solo,.wide){grid-column:1/-1}.set .it{font-size:15px}#side,#side+fieldset{grid-template-columns:1fr;gap:4px}#bots .bot{padding-block:5px 4px}.orb{width:38px!important;height:38px!important}.orb .pc{width:32px!important;height:32px!important}#about{min-height:0}.end p{min-height:0}.graph{height:70px}[data-for=sum]{grid-template-columns:1fr 1fr;gap:8px 14px}[data-for=sum]>:is(.end,.pair){grid-column:1/-1}.end p{min-height:0}.graph{grid-column:1;height:60px}.sides{grid-column:1}.kinds{grid-column:2;grid-row:2/4;height:122px}.wide{min-height:44px}}
 
@@ -497,7 +500,8 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 @media(max-width:599px) and (max-height:700px){#bots .orb{width:32px;height:32px}#bots .bot{padding:5px 1px 4px;gap:2px}#about{font-size:14px;line-height:1.3;min-height:48px}#about .orb{width:48px;height:48px}}
 .inside:focus,.sheet:focus{outline:none}
 /* a short screen, or the bars of the browser: everything gets thinner, so that the tab bar never lies over the buttons */
-@media(max-width:599px) and (max-height:640px){:root{--least:236px;--chrome:250px}:root.tutored{--chrome:266px}.tutor{min-height:52px;padding:4px 7px;gap:8px}.tutor p{font-size:13.500px;line-height:1.16}.tutor p.long{font-size:12px}.tutor .owl{width:38px;height:38px}.tabs{height:54px;bottom:calc(6px + env(safe-area-inset-bottom))}.tabs svg{width:22px;height:22px}body:not(.focus) .strip{--h:34px}.group>.tile,.dock>.tile{min-height:44px}.group{padding:1px}.coach{min-height:46px;padding-block:1px}.tile svg{width:19px;height:19px}.head{padding:0}.play{gap:3px}.log{margin-top:26px}}
+@media(max-width:374px){#chat{font-size:13.500px;padding:5px 11px}}
+@media(max-width:599px) and (max-height:640px){:root{--least:236px;--chrome:250px}:root.tutored{--chrome:266px}.tutor{min-height:52px;padding:4px 7px;gap:8px}.tutor p{font-size:13.500px;line-height:1.16}.tutor p.long{font-size:12px}.tutor .owl{width:38px;height:38px}.tabs{height:54px;bottom:calc(6px + env(safe-area-inset-bottom))}.tabs svg{width:22px;height:22px}body:not(.focus) .stage{--h:34px}.group>.tile,.dock>.tile{min-height:44px}.group{padding:1px}.coach{min-height:46px;padding-block:1px}.tile svg{width:19px;height:19px}.head{padding:0}.play{gap:3px}.log{margin-top:26px}}
 @media(min-width:600px) and (max-width:780px) and (max-height:500px){.tabs svg{display:none}}
 @media(max-width:359px){#men-pick .bot{font-size:10.5px;letter-spacing:-.04em}.sides strong{font-size:17px;white-space:nowrap}#board-pick .bot{font-size:11px;letter-spacing:-.03em}.kinds{height:58px}.pair .wide{font-size:14px;padding:0 4px}.graph{height:56px}:is(#side,#side+fieldset){grid-template-columns:58px 1fr}#bots .orb{width:34px;height:34px}#bots .bot{font-size:11px;letter-spacing:-.04em}.looks .bot{font-size:12px;letter-spacing:-.02em}#face-pick .orb{width:36px;height:36px}.set .it{font-size:14px}.set .it{letter-spacing:-.02em}#side+fieldset .it{font-size:13px}.orb{width:40px;height:40px}.orb .pc{width:34px;height:34px}.bot{padding-block:6px 5px}[data-for=new]{gap:9px}}
 </style>
@@ -550,6 +554,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <div class="ask glass" id="ask" hidden><p>Cet appareil coupe les animations.</p><button type="button" class="glass gel main" id="ask-full">Les activer ici</button><button type="button" class="glass gel" id="ask-less">Non merci</button></div>
 <div class="stage">
 <div class="strip" id="top"><span class="disc" aria-hidden="true"></span><b></b><small></small><span class="tray"></span><span class="plus"></span><time hidden></time></div>
+<button type="button" id="chat" tabindex="-1" aria-hidden="true" hidden></button>
 <div class="board glass"><div class="field">
 <div class="face"><i></i></div>
 <div class="squares" id="squares" role="group" aria-label="Échiquier. Flèches pour se déplacer, Entrée pour choisir une pièce puis sa case."></div>
@@ -632,7 +637,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <section class="page" id="p-profil" aria-label="Profil" hidden>
 <h1 id="who">Profil</h1>
 <p class="lead" data-new hidden>Un pseudo, un portrait, et c’est parti. Rien à payer, pas d’adresse à donner : le profil reste sur cet appareil.</p>
-<p class="lead" data-old>L’Elo part de 100. Chaque partie classée le fait bouger, contre l’ordinateur comme contre un joueur : beaucoup au début, moins ensuite. Un indice ou un retour en arrière sort la partie du classement.</p>
+<p class="lead" data-old>L’Elo part de 100. Chaque partie classée le fait bouger, contre l’ordinateur comme contre un joueur : beaucoup au début, moins ensuite. Celui des joueurs déjà rencontrés suit en direct quand ils sont en ligne. Un indice ou un retour en arrière sort la partie du classement.</p>
 <div class="duo" id="board-of" data-old><div class="card glass" id="mine"></div><ol class="card glass list" id="ladder" aria-label="Classement"></ol></div>
 <h2 data-old>Parties jouées</h2>
 <div class="seg lens" id="shelf" data-old style="--n:4"><div class="row"><label class="it"><input type="radio" name="shelf" id="shelf-all" value="" checked>Toutes</label><label class="it"><input type="radio" name="shelf" id="shelf-ai" value="ai">Bots</label><label class="it"><input type="radio" name="shelf" id="shelf-net" value="net">En ligne</label><label class="it"><input type="radio" name="shelf" id="shelf-u" value="u">Libres</label></div></div>
@@ -642,11 +647,12 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <div class="shots"><button type="button" class="wide glass gel" id="snapshot">Choisir une photo</button><button type="button" class="wide glass gel" id="recrop" hidden>Recadrer</button></div><input type="file" id="photo" accept="image/*" hidden>
 <span class="cap" id="face-cap">Ou un animal</span><div class="bots looks" id="face-pick" role="radiogroup" aria-labelledby="face-cap"></div><p class="fine" id="photo-note" role="status" hidden></p>
 <button type="button" class="wide glass gel main" id="create" data-new hidden>Créer mon profil</button><p class="fine">Le compte vit dans cet appareil : ni serveur, ni mot de passe. En ligne, l’adversaire voit le pseudo, le portrait ou la photo, et l’Elo.</p></div>
-<div class="card glass" id="move"><h3><span data-old>Un autre appareil</span><span data-new hidden>Déjà un profil ailleurs ?</span></h3><p>Ouvrir Rook sur les deux appareils. Créer un code sur celui qui a le compte, le taper sur l’autre. À refaire pour réunir les parties jouées depuis.</p>
+<div class="card glass" id="move"><h3><span data-old>Un autre appareil</span><span data-new hidden>Déjà un profil ailleurs ?</span></h3><p>Ouvrir Rook sur les deux appareils. Créer un code sur celui qui a le compte, le taper sur l’autre. Une seule fois suffit : ensuite, parties et Elo se mettent à jour ensemble quand Rook est ouvert des deux côtés.</p>
+<p id="linked" class="fine" role="status" hidden></p>
 <strong id="move-code" hidden></strong><button type="button" class="wide glass gel main" id="move-make">Créer un code</button>
 <div class="slip"><input type="text" id="move-in" class="entry" maxlength="8" placeholder="K7M2QX" aria-label="Code du compte" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="wide glass gel" id="move-join">Recevoir</button></div>
 <p id="move-note" role="status"></p>
-<div class="chips"><button type="button" class="glass gel" id="save-file">Enregistrer un fichier</button><button type="button" class="glass gel" id="load-file">Ouvrir un fichier</button><button type="button" class="glass gel" id="swap-back" hidden></button></div><input type="file" id="file" accept=".json,application/json" hidden></div></div>
+<div class="chips"><button type="button" class="glass gel" id="save-file">Enregistrer un fichier</button><button type="button" class="glass gel" id="load-file">Ouvrir un fichier</button><button type="button" class="glass gel" id="swap-back" hidden></button><button type="button" class="glass gel" id="unlink" hidden>Délier cet appareil</button></div><input type="file" id="file" accept=".json,application/json" hidden></div></div>
 </section>
 
 <section class="page" id="p-regles" aria-label="Règles" hidden>
@@ -1306,7 +1312,7 @@ function play(m,fling=1){
   if(mine&&!m.p&&isPromo(h.s,m))return choose(m,lead,fling);
   if(timed())bank();look=hint=null;tour=false;add(m);if(cur().at[sel]!=h.at[sel])sel=-1; // a man picked up early stays chosen
   const e=ending(),chk=inCheck(cur().s);$('say').textContent=`${named(h.s.b[m.f])} en ${sqName(m.t)}${cap?`, prend ${named(cap)}`:''}${e?'. '+verdict(e):chk?', échec':''}`;
-  arrange({lead,z:fling});weigh();think();refresh();snap();if(online()&&mine)net.say();if(ex){if(mine)tried()}else if(e){over();if(e.why=='mat')gleam(320)}
+  arrange({lead,z:fling});weigh();think();refresh();snap();if(online()&&mine)net.say();if(ex){if(mine)tried()}else if(e){over();if(e.why=='mat')gleam(320)}else if(solo()&&!mine)chat.say(...mood())
 }
 
 /* a pawn that arrives waits on its square until it is told what it becomes */
@@ -1516,17 +1522,28 @@ function comment(n){
 }
 
 /* ---------- account and ranking. All of it stays in this browser; it goes to another device by hand, with a code or a file ---------- */
-/* Glicko, the way of the big sites: the less is known about a player, the bigger the steps. Everybody starts at 100, and nobody goes below */
-const LOW=100,NEW=200,glicko=(r,rd,them,theirs,s)=>{const q=Math.log(10)/400,g=1/Math.sqrt(1+3*(q*theirs/Math.PI)**2),e=1/(1+10**(-g*(r-them)/400)),k=1/(1/rd**2+q*q*g*g*e*(1-e));return{r:Math.max(LOW,r+q*k*g*(s-e)),rd:Math.max(60,Math.sqrt(k))}};
-const rust=(rd,ms)=>Math.min(NEW,Math.sqrt(rd**2+326*Math.max(0,ms)/864e5)); // half a year away, and all has to be proved again
+/* Glicko-2, the way of the big sites: a rating, how sure it is (rd), and how much the player surprises (v). The less is known, the bigger the steps; a run of surprises makes them bigger again. Everybody starts at 100, and nobody goes below */
+const LOW=100,NEW=250,VOL=.09,UNIT=173.7178,START={r:LOW,rd:NEW,v:VOL,t:0};
+const odds=(m,q,rd=40)=>1/(1+Math.exp(-(m.r-q)/UNIT/Math.sqrt(1+3*(rd/UNIT/Math.PI)**2))); // what a player can expect against q: 1 for a win, a half for a draw
+const rust=(m,t)=>m.t?Math.min(NEW,Math.sqrt(m.rd**2+(m.v*UNIT)**2*Math.max(0,t-m.t)/864e5/4.7)):NEW; // time off makes less sure
+function rate(m,q,far,s,t){ // the same player after a game against q, known to within far, that brought s
+  const phi=rust(m,t)/UNIT,g=1/Math.sqrt(1+3*(far/UNIT/Math.PI)**2),e=odds(m,q,far),w=1/(g*g*e*(1-e)),d=w*g*(s-e),a=Math.log(m.v**2);
+  const f=x=>{const z=Math.exp(x),k=phi*phi+w+z;return z*(d*d-k)/(2*k*k)-(x-a)/.25}; // .25: the square of the pace at which v may change
+  let A=a,B=d*d>phi*phi+w?Math.log(d*d-phi*phi-w):a-.5;while(f(B)<0)B-=.5;
+  for(let fa=f(A),fb=f(B),n=0;Math.abs(B-A)>1e-6&&n<60;n++){const C=A+(A-B)*fa/(fb-fa),fc=f(C);if(fc*fb<=0){A=B;fa=fb}else fa/=2;B=C;fb=fc}
+  const v=Math.min(.1,Math.exp(A/2)),k=1/(1/(phi*phi+v*v)+1/w);
+  return{r:Math.max(LOW,m.r+UNIT*k*g*(s-e)),rd:Math.max(45,Math.sqrt(k)*UNIT),v,t}}
 // always from the first game on: the games of two devices can then be put together in any order. Writes the change (d) and the new rating (e) in each game
 function replay(games){
-  let m={r:LOW,rd:NEW,top:LOW,t:0};
+  let m={...START,top:LOW};
   for(const g of[...games].sort((a,b)=>a.t-b.t)){
     g.d=g.e=null;if(g.u||g.m=='2p')continue;
-    const n=glicko(m.r,m.t?rust(m.rd,g.t-m.t):NEW,g.q,g.m=='ai'?40:120,g.r);
-    g.d=Math.round(n.r)-Math.round(m.r);g.e=Math.round(n.r);m={...n,top:Math.max(m.top,n.r),t:g.t}}
+    const n=rate(m,g.q,g.m=='ai'?40:120,g.r,g.t);
+    g.d=Math.round(n.r)-Math.round(m.r);g.e=Math.round(n.r);m={...n,top:Math.max(m.top,n.r)}}
   return m}
+/* the steps of the ladder: from which rating, the name, the colour */
+const TIERS=[[100,'Bois','#96693f'],[400,'Pierre','#7d8791'],[700,'Bronze','#b8713a'],[1000,'Argent','#8f9fb0'],[1300,'Or','#d19a1c'],[1600,'Cristal','#2fa3b5'],[1900,'Élite','#7a5bd0'],[2200,'Champion','#cf3f55'],[2500,'Légende','#d9541e']];
+const tier=r=>{const i=Math.max(0,TIERS.filter(([a])=>r>=a).length-1),[from,name,color]=TIERS[i],next=TIERS[i+1];return{i,name,color,next,part:next?(r-from)/(next[0]-from):1}};
 // end of the rating
 /* a game: t when, m against whom ('ai', 'net', '2p'), b the bot or o the player, q their rating, c our colour, r what we got, u does not count, h the moves, x our mistakes, p accuracy, l level */
 // the faces are photographs: by whom, in dessins-licences.txt. The first six keep the place they had: the accounts know them by their number
@@ -1535,7 +1552,8 @@ const PIC=/^data:image\/(?:jpeg|webp|png);base64,[\w+/]{40,40000}={0,2}$/,photo=
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const between=(v,a,b)=>typeof v=='number'&&v>=a&&v<=b,plainText=v=>typeof v=='string'?v.replace(/[\p{C}\u2028\u2029]/gu,'').trim().slice(0,16):'';
 const person=o=>o&&ID.test(o.id)?{id:o.id,name:plainText(o.name)||'Joueur',face:FACES[o.face]?+o.face:0,elo:between(o.elo,LOW,3500)?Math.round(o.elo):LOW,...photo(o.pic)&&{pic:o.pic}}:null; // shortcut: the rating of the other player is what their device says, a server would be needed to vouch for it
-/* what comes from storage, a file or another device is read again piece by piece: nothing else gets in */
+/* key: the secret that the devices of this account share. off: the games taken back, that another device must not bring back.
+   what comes from storage, a file or another device is read again piece by piece: nothing else gets in */
 function clean(d){
   if(!d||!ID.test(d.id))return null;
   const games=(Array.isArray(d.games)?d.games:[]).slice(0,5000).flatMap(g=>{
@@ -1545,8 +1563,8 @@ function clean(d){
     if(ENDS.some(e=>e[1]==g.f))q.f=g.f;if(between(g.p,0,100))q.p=g.p;if(between(g.l,0,3200))q.l=g.l;
     if(Array.isArray(g.x))q.x=g.x.filter(e=>Array.isArray(e)&&between(e[0],0,700)&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(e[1])).slice(0,30).map(e=>[e[0],e[1]]);
     return[q]});
-  return{id:d.id,name:plainText(d.name),face:FACES[d.face]?+d.face:0,...photo(d.pic)&&{pic:d.pic},at:between(d.at,0,4e12)?d.at:0,games,done:[...new Set(Array.isArray(d.done)?d.done:[])].filter(k=>/^[pe][\d-]{1,24}$/.test(k)).slice(0,5000)}}
-const merge=(a,b)=>{const all=new Map;for(const g of[...a.games,...b.games])if(!(all.get(g.t)?.p!=null))all.set(g.t,g);const last=b.at>a.at?b:a;return{id:a.id,name:last.name,face:last.face,...last.pic&&{pic:last.pic},at:last.at,games:[...all.values()].sort((x,y)=>y.t-x.t),done:[...new Set([...a.done,...b.done])]}};
+  return{id:d.id,name:plainText(d.name),face:FACES[d.face]?+d.face:0,...photo(d.pic)&&{pic:d.pic},at:between(d.at,0,4e12)?d.at:0,games,done:[...new Set(Array.isArray(d.done)?d.done:[])].filter(k=>/^[pe][\d-]{1,24}$/.test(k)).slice(0,5000),off:(Array.isArray(d.off)?d.off:[]).filter(t=>between(t,1,4e12)).slice(-300),.../^[2-9A-HJ-NP-Z]{20}$/.test(d.key)&&{key:d.key}}}
+const merge=(a,b)=>{const all=new Map;const off=[...new Set([...a.off||[],...b.off||[]])],key=[a.key,b.key].filter(Boolean).sort()[0];for(const g of[...a.games,...b.games])if(!off.includes(g.t)&&!(all.get(g.t)?.p!=null))all.set(g.t,g);const last=b.at>a.at?b:a;return{id:a.id,name:last.name,face:last.face,...last.pic&&{pic:last.pic},at:last.at,games:[...all.values()].sort((x,y)=>y.t-x.t),done:[...new Set([...a.done,...b.done])],off,...key&&{key}}};
 const ENDS=[['Deux tours','8/8/8/3k4/8/8/8/R3K2R w - - 0 1','Une tour coupe une rangée, l’autre la suivante, chacune son tour, jusqu’au bord.'],
 ['Dame','8/8/8/4k3/8/8/8/3QK3 w - - 0 1','La dame enferme le roi noir, le roi blanc vient l’aider. Gare au pat !'],
 ['Tour','8/8/8/3k4/8/8/8/R3K3 w - - 0 1','La tour coupe, le roi repousse. Rois face à face : échec avec la tour.'],
@@ -1554,10 +1572,10 @@ const ENDS=[['Deux tours','8/8/8/3k4/8/8/8/R3K2R w - - 0 1','Une tour coupe une 
 ['Tour et pion','1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1','Faire sortir le roi. La tour va d’abord en quatrième rangée : un abri contre les échecs.']];
 let acct=null,mark=null; // who plays here, and what the games say about them
 try{acct=clean(JSON.parse(localStorage.getItem('rook-compte')))}catch{}
-if(!acct){acct={id:token(8),name:'',face:0,at:0,games:[],done:[]};
+if(!acct){acct={id:token(8),name:'',face:0,at:0,games:[],done:[],off:[]};
   try{ // the ranking of before counted from 800 and only knew the computer: its games are played again from 100
     const old=JSON.parse(localStorage.getItem('roque-elo'))?.games;acct=clean({...acct,games:old.map(g=>({...g,m:'ai',q:BOTS[g.b]?.rank,u:g.d==null,h:g.h.map(([f,t,p])=>String.fromCharCode(48+f,48+t)+(p?PROMO['qnrb'.indexOf(p)]:'')).join('')}))})}catch{}}
-const written=()=>JSON.stringify({...acct,games:acct.games.map(({d,e,...g})=>g)}),store=()=>{mark=replay(acct.games);try{localStorage.setItem('rook-compte',written());store.full=false}catch{store.full=true}if(online())net.say();standings()}; // shortcut: all in localStorage, some 15000 games; IndexedDB beyond that
+const written=()=>JSON.stringify({...acct,games:acct.games.map(({d,e,...g})=>g)}),save=()=>{mark=replay(acct.games);try{localStorage.setItem('rook-compte',written());store.full=false}catch{store.full=true}standings()},store=()=>{save();if(online())net.say();bond.said()}; // shortcut: all in localStorage, some 15000 games; IndexedDB beyond that
 mark=replay(acct.games);
 const elo=()=>Math.round(mark.r),record=()=>game.done&&acct.games.find(g=>g.t==game.done);
 // what is said of us online: during a game, the rating it began with
@@ -1570,7 +1588,7 @@ function count(){ // the game has just ended
   if(game.free||game.help||game.mode=='2p')g.u=1;if(game.fen)g.f=game.fen;
   game.done=g.t;acct.games.unshift(g);store();snap();
 }
-function uncount(){const g=record();if(g){acct.games.splice(acct.games.indexOf(g),1);store()}game.done=0;game.help=true}
+function uncount(){const g=record();if(g){acct.games.splice(acct.games.indexOf(g),1);acct.off.push(g.t);store()}game.done=0;game.help=true}
 /* the level a game was played at, from the chances let go per move. The scale was measured on games each opponent played against itself */
 const SCALE=[[0,3200],[1,2700],[1.9,2200],[2.4,1800],[3.6,1400],[6.4,800],[11.6,400],[30,100]];
 const level=c=>{const own=log.filter((x,j)=>(j%2?'b':'w')==c&&x.lost!=null&&x.kind!='book');if(own.length<8)return 0;
@@ -1579,17 +1597,19 @@ const precision=c=>{const own=log.filter((_,j)=>(j%2?'b':'w')==c);return own.len
 const orb=i=>`<span class="orb o${i}" aria-hidden="true">${head(BOTS[i].face)}</span>`,likeness=a=>`<span class="orb you" aria-hidden="true">${avatar(a)}</span>`,sign=d=>(d>0?'+':d<0?'−':'±')+Math.abs(d),many=(n,one,more=one+'s')=>`${n} ${n>1?more:one}`;
 const rival=g=>g.o?{name:g.o.name,face:likeness(g.o)}:g.m=='2p'?{name:'Même écran',face:likeness(acct)}:{name:BOTS[g.b].name,face:orb(g.b)};
 const mean=(l,f)=>l.length?Math.round(l.reduce((t,g)=>t+f(g),0)/l.length):null;
+const crest_=t=>`<svg class="crest" style="--k:${t.color}" viewBox="0 0 24 24" role="img" aria-label="${t.name}"><path d="M12 1.500 21 4.500v7c0 5.500-3.700 9.200-9 11-5.300-1.800-9-5.500-9-11v-7Z"/><path d="M12 4v16.200c4-1.600 6.800-4.500 6.800-8.900V6.200Z"/></svg>`;
 let shelf='',room_=20;
 function standings(){
   const rated=acct.games.filter(g=>g.d!=null),tot=r=>rated.filter(g=>g.r==r).length,line=rated.slice(0,40).map(g=>g.e).reverse();if(rated[0])line.unshift(line[0]-rated[Math.min(39,rated.length-1)].d);
+  const T=tier(elo()),since_=n=>{const old=rated.find(g=>g.t<Date.now()-n*864e5),first=rated.at(-1);return elo()-(old?old.e:first.e-first.d)};
   const lo=Math.min(...line)-20,hi=Math.max(...line)+20,pts=line.map((v,i)=>`${i/(line.length-1)*100} ${46-(v-lo)/(hi-lo)*42}`);
   let run=0;while(rated[run]&&rated[run].r==rated[0].r)run++;
   const best=rated.filter(g=>g.r==1).sort((a,b)=>b.q-a.q)[0],acc=mean(rated.filter(g=>g.p!=null),g=>g.p),cell=(t,v)=>`<div><dt>${t}</dt><dd>${v}</dd></div>`;
-  $('mine').innerHTML=`<div class="top">${likeness(acct)}<div><small>${esc(acct.name||'Sans pseudo')}</small><strong>${elo()}</strong><em>${rated[0]?`${sign(rated[0].d)} à la dernière partie`:'Aucune partie classée'}</em></div></div>${line.length>1?`<svg viewBox="0 0 100 50" preserveAspectRatio="none" role="img" aria-label="Elo, partie après partie"><path class="under" d="M0 50L${pts.join('L')}L100 50Z"/><path d="M${pts.join('L')}"/></svg>`:''}<dl>${cell('Victoires',tot(1))+cell('Nulles',tot(.5))+cell('Défaites',tot(0))+cell('Record',Math.round(mark.top))+cell('Série',rated[0]?run+(rated[0].r==1?' V':rated[0].r?' N':' D'):'–')+cell('Précision',acc==null?'–':acc+' %')}</dl>${rated[0]?`<p class="fine">${best?`Meilleure victoire : ${esc(rival(best).name)} (${best.q}). `:''}Adversaire moyen : ${mean(rated,g=>g.q)}. Marge d’erreur : ± ${Math.round(rust(mark.rd,Date.now()-mark.t))}.</p>`:''}`;
-  const met=new Map;for(const g of acct.games)if(g.o&&g.o.id!=acct.id&&!met.has(g.o.id))met.set(g.o.id,g.o);
-  $('ladder').hidden=!met.size;const lines=[...[...met.values()].map(o=>({name:o.name,elo:o.elo,face:likeness(o),of:g=>g.o?.id==o.id})),{you:true,name:acct.name||'Vous',elo:elo(),face:likeness(acct)}].sort((a,b)=>b.elo-a.elo||(a.you?-1:1));
+  $('mine').innerHTML=`<div class="top">${likeness(acct)}<div><small>${esc(acct.name||'Sans pseudo')}</small><strong>${elo()}</strong><em>${rated[0]?`${sign(rated[0].d)} à la dernière partie, ${sign(since_(7))} en 7 jours`:'Aucune partie classée'}</em></div></div><div class="rung" style="--k:${T.color}">${crest_(T)}<b>${T.name}</b><small>${T.next?`${T.next[1]} à ${T.next[0]}`:'Dernier palier'}</small><i><u style="width:${Math.max(2,T.part*100)}%"></u></i></div>${line.length>1?`<svg viewBox="0 0 100 50" preserveAspectRatio="none" role="img" aria-label="Elo, partie après partie"><path class="under" d="M0 50L${pts.join('L')}L100 50Z"/><path d="M${pts.join('L')}"/></svg>`:''}<dl>${cell('Victoires',tot(1))+cell('Nulles',tot(.5))+cell('Défaites',tot(0))+cell('Record',Math.round(mark.top))+cell('Série',rated[0]?run+(rated[0].r==1?' V':rated[0].r?' N':' D'):'–')+cell('Précision',acc==null?'–':acc+' %')}</dl>${rated[0]?`<p class="fine">${best?`Meilleure victoire : ${esc(rival(best).name)} (${best.q}). `:''}Adversaire moyen : ${mean(rated,g=>g.q)}. ${rust(mark,Date.now())>110?'Elo encore provisoire':'Marge d’erreur'} : ± ${Math.round(rust(mark,Date.now()))}.</p>`:''}`;
+  const met=new Map;for(const g of acct.games)if(g.o&&g.o.id!=acct.id&&!met.has(g.o.id)){const a=amis[g.o.id];met.set(g.o.id,a?.at>g.t?{...g.o,...a}:g.o)}
+  $('ladder').hidden=!met.size;const lines=[...[...met.values()].map(o=>({name:o.name,elo:o.elo,on:bond.on(o.id),face:likeness(o),of:g=>g.o?.id==o.id})),{you:true,name:acct.name||'Vous',elo:elo(),face:likeness(acct)}].sort((a,b)=>b.elo-a.elo||(a.you?-1:1));
   $('ladder').innerHTML=lines.map((x,n)=>{const g=x.you?[]:acct.games.filter(x.of),w=r=>g.filter(q=>q.r==r).length;
-    return`<li class="${x.you?'you':''}"><span>${n+1}</span>${x.face}<b>${esc(x.name)}<small>${x.you?'Votre place':g.length?`${many(w(1),'gagnée')}, ${many(w(.5),'nulle')}, ${many(w(0),'perdue')}`:'À affronter'}</small></b><strong>${x.elo}</strong></li>`}).join('');
+    return`<li class="${x.you?'you':''}"><span>${n+1}</span>${x.face}<b>${esc(x.name)}<small>${x.you?'Votre place':(x.on?'En ligne. ':'')+(g.length?`${many(w(1),'gagnée')}, ${many(w(.5),'nulle')}, ${many(w(0),'perdue')}`:'À affronter')}</small></b>${crest_(tier(x.elo))}<strong>${x.elo}</strong></li>`}).join('');
   shelve();gym();
 }
 /* every game ever finished, the last one first */
@@ -1621,14 +1641,14 @@ function tally(failed){
   $('result').textContent=!e.win?'Partie nulle':versus()?e.win==mine?'Victoire':'Défaite':`Les ${e.win=='w'?'blancs':'noirs'} gagnent`;
   $('why').textContent=(failed?'Bilan impossible sans Stockfish. ':'')+verdict(e)+(opening()?` ${opening()}.`:'');
   $('again').textContent=!online()||!game.re&&!net.re?'Revanche':game.re?'Demandée…':'Accepter';
-  $('gain').innerHTML=!versus()?'':g&&g.d!=null?`<b>${+g.e}</b><small>${sign(+g.d)} Elo</small>`:'<small>Non classée</small>';
+  $('gain').innerHTML=!versus()?'':g&&g.d!=null?`<b>${+g.e}</b><small>${tier(g.e).i>tier(g.e-g.d).i?`Palier ${tier(g.e).name} !`:sign(+g.d)+' Elo'}</small>`:'<small>Non classée</small>';
   $('sides').innerHTML=side(mine)+side(foes);
   const n=(c,k)=>log.filter((x,j)=>x.kind==k&&(j%2?'b':'w')==c).length;
   $('kinds').innerHTML=Object.keys(KIND).map(k=>[k,n(mine,k),n(foes,k)]).filter(([k,a,b])=>a||b||'top best err bad'.includes(k)).map(([k,a,b])=>`<li><b>${a}</b>${medal(k)}<span>${KIND[k][0]}</span><b>${b}</b></li>`).join('');
   const X=n=>evs.length<2?0:n/(evs.length-1)*100;
   $('graph').innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="M0 100${evs.slice(0,known).map((v,n)=>`L${X(n)} ${100-v}`).join('')}L${X(Math.max(0,known-1))} 100Z"/><path class="mid" d="M0 50H100"/></svg>${log.map((x,j)=>'top great miss err bad'.includes(x.kind||'-')?`<i style="left:${within(X(j+1),2,98)}%;top:${within(100-evs[j+1],11,89)}%;background:${KIND[x.kind][2]}"></i>`:'').join('')}<u style="left:${X(look??log.length)}%"></u>`;
 }
-function over(){count();tally();weigh();const id=job;setTimeout(()=>{if(id==job&&ending()&&!page&&!tour&&!drawer.p.t)unfold($('sum'),false)},ending().why=='mat'?1500:900)}
+function over(){const w=ending().win;chat.say(!w?'nulle':w==me()?'perdu':'gagne');count();tally();weigh();const id=job;setTimeout(()=>{if(id==job&&ending()&&!page&&!tour&&!drawer.p.t)unfold($('sum'),false)},ending().why=='mat'?1500:900)}
 
 /* ---------- the coach: says in words what the engine only counts ---------- */
 const THE={k:'le roi',q:'la dame',r:'la tour',b:'le fou',n:'le cavalier',p:'le pion'},big=t=>t[0].toUpperCase()+t.slice(1),there=(s,i)=>`${THE[s.b[i].toLowerCase()]} en ${sqName(i)}`,worth=p=>WORTH[p.toLowerCase()];
@@ -1996,12 +2016,94 @@ $('squares').addEventListener('keydown',e=>{
   sqs[n].tabIndex=-1;sqs[n+k].tabIndex=0;sqs[n+k].focus();
 });
 
+/* ---------- what the bots say: a line with each of their moves. {m} the man they move, {p} the one they take or lose, {c} the square, {o} the opening ---------- */
+const VOICE={
+poussin:{salut:'Piou ! On joue ?|Coucou ! C’est laquelle, la pièce qui fait peur ?',
+calme:'Je vais en {c}. C’est joli, {c}.|Piou piou.|Hop, {m} !|Je crois que ça se joue comme ça.|Maman dit de sortir ses pièces.|J’ai fermé les yeux et j’ai joué.|C’est encore à moi ? Ah non.|{c}, parce que c’est tout doux.',
+prise:'Miam, {p} !|Oh ! J’ai attrapé {p} !|Je peux garder {p} ?',aie:'Hé ! C’était à moi, {p}…|Piou… rends-moi {p}.|Oh non, {p}, dans la boîte !',
+echange:'Un pour toi, un pour moi.|On échange ? J’aime bien échanger.',echec:'Échec ! C’est bien comme ça qu’on dit ?|Piou, le roi !',pare:'Ouf, mon roi a eu peur.|Vite, vite, on se cache !',
+roque:'Deux pièces d’un coup, on a le droit ?',livre:'{o} ? Je ne connais pas ce mot.',mene:'J’ai plus de pièces ! J’ai compté.|Je gagne ? Pour de vrai ?',perd:'Il ne reste pas grand monde chez moi…|C’est vide, ici. Piou ?',finale:'Où sont passées toutes les pièces ?',
+promo:'Mon pion est devenu grand !',gagne:'J’ai gagné ? J’AI GAGNÉ ! Piou !',perdu:'Encore ! Encore ! On recommence !|Piou… bien joué.',nulle:'Personne ne perd ? J’aime bien ça.',bravo:'Waouh, comment tu fais ça ?',gaffe:'Euh… c’est vraiment ce coup-là ?'},
+mulot:{salut:'Oh, de la visite. On joue, tout doucement ?|Bonjour. Tu n’aurais pas un peu de fromage ?',
+calme:'Un petit pas en {c}.|Sans bruit, {m}.|Je préfère rester près du mur.|Je grignote une case.|Doucement, doucement.|{c}, ça sent bon par ici.|Je ne fais que passer.|Ne me regarde pas comme ça.',
+prise:'Je grignote {p}.|{p} traînait. Je range.|Miam. Avec du gruyère, ce serait parfait.',aie:'Aïe, {p}…|Je savais bien que j’oubliais quelque chose.|Tu prends tout, dis donc.',
+echange:'Miette contre miette.|Partageons.',echec:'Oh pardon, échec.|Échec, sans vouloir déranger.',pare:'Au trou, vite !|Le chat ! Ah non, juste un échec.',
+roque:'Le roi rentre dans son trou.',livre:'{o}. Je l’ai lu dans un livre que je mangeais.',mene:'J’ai fait des réserves pour l’hiver.|Mon garde-manger est plein.',perd:'Le placard est vide…|Il me reste des miettes.',finale:'C’est calme, tout à coup.',
+promo:'La souris qui devient reine !',gagne:'J’ai gagné ? Je n’ai pas fait exprès.',perdu:'Je retourne dans mon trou. Belle partie.|Tu m’as eu, bien joué.',nulle:'On partage le fromage.',bravo:'Oh, joli. Je n’ai rien vu venir.',gaffe:'Tu as laissé tomber quelque chose, non ?'},
+pepin:{salut:'Vite vite, on joue ! J’ai des noisettes à ranger.|Prêt ? Moi oui. Depuis longtemps !',
+calme:'Hop, {c} !|{m}, saute !|Déjà joué ! À toi !|Je réfléchis après, c’est plus rapide.|Une noisette en {c}.|D’une branche à l’autre !|Oh, une case libre !|Allez, allez, allez !',
+prise:'Et une noisette, une ! {p} !|{p} ? Dans ma réserve !|Attrapé !',aie:'Ma noisette !|{p} ! J’avais oublié de garder ça.|Oups, trop vite.',
+echange:'Noisette contre noisette.|Échange éclair !',echec:'Échec ! Hop !|Le roi, là, là, là !',pare:'Je grimpe à l’abri !|Raté, je suis déjà plus haut.',
+roque:'Le roi dans l’arbre, la tour devant.',livre:'{o}, je la joue les yeux fermés.',mene:'Ma réserve déborde !|J’ai plus de noisettes que toi !',perd:'L’hiver va être long…|Qui a vidé mon arbre ?',finale:'Les feuilles sont tombées. On y voit clair !',
+promo:'Tout en haut de l’arbre !',gagne:'Gagné ! Et vite, en plus !',perdu:'J’ai glissé de la branche. Revanche !|Trop vite, encore trop vite…',nulle:'Moitié-moitié, comme les noisettes.',bravo:'Oh, celle-là était bien cachée !',gaffe:'Tu joues aussi vite que moi !'},
+trotte:{salut:'Un ami ! On joue, on joue ?|Salut ! Je suis content que tu sois là !',
+calme:'{m} va en {c} ! C’est bien, ça ?|Je garde la maison.|Je renifle un plan par ici.|Je suis la piste.|Ouaf !|Je creuse en {c}.|Assis, {m}. Pas bouger.|Tu joues la balle, je la rapporte.',
+prise:'Je te rapporte {p} !|Attrapé ! C’est à moi, {p} !|Ouaf ! Bonne prise.',aie:'Mon os ! Enfin, {p}…|Ce n’est pas grave, on reste amis.|Oh… {p}.',
+echange:'Donnant, donnant.|On échange les balles !',echec:'Échec ! Ouaf ouaf !|J’ai trouvé ton roi !',pare:'Personne ne touche à mon roi !|Je monte la garde.',
+roque:'Le roi à la niche, bien au chaud.',livre:'{o} ! Mon maître joue ça aussi.',mene:'Je tiens le bon bout du bâton.|C’est moi qui mène la promenade !',perd:'La queue entre les pattes, mais je continue.|Je ne lâche pas le morceau.',finale:'Le parc est presque vide. On joue encore ?',
+promo:'Bon chien ! Un pion devenu grand !',gagne:'Gagné ! Une caresse ?',perdu:'Bravo ! On y retourne ? Dis, on y retourne ?|Plus fort que le facteur !',nulle:'Égalité ! Tout le monde a droit à un biscuit.',bravo:'Oh, le beau tour ! Tu me l’apprends ?',gaffe:'Tu as perdu ta balle, je crois.'},
+galop:{salut:'En selle ! La course commence.|Tu tiens sur un cheval ? On va voir.',
+calme:'Au trot jusqu’en {c}.|{m} prend de l’élan.|Je connais ce terrain.|Un coup en ligne droite.|Tout en souplesse.|{c}, belle foulée.|Je garde la corde.|Pas besoin de cravache.',
+prise:'Je saute l’obstacle et je prends {p}.|{p}, au passage.|Au galop, on ramasse tout.',aie:'Un faux pas… {p} est à terre.|Je me relève, je repars.|Tu m’as désarçonné.',
+echange:'Botte à botte.|On change de monture.',echec:'Échec, à bride abattue !|Ton roi est au pas, moi au galop.',pare:'Je me cabre, mais je tiens.|Un écart, et c’est passé.',
+roque:'Le roi rentre à l’écurie.',livre:'{o} : une piste que je connais.',mene:'Une bonne longueur d’avance.|Je vois déjà le poteau.',perd:'Je suis derrière, mais la ligne est loin.|Un bon cheval finit la course.',finale:'Dernière ligne droite !',
+promo:'Premier au poteau !',gagne:'Victoire d’une encolure ! Belle course.',perdu:'Tu passes la ligne avant moi. Chapeau.|Battu au sprint. On recourt ?',nulle:'Photo d’arrivée : égalité.',bravo:'Quelle foulée ! Beau coup.',gaffe:'Refus devant l’obstacle ?'},
+crecelle:{salut:'Bonjour ! Bonjour ! On joue ! On joue !|Qui est là ? Qui est là ? Ah, c’est toi !',
+calme:'{c} ! {c} !|Joli coup ! Je parle du mien.|Tu as vu ? Tu as vu ?|Je l’ai entendu quelque part, celui-là.|{m} en {c}, je répète : en {c}.|Bavarder, jouer, bavarder.|Chut… non, rien.|À toi ! À toi !',
+prise:'{p} ! {p} ! Pour moi !|Pris ! Pris ! Pris !|Coco veut {p}. Coco a {p}.',aie:'Au voleur ! Au voleur !|{p} ! Rends ! Rends !|J’en perds mes plumes.',
+echange:'Tu prends, je prends ! Tu prends, je prends !|Troc ! Troc !',echec:'Échec ! Échec ! Échec !|Bonjour, le roi !',pare:'Même pas peur ! Même pas peur !|Je m’envole.',
+roque:'Le roi dans la cage, porte fermée.',livre:'{o} ! Je sais le dire ! Je sais le dire !',mene:'Qui gagne ? Crécelle ! Qui gagne ? Crécelle !|J’ai le plus beau plumage.',perd:'On n’en parle pas. On n’en parle pas.|Je change de sujet : il fait beau, non ?',finale:'Ça résonne, ici ! Ça résonne !',
+promo:'Une dame ! Une dame !',gagne:'Gagné ! Gagné ! Je le répéterai partout !',perdu:'Bien joué. Bien joué. Oui, je l’ai dit deux fois.|Ne le répète pas !',nulle:'Ni toi ni moi ! Ni toi ni moi !',bravo:'Oh ! Refais voir ! Refais voir !',gaffe:'Oups ! Oups ! Ce n’est pas moi !'},
+biais:{salut:'Pose tes pièces là, je ne touche à rien. Promis.|Bonsoir. Belle collection que tu as là.',
+calme:'{m} se glisse en {c}. Tu n’as rien vu.|Je passe par la fenêtre.|Toujours de biais, jamais de face.|Je repère les lieux.|{c} : bonne cachette.|Continue, je regarde juste.|Un coup discret.|Les diagonales, c’est ma ruelle.',
+prise:'{p} ? Jamais vu.|Je l’ai trouvé par terre.|Dans le sac.',aie:'Voler un voleur… bien joué.|{p} ! C’est ma spécialité, normalement.|D’accord, on est quittes.',
+echange:'Un marché honnête, pour une fois.|Je prends le mien, tu prends le tien.',echec:'Échec. Les mains en l’air.|J’ai trouvé la porte du roi.',pare:'Jamais pris.|Je connais toutes les sorties.',
+roque:'Le roi se fait oublier dans un coin.',livre:'{o}. Je l’ai empruntée à un grand maître.',mene:'Le butin est bon, ce soir.|Mon sac devient lourd.',perd:'Un coup de filet, on dirait.|J’ai connu des nuits meilleures.',finale:'La ville dort. À nous deux.',
+promo:'Nouvelle identité, nouveau visage.',gagne:'Tout est là. Je file. Merci pour la partie.',perdu:'Pris la main dans le sac. Bravo.|Je plaide coupable. Revanche ?',nulle:'On partage le butin.',bravo:'Tu as des doigts agiles, toi aussi.',gaffe:'Tu devrais fermer à clé.'},
+donjon:{salut:'Bonjour. Prenons notre temps.|Je n’oublie jamais une partie. Commençons.',
+calme:'{m} en {c}. Solide.|Un pas, puis un autre.|Rien ne presse.|J’ai déjà vu cette position.|Je consolide.|{c}. Je ne bougerai plus.|La patience est une force.|Je m’en souviendrai.',
+prise:'Je prends {p}. Sans colère.|{p} était sur mon chemin.|Un poids de moins.',aie:'Ma peau est épaisse.|{p}… Je m’en souviendrai.|Une perte. Le mur tient.',
+echange:'Échange équitable.|Simplifions.',echec:'Échec. Doucement, mais sûrement.|J’avance vers le roi.',pare:'Le donjon tient bon.|Il en faut plus pour me déplacer.',
+roque:'Le roi est derrière les murs.',livre:'{o}. Ma grand-mère la jouait déjà.',mene:'Le poids est de mon côté.|J’avance, et rien ne m’arrête.',perd:'Le mur se fissure. Il n’est pas tombé.|J’ai déjà tenu dans des positions pires.',finale:'En finale, la mémoire compte.',
+promo:'Lent, mais arrivé.',gagne:'Une partie de plus à garder en mémoire. Merci.',perdu:'Je n’oublierai pas cette leçon.|Bien joué. Vraiment.',nulle:'Deux murs face à face.',bravo:'Un coup dont je me souviendrai.',gaffe:'Voilà un coup que tu voudras oublier.'},
+regine:{salut:'Vous avez osé venir. J’aime ça.|Installez-vous. Ce ne sera pas long.',
+calme:'{c}. Évidemment.|{m} se place. Vous devriez faire de même.|Je vous observe.|Chaque case m’appartient un peu.|Un coup de velours.|Je ne chasse jamais au hasard.|Continuez, c’est intéressant.|Silence. Je guette.',
+prise:'{p} est à moi.|Un coup de griffe.|Vous n’en aviez plus besoin.',aie:'Vous me le paierez.|{p}… Quelle audace.|Une égratignure.',
+echange:'Soit. Échangeons.|Je préfère les positions dégagées.',echec:'Échec. À genoux.|Votre roi tremble.',pare:'On ne m’attrape pas ainsi.|Trop lent.',
+roque:'Le roi se retire. Je m’occupe du reste.',livre:'{o}. Du classique, bien porté.',mene:'La proie faiblit.|Vous sentez mes griffes ?',perd:'Un fauve blessé reste un fauve.|Ne criez pas victoire.',finale:'Plus personne pour vous cacher.',
+promo:'Une reine de plus. Enfin de la compagnie.',gagne:'La chasse est finie. Revenez quand vous voudrez.',perdu:'Vous m’avez vaincue. Savourez, c’est rare.|Impressionnant. Je ne le dirai pas deux fois.',nulle:'Personne ne règne aujourd’hui.',bravo:'Tiens. Vous savez rugir, finalement.',gaffe:'C’était un cadeau ? Je n’en refuse jamais.'},
+sire:{salut:'Approchez. Le trône vous accorde une partie.|On vient encore défier la couronne ? Bien.',
+calme:'{c}. Le royaume s’étend.|{m} obéit.|Tout était écrit.|J’ai vu la fin de cette partie.|Un ordre, une case.|Le royaume est calme.|Vous jouez. Je règne.|Prenez votre temps. J’ai le mien.',
+prise:'{p}, au nom de la couronne.|Un tribut. Merci.|Vos terres rétrécissent.',aie:'{p} ? Peu osent.|Une perte prévue.|Intéressant sacrifice. Le mien, bien sûr.',
+echange:'Un échange entre souverains.|Moins de monde à la cour.',echec:'Échec. Inclinez-vous.|Un roi s’adresse à un roi.',pare:'La couronne n’a pas bougé.|On m’a menacé cent fois.',
+roque:'Le roi gagne son château.',livre:'{o}. Mes archives en sont pleines.',mene:'Le règne suit son cours.|L’issue ne fait plus de doute.',perd:'Les rumeurs disaient vrai.|Ma crinière en frémit.',finale:'Il ne reste que l’essentiel : les rois.',
+promo:'Le peuple aussi peut porter la couronne.',gagne:'La couronne reste où elle est. Vous avez bien combattu.',perdu:'Le roi est tombé. Longue vie à vous.',nulle:'Deux couronnes, une paix.',bravo:'Un coup digne de ma cour.',gaffe:'Un faux pas devant le trône.'}};
+const MINE={k:'mon roi',q:'ma dame',r:'ma tour',b:'mon fou',n:'mon cavalier',p:'mon pion'};
+// what there is to say about the move that the bot has just played, the most striking thing first
+function mood(){
+  const j=log.length-1,{m}=log[j],s=hist[j].s,n=cur().s,u=log[j-1],got=takes(s,m),lost=u&&takes(hist[j-1].s,u.m),k=s.b[m.f].toLowerCase(),w=s.turn=='w',name=opening();
+  const lead=n.b.reduce((t,p)=>t+(p?WORTH[p.toLowerCase()]*(isW(p)==w?1:-1):0),0),few=n.b.filter(p=>p&&!'kKpP'.includes(p)).length<5;
+  const what=inCheck(n)?'echec':m.p?'promo':k=='k'&&Math.abs(m.t-m.f)==2?'roque':got?lost&&u.m.t==m.t?'echange':'prise':lost&&WORTH[lost.toLowerCase()]>2?'aie':inCheck(s)?'pare':judged()&&'bad err'.includes(u?.kind||'-')?'gaffe':judged()&&'top great'.includes(u?.kind||'-')?'bravo':name&&name!=chat.book&&j>2?'livre':Math.random()<.5?lead>4?'mene':lead<-4?'perd':few?'finale':'calme':'calme';
+  if(what=='livre')chat.book=name;
+  return[what,{m:MINE[k],p:what=='aie'?THE[lost.toLowerCase()]:got?THE[got.toLowerCase()]:'',c:sqName(m.t),o:name}]}
+/* the bubble by the portrait: there for the time it takes to read it */
+const chat={book:'',said:[],tm:0,
+  say(what,to={},wait=0){
+    clearTimeout(this.tm);if(!solo()||ex)return this.hush();
+    const all=VOICE[bot().face][what].split('|'),l=all.filter(t=>!this.said.includes(t)),t=(l[0]?l:all)[Math.random()*(l.length||all.length)|0];this.said=[...this.said,t].slice(-9);
+    const own=t.replace(/\{(\w)\}/g,(_,k)=>to[k]),text=t.startsWith('{c}')?own:big(own); // a square keeps its small letter
+    this.tm=setTimeout(()=>{const el=$('chat');el.textContent=text;el.hidden=false;$('say').textContent+=` ${bot().name} : ${text}`;if(!calm.matches)el.animate({opacity:[0,1],transform:['translate(-6px,-50%) scale(.9)','translate(0,-50%)']},{duration:260,easing:'cubic-bezier(.23,1,.32,1)'});
+      this.tm=setTimeout(()=>this.hush(),2400+text.length*55)},wait)},
+  hush(){clearTimeout(this.tm);const el=$('chat');if(el.hidden)return;el.animate({opacity:[1,0]},160).onfinish=()=>el.hidden=true}};
+$('chat').onclick=()=>chat.hush();
+// end of the bubble
+
 function begin(g,black){
   leaveEx();if(!g.free!=!game.free){if(online()){net.quit();thaw(unused())}trade()}
   if(!online()&&(played()||gone))old=[hist,log,gone,game,flip,left];
   if(online()&&g.net?.code!=game.code)net.quit();
   unchoose();if(drag)letGo();game={mode:g.mode,lvl:g.lvl,clock:g.clock,free:g.mode=='ai'&&!!g.free,fen:g.fen||'',...g.net};tour=false;hist=[first(game.fen?board(game.fen):startState())];log=[];gone=look=hint=null;sel=-1;left=full();
-  face(black,{wave:(x,y)=>wait((Math.abs(x-3.5)+(y>3.5?7-y:y)*1.6)*.022)()});weigh();think();refresh();snap();gleam(120);
+  face(black,{wave:(x,y)=>wait((Math.abs(x-3.5)+(y>3.5?7-y:y)*1.6)*.022)()});weigh();think();refresh();snap();gleam(120);chat.said=[];chat.book='';chat.say('salut',{},500);
   if(page||!game.free!=!tab)location.hash=game.free?'#seance':'#jouer';
 }
 function face(black,how={}){ // the side at the bottom
@@ -2009,7 +2111,7 @@ function face(black,how={}){ // the side at the bottom
   if(calm.matches){turn.set(turn.t);arrange({snap:true});if(turned)layer.animate({opacity:[0,1]},260)}else{if(turned)wake(spin);arrange(how)}
 }
 $('undo').onclick=()=>{ // back to our last turn; past the start, back to the game that the new one replaced
-  if(online())net.quit();unchoose();if(drag)letGo();look=hint=null;tour=false;if(played())if(game.past){game.done=game.past=0;game.o=null}else if(game.done)uncount();else if(!gone)game.help=true;
+  chat.hush();if(online())net.quit();unchoose();if(drag)letGo();look=hint=null;tour=false;if(played())if(game.past){game.done=game.past=0;game.o=null}else if(game.done)uncount();else if(!gone)game.help=true;
   if(gone)gone=null; // the game goes on where it was given up
   else if(played())do{hist.pop();log.pop()}while(log.length&&!(!solo()||cur().s.turn==me()));
   else{let f;[hist,log,gone,game,f,left]=old;old=null;if(f!=flip)face(f)}
@@ -2035,7 +2137,7 @@ g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);at(e)};g.onpointermove=e=>{
 /* the sheet of a new game: nothing changes before « Commencer » */
 $('bots').innerHTML=RISE.map(i=>{const b=BOTS[i];return`<label class="bot"><input type="radio" name="lvl" id="lvl-${i}" value="${i}"${i==6?' checked':''}>${orb(i)}<b>${b.name}</b><small>${b.rank}</small></label>`}).join('');
 // what a win and a loss would change
-const bid=q=>{const[up,down]=[1,0].map(r=>Math.round(glicko(mark.r,mark.t?rust(mark.rd,Date.now()-mark.t):NEW,q,40,r).r)-elo());return`Victoire ${sign(up)}, défaite ${sign(down)}.`};
+const bid=q=>{const[up,even,down]=[1,.5,0].map(s=>sign(Math.round(rate(mark,q,40,s,Date.now()).r)-elo()));return`Victoire ${up}, nulle ${even}, défaite ${down}. Chances : ${within(Math.round(odds(mark,q)*100),1,99)} %.`};
 const about=()=>{const b=BOTS[pick('lvl')],far=!tab&&pick('mode')=='net',two=!tab&&pick('mode')=='2p',waits=far&&online()&&game.host&&!game.peer;
   $('vs').hidden=!!tab;$('foes').hidden=$('side').hidden=two; // two people round one screen: nobody to choose, nor any colour
   $('foes').classList.toggle('duel',far);$('bots').inert=far;$('room').inert=!far;$('room').classList.toggle('waits',waits);$('start').textContent=!far?'Commencer':waits?'Créer un autre code':'Créer un code';if(waits)$('ticket').textContent=game.code;
@@ -2486,11 +2588,11 @@ function open(code,host){
   stop.beat=setInterval(()=>w.readyState==1&&w.send('{"type":"HEARTBEAT"}'),4000);
   const tell=(type,dst,sdp,more)=>{if(w==ws&&w.readyState==1)w.send(JSON.stringify({type,dst,payload:{sdp:{type:type.toLowerCase(),sdp},type:'data',browser:'chrome',...more}}))};
   const link=()=>{pc?.close();return pc=new RTCPeerConnection(WAYS)};
-  const wire=c=>{let got='';const go=()=>{if(host)send(c)};if(c.readyState=='open')go();else c.onopen=go; // the one with the account speaks first; the other takes it, then gives back all that they have together
+  const wire=c=>{let got='';const go=()=>{if(host){bond.key();send(c)}};if(c.readyState=='open')go();else c.onopen=go; // the one with the account speaks first; the other takes it, then gives back all that they have together
     c.onmessage=({data})=>{
       if(typeof data!='string'||got.length>6e6)return stop();if(data!='\n'){got+=data;return}
       let d;try{d=clean(JSON.parse(got))}catch{}got='';if(!d){stop();return moved('Compte illisible.')}
-      if(!host){moved(blank(d)&&!blank(acct)?'Compte envoyé.':adopt(d));send(c);setTimeout(stop,3000)}else{moved(d.id==acct.id||blank(acct)?adopt(d):'Compte envoyé.');stop()}}};
+      if(!host){if(blank(d)&&!blank(acct)){acct.key=d.key;store();moved('Compte envoyé.')}else moved(adopt(d));send(c);setTimeout(stop,3000)}else{moved(d.id==acct.id||blank(acct)?adopt(d):'Compte envoyé.');bond.start();stop()}}};
   w.onmessage=async({data})=>{let d;try{d=JSON.parse(data)}catch{return}if(w!=ws)return;const p=d.payload||{};
     try{
       if(d.type=='OPEN'&&!host){const q=link();wire(q.createDataChannel('c'));const sdp=await gather(q);if(q==pc)tell('OFFER',to,sdp,{connectionId:'dc_'+id,label:'c',reliable:true,serialization:'raw'})}
@@ -2500,10 +2602,88 @@ function open(code,host){
   w.onclose=()=>{if(w==ws&&!pc){stop();moved('Service injoignable. Réessayer, ou passer par un fichier.')}};
 }
 return{open,stop,get on(){return!!ws}}})();
+/* ---------- together: the devices of one account, and the players already met, keep each other's rating up to date while they are open.
+   No server keeps anything. The devices of an account share a secret (key), given with the code or the file; the first one there answers for the others, which talk straight to it.
+   Players met only hand each other a card: name, face, rating. Whoever has neither a second device nor met a player contacts nobody ---------- */
+const AMIS='rook-amis',amis={};
+try{for(const[id,o]of Object.entries(JSON.parse(localStorage.getItem(AMIS))||{})){const p=person({...o,id});if(p&&between(o.at,0,4e12)){const{pic,...q}=p;amis[id]={...q,at:o.at}}}}catch{}
+const bond=(()=>{
+const me_=token(8),here=new Set,asked=new Map,lines=new Set,now=()=>performance.now(),met=()=>[...new Set(acct.games.flatMap(g=>g.o&&g.o.id!=acct.id?[g.o.id]:[]))].slice(0,8);
+let tm=0,hid=0;
+function post(hear){ // a letter box at the broker, opened again when it closes
+  let ws=null,tries=0,again=0;const p={name:'',
+    open(name,wait=0){clearTimeout(again);const old=ws;ws=null;old?.close();p.name=name;again=setTimeout(()=>{let w;
+      try{w=ws=new WebSocket(`wss://0.peerjs.com/peerjs?key=peerjs&id=${name}&token=${me_}&version=1.5.4`)}catch{return}
+      w.onmessage=({data})=>{if(w!=ws)return;let d;try{d=JSON.parse(data)}catch{return}if(d.type=='OPEN')tries=0;hear(d)};
+      w.onclose=()=>{if(w==ws)p.open(p.name,Math.min(6e5,2000*2**tries++)+Math.random()*1000)}},wait)},
+    late(){tries=5}, // the name is taken: no hurry
+    tell(type,dst,payload){if(ws?.readyState==1)ws.send(JSON.stringify({type,dst,payload}))},
+    beat(){if(ws?.readyState==1)ws.send('{"type":"HEARTBEAT"}')},
+    shut(){clearTimeout(again);p.name='';const w=ws;ws=null;w?.close()}};
+  return p}
+/* the devices of the account */
+const main=()=>'rook-s-'+acct.key; // shortcut: the broker sees this name, as it sees the codes of the games. A rogue broker could join in; a hash of it would take crypto.subtle, which the programs may not have
+const text=o=>JSON.stringify(o).replace(/[\u0080-\uffff]/g,h=>'\\u'+h.charCodeAt().toString(16).padStart(4,'0'));
+const push=(all=false,not=null)=>{const l=[...lines].filter(q=>q!=not);if(!l.length)return;const a=JSON.parse(written());if(!all)a.games=a.games.slice(0,3);const t=text({...a,f:amis});for(const q of l)try{for(let i=0;i<t.length;i+=12000)q.c.send(t.slice(i,i+12000));q.c.send('\n')}catch{q.p.close()}};
+function take(raw,from){
+  const d=clean(raw);if(!d||d.id!=acct.id||!d.key||d.key!=acct.key)return;
+  let fresh=false;for(const o of Object.values(raw.f&&typeof raw.f=='object'?raw.f:{}).slice(0,60))if(card(o,o?.at))fresh=true;
+  const was=written();acct=merge(acct,d);
+  if(written()!=was){save();profile();refresh();push(true,from)}else if(fresh){standings();push(false,from)}}
+function wire(p,c,up){ // up: we are the one who called
+  const q={p,c,up,seen:now()};let got='';
+  const drop=()=>{if(!lines.delete(q)&&c.was)return;c.was=true;p.close();status();if(up&&own.name&&own.name!=main())join(400+Math.random()*2500)};
+  const go=()=>{if(!lines.has(q)){lines.add(q);status();push(true)}};c.onopen=go;
+  c.onclose=drop;p.onconnectionstatechange=()=>{if(p.connectionState=='failed')drop()};
+  c.onmessage=({data})=>{q.seen=now();if(data=='.'||typeof data!='string')return;if(data!='\n'){got+=data;if(got.length>6e6)p.close();return}let d;try{d=JSON.parse(got)}catch{}got='';if(d)take(d,q)};
+  if(c.readyState=='open')go()}
+const join=(wait=0)=>own.open(main(),wait); // each one first tries to be the one who answers
+let called=0;
+const own=post(async d=>{const s=d.payload?.sdp?.sdp;
+  try{
+    if(d.type=='ID-TAKEN')own.open('rook-d-'+token(10));
+    else if(d.type=='OPEN'){status();if(own.name==main()||[...lines].some(q=>q.up))return;
+      const p=called=new RTCPeerConnection(WAYS);wire(p,p.createDataChannel('s'),true);const sdp=await gather(p);if(p==called)own.tell('OFFER',main(),{sdp:{type:'offer',sdp},type:'data',connectionId:'dc_'+me_,label:'s',reliable:true,serialization:'raw',browser:'chrome'});
+      setTimeout(()=>{if(p==called&&own.name&&own.name!=main()&&![...lines].some(q=>q.p==p)){p.close();join(Math.random()*3000)}},14000)}
+    else if(d.type=='OFFER'&&own.name==main()&&typeof s=='string'){const p=new RTCPeerConnection(WAYS);p.ondatachannel=e=>wire(p,e.channel);await p.setRemoteDescription({type:'offer',sdp:s});own.tell('ANSWER',d.src,{sdp:{type:'answer',sdp:await gather(p)},type:'data',connectionId:d.payload.connectionId,browser:'chrome'})}
+    else if(d.type=='ANSWER'&&typeof s=='string'&&called)await called.setRemoteDescription({type:'answer',sdp:s})
+  }catch{}});
+/* the players met */
+const mine_=()=>({id:acct.id,name:acct.name||'Joueur',face:acct.face,elo:elo()}); // the photo stays out: the last game has it
+function card(o,at){const p=person(o);if(!p||!between(at,0,Date.now()+6e4)||!met().includes(p.id)||amis[p.id]?.at>=at)return false;const{pic,...q}=p;amis[p.id]={...q,at};keep(AMIS,JSON.stringify(amis));return true}
+const on=id=>[...here].some(q=>q.id==id);
+const greet=(id,p,c)=>{const q={id,p,c,seen:now()},drop=()=>{p.close();if(here.delete(q)){asked.delete(id);standings()}}; // here: the lines to the players met. Two who call each other at once have two, it does no harm
+  const go=()=>{if(here.has(q))return;here.add(q);c.send(JSON.stringify(mine_()));standings()};c.onopen=go;c.onclose=drop;if(c.readyState=='open')go();p.onconnectionstatechange=()=>{if(p.connectionState=='failed')drop()};
+  c.onmessage=({data})=>{q.seen=now();if(typeof data!='string'||data=='.'||data.length>400)return;let o;try{o=JSON.parse(data)}catch{}if(o?.id!=id||!card(o,Date.now()))return;clearTimeout(tm);tm=setTimeout(()=>{standings();push()},150)}}; // shortcut: a rating is what the other device says, as in the games
+async function hello(id){ // whoever is not there will call when they come
+  if(on(id)||asked.has(id))return;const p=new RTCPeerConnection(WAYS);asked.set(id,p);greet(id,p,p.createDataChannel('c'));
+  const sdp=await gather(p);hall.tell('OFFER','rook-p-'+id,{sdp:{type:'offer',sdp},type:'data',connectionId:'dc_'+me_+id,label:'c',reliable:true,serialization:'raw',browser:'chrome'});
+  setTimeout(()=>{if(![...here].some(q=>q.p==p))p.close()},15000)}
+const hall=post(async d=>{const s=d.payload?.sdp?.sdp,id=String(d.src).replace('rook-p-','');
+  try{
+    if(d.type=='OPEN')for(const q of met()){await hello(q)} // one after the other: a phone has other things to do as it starts
+    else if(d.type=='ID-TAKEN')hall.late(); // another device of ours is at it, and tells this one
+    else if(typeof s!='string'||!met().includes(id))return;
+    else if(d.type=='OFFER'){const p=new RTCPeerConnection(WAYS);p.ondatachannel=e=>greet(id,p,e.channel);await p.setRemoteDescription({type:'offer',sdp:s});hall.tell('ANSWER',d.src,{sdp:{type:'answer',sdp:await gather(p)},type:'data',connectionId:d.payload.connectionId,browser:'chrome'})}
+    else if(d.type=='ANSWER')await asked.get(id)?.setRemoteDescription({type:'answer',sdp:s})
+  }catch{}});
+const status=()=>{const on=!!acct.key;$('unlink').hidden=$('linked').hidden=!on;$('linked').textContent=lines.size?'Relié en direct : l’Elo se met à jour ici et là-bas en même temps.':'Appareils reliés. Mise à jour dès qu’un autre est ouvert.'};
+const cut=()=>{for(const q of lines)q.p.close();lines.clear()};
+const start=()=>{status();if(acct.key&&window.RTCPeerConnection){if(own.key!=acct.key){own.key=acct.key;cut();join()}}else own.shut();const n='rook-p-'+acct.id;if(!met().length||!window.RTCPeerConnection)hall.shut();else if(hall.name!=n)hall.open(n)};
+const wake_=()=>{for(const q of here)q.p.close();here.clear();asked.clear();cut();own.key='';own.shut();hall.shut();start()};
+setInterval(()=>{
+  own.beat();hall.beat();for(const q of[...lines,...here])if(now()-q.seen>65000)q.c.onclose();else try{q.c.send('.')}catch{}},20000);
+addEventListener('pagehide',()=>{for(const q of[...lines,...here])q.p.close();own.shut();hall.shut()});
+addEventListener('pageshow',e=>{if(e.persisted)wake_()});addEventListener('online',wake_);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=now();else if(now()-hid>15000)wake_()}); // a phone cuts everything while another app is in front
+return{start,on,said(){start();push();for(const q of here)try{q.c.send(JSON.stringify(mine_()))}catch{}setTimeout(()=>{if(hall.name)for(const id of met())hello(id)},1500)},
+  key(){if(!acct.key){acct.key=token(20);save()}},
+  off(){delete acct.key;save();cut();own.key='';own.shut();status()}}})();
+$('unlink').onclick=()=>{bond.off();moved('Cet appareil n’est plus relié. Un nouveau code le relie à nouveau.')};
 $('move-make').onclick=()=>{if(bridge.on&&!$('move-code').hidden){bridge.stop();return moved('')}bridge.open(token(6),true)};
 $('move-join').onclick=()=>{const c=codeIn('move-in');if(c.length!=6)return moved('Un code a six signes.');$('move-in').blur();$('move-in').value='';bridge.open(c,false)};
 $('move-in').onkeydown=e=>{if(e.key=='Enter')$('move-join').click()};
-$('save-file').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([written()],{type:'application/json'}));a.href=u;a.download='rook-compte.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);moved('Fichier enregistré. L’ouvrir ici, sur l’autre appareil.')};
+$('save-file').onclick=()=>{bond.key();bond.start();const a=document.createElement('a'),u=URL.createObjectURL(new Blob([written()],{type:'application/json'}));a.href=u;a.download='rook-compte.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);moved('Fichier enregistré. L’ouvrir ici, sur l’autre appareil.')};
 $('save-file').hidden=!site; // the programs and the page on Claude do not save files: the code does the job there
 $('load-file').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let d;try{if(f.size<2e7)d=clean(JSON.parse(await f.text()))}catch{}moved(d?adopt(d):'Ce fichier n’est pas un compte Rook.')};
@@ -2547,7 +2727,7 @@ $('photo').onchange=async()=>{
 $('recrop').onclick=()=>{let o;try{o=JSON.parse(localStorage.getItem(RAW))}catch{}framing(o?.of==acct.pic.slice(-40)&&/^data:image\/jpeg;base64,/.test(o.src)?o.src:acct.pic).catch(refused)};
 function profile(){const n=fresh();if(!n||document.activeElement!=$('nick')&&!$('nick').value)$('nick').value=acct.name;for(const el of $('p-profil').querySelectorAll('[data-new]'))el.hidden=!n;for(const el of $('p-profil').querySelectorAll('[data-old]'))el.hidden=n;$('who').textContent=n?'Créer un profil':'Profil';$('mug').innerHTML=avatar(acct);$('recrop').hidden=!acct.pic;$('snapshot').textContent=acct.pic?'Changer la photo':'Choisir une photo';
   for(const el of document.querySelectorAll('input[name=face]'))el.checked=!acct.pic&&el.value==acct.face;let d;try{d=clean(JSON.parse(localStorage.getItem(PREV)))}catch{}$('swap-back').hidden=!d;if(d)$('swap-back').textContent=`Revenir à ${d.name||'l’autre compte'}`;if(store.full)moved('La mémoire du navigateur est pleine : enregistrer un fichier.')}
-profile();
+profile();setTimeout(()=>bond.start(),2500);
 
 let shown=false;addEventListener('popstate',e=>shown=!!e.hasUAVisualTransition); // the browser has already slid the pages itself
 const route=now=>{const h=location.hash.slice(1),on=h=='seance'; // the training game has an address of its own

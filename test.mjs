@@ -21,21 +21,29 @@ assert.deepEqual(unpack(pack()).map(([f,t,p])=>[f,t,p||undefined]),moves.map(({m
 const{fen:line,board}=new Function('sqName',`${cut('const fen=s=>','\n// two signs')};return{fen,board}`)(E.sqName);
 for(const f of['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1','4k3/8/8/pP6/8/8/8/4K3 w - a6 0 1'])assert.equal(line(board(f)),f);
 // the rating: 100 at the start and never less, any order of the games, the free ones left out
-const{replay}=new Function(`${cut('const LOW=100','\n// end of the rating')};return{replay}`)();
+const{replay,tier}=new Function(`${cut('const LOW=100','\n// end of the rating')};return{replay,tier}`)();
 const day=864e5,g=(t,q,r,more)=>({t:t*day,m:'ai',q,r,...more}),games=[g(1,100,1),g(2,250,1),g(3,800,0),g(4,400,.5),g(5,3200,1,{u:1})];
 const a=replay(games),e=games.map(x=>x.e);assert.equal(replay([]).r,100);assert.equal(replay([g(1,100,0)]).r,100);
-assert.ok(games[0].d>0&&games[1].d>0&&games[2].d<=0&&games[4].d===null&&a.rd<200&&Math.round(a.r)==e[3]);
+assert.ok(games[0].d>0&&games[1].d>0&&games[2].d<=0&&games[4].d===null&&a.rd<300&&Math.round(a.r)==e[3]);
 assert.equal(replay([...games].reverse()).r,a.r);
 const many=Array.from({length:200},(_,i)=>g(i/9,1000,i%2)),m=replay(many);assert.ok(Math.abs(m.r-1000)<90,'half of the points against 1000: about 1000, got '+m.r);
+assert.ok(m.v>0&&m.v<=.1&&replay(Array.from({length:60},(_,i)=>g(i+1,3200,1))).r<4000);
+assert.deepEqual([100,399,400,1299,2500,3500].map(r=>tier(r).name),['Bois','Bois','Pierre','Argent','Légende','Légende']);
 // every exercise can be played to its end, and the mates are mates
 const read=(s,u)=>{const m=E.legal(s).find(m=>E.sqName(m.f)+E.sqName(m.t)==u.slice(0,4));assert.ok(m,u);return u[4]?{...m,p:u[4]}:m};
 const pbs=cut('const PB=`','`.split').slice(10).split('\n');assert.ok(pbs.length>100);
 for(const p of pbs){const[k,f,...us]=p.split('|');let s=board(f+' 0 1');for(const u of us)s=E.make(s,read(s,u));assert.equal(us.length%2,0,p);if(k=='m')assert.ok(!E.legal(s).length&&E.inCheck(s),p)}
 // an account read back: a photo only when it is one, a face that exists, nothing else gets in
-const{clean}=new Function('ID','ENDS','HOW','BOTS',`${cut('const FACES=[','\nconst ENDS=')};return{clean}`)(/^\w{8}$/,[],{mat:1},{6:{rank:100}}),acct=(more)=>clean({id:'abcdefgh',name:'Zoé',face:3,games:[],...more});
+const{clean,merge}=new Function('LOW','ID','ENDS','HOW','BOTS',`${cut('const FACES=[','\nconst ENDS=')};return{clean,merge}`)(100,/^\w{8}$/,[],{mat:1},{6:{rank:100}}),acct=(more)=>clean({id:'abcdefgh',name:'Zoé',face:3,games:[],...more});
 const jpeg='data:image/jpeg;base64,'+'A'.repeat(400);assert.equal(acct({pic:jpeg}).pic,jpeg);
 for(const pic of['data:image/svg+xml;base64,'+'A'.repeat(400),'https://example.com/a.jpg',jpeg+'" onerror="x',jpeg.repeat(200),7])assert.equal(acct({pic}).pic,undefined);
 assert.equal(acct({face:99}).face,0);assert.equal(clean({id:'<b>',games:[]}),null);
+// two devices of one account: the same thing whichever way they are put together, and a game taken back on one stays away
+const won=t=>({t,m:'ai',b:6,c:'w',r:1,why:'mat',h:'4D7C'}),K='ABCDEFGHJKLMNPQRSTUV',one=acct({games:[won(3),won(1)],at:5,key:K}),two=acct({games:[won(2),won(1)],off:[3],name:'Léo',at:9,key:'2'+K.slice(1)}),both=merge(one,two);
+assert.deepEqual(both,merge(two,one));assert.deepEqual(both.games.map(x=>x.t),[2,1]);assert.equal(both.name,'Léo');assert.equal(both.key,'2'+K.slice(1));assert.deepEqual(clean(both),both);assert.equal(acct({key:'court'}).key,undefined);
+// every bot has something to say in every situation
+const VOICE=new Function(`${cut('const VOICE=','\nconst MINE=')};return VOICE`)(),faces=[...page.matchAll(/\{face:'(\w+)',name/g)].map(x=>x[1]);assert.equal(faces.length,10);
+for(const f of faces){assert.deepEqual(Object.keys(VOICE[f]),Object.keys(VOICE.poussin),f);for(const[k,l]of Object.entries(VOICE[f]))for(const t of l.split('|'))assert.ok(t&&t.length<70&&!/\{(?![mpco]\})/.test(t)&&(!t.includes('{p}')||k=='prise'||k=='aie')&&(!t.includes('{o}')||k=='livre'),f+' '+k+' '+t)}
 // the frame of a photo: it never shows past an edge, whatever the shape, the place and the size asked for
 const{frame}=new Function(`${cut('const frame=(w,h','\n// end of the frame')};return{frame}`)();
 for(const[w,h]of[[900,600],[600,900],[300,300],[900,90]])for(const z of[-1,1,1.7,9])for(const x of[-9,-.2,0,9])for(const y of[-9,.3,9]){const q=frame(w,h,{z,x,y});assert.ok(q.left>-1e-6&&q.top>-1e-6&&q.left+q.n<w+1e-6&&q.top+q.n<h+1e-6&&q.z>=1&&q.z<=4,JSON.stringify([w,h,z,x,y,q]))}
