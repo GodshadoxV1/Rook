@@ -26,7 +26,7 @@ a{color:inherit}nav{text-align:center;margin-top:28px}
 </head>
 <body>
 <main>
-<header><img src="../icon-180.png" alt=""><h1>Installer Rook</h1><p class="soft" id="say">Choisir son ordinateur.</p></header>
+<header><img src="../icon-180.png" alt=""><h1>Installer Rook</h1><p class="soft" id="say">Choisir son appareil.</p></header>
 
 <section id="windows">
 <h2>Windows 10 ou 11</h2><p class="soft">4 Mo</p>
@@ -46,17 +46,31 @@ a{color:inherit}nav{text-align:center;margin-top:28px}
 <ol><li>Garder cette page ouverte jusqu’à la fin du téléchargement.</li><li>Ouvrir le fichier, puis glisser Rook Java dans Applications.</li><li>Clic droit sur Rook Java, puis « Ouvrir », deux fois si besoin.</li></ol>
 </section>
 
+<section id="android">
+<h2>Android</h2><p class="soft">Android 8 ou plus. 3 Mo</p>
+<a class="get" href="Rook-android.apk" download>Télécharger pour Android</a>
+<ol><li>Ouvrir le fichier téléchargé.</li><li>Si le téléphone le demande : autoriser le navigateur à installer des applications, puis revenir en arrière.</li><li>« Installer ». Si Play Protect prévient : « Plus de détails », puis « Installer quand même ».</li></ol>
+</section>
+
+<section id="iphone">
+<h2>iPhone et iPad</h2><p class="soft">Le plus simple, sans fichier ni ordinateur :</p>
+<a class="get" href="../">Ouvrir Rook</a>
+<ol><li>Dans Safari, toucher le bouton Partager.</li><li>« Sur l’écran d’accueil », puis « Ajouter ».</li><li>Ouvrir Rook depuis son icône : il s’affiche en plein écran, comme une application.</li></ol>
+<p class="soft" style="margin-top:22px">Ou le fichier IPA, pour iOS 15 ou plus. 3 Mo</p>
+<a class="get" href="Rook-iphone.ipa" download>Télécharger l’IPA</a>
+<ol><li>Le télécharger sur un ordinateur : un iPhone ne l’ouvre pas seul.</li><li>L’installer avec <a href="https://altstore.io" rel="noopener">AltStore</a> ou <a href="https://sideloadly.io" rel="noopener">Sideloadly</a>, qui demandent un compte Apple.</li><li>Avec un compte Apple gratuit, l’application est à renouveler tous les 7 jours.</li></ol>
+</section>
+
 <nav><p class="soft">La version de macOS est dans le menu Pomme, « À propos de ce Mac ».<br>L’avertissement s’affiche car Rook n’est pas signé par un compte développeur payant.</p><p style="margin-top:14px"><a href="../">Jouer dans le navigateur</a></p></nav>
 </main>
 <script>
 (function(){
-var ua=navigator.userAgent,say=document.getElementById('say'),safari=/Version\/(\d+)/.exec(ua),phone=/iPhone|iPad|Android/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
-var mine=phone?'':/Windows/.test(ua)?'windows':/Mac OS X/.test(ua)?(/OS X 10[_.]1[1-4]/.test(ua)||(safari&&safari[1]<16)?'ancien':'mac'):'';
-if(phone)say.textContent='Ouvrir cette page sur un ordinateur Windows ou Mac.';
-if(mine){var box=document.getElementById(mine);box.parentNode.insertBefore(box,document.querySelector('section'));say.textContent='La version pour cet ordinateur est en premier.'}
+var ua=navigator.userAgent,say=document.getElementById('say'),safari=/Version\/(\d+)/.exec(ua),ios=/iPhone|iPad/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+var mine=ios?'iphone':/Android/.test(ua)?'android':/Windows/.test(ua)?'windows':/Mac OS X/.test(ua)?(/OS X 10[_.]1[1-4]/.test(ua)||(safari&&safari[1]<16)?'ancien':'mac'):'';
+if(mine){var box=document.getElementById(mine);box.parentNode.insertBefore(box,document.querySelector('section'));say.textContent='La version pour cet appareil est en premier.'}
 
 // GitHub takes no file over 100 MB: this one is in four parts, put together here
-var button=document.getElementById('join'),label=button.textContent,name='Rook-java-ancien-mac.dmg',size=154004442;
+var button=document.getElementById('join'),label=button.textContent,name='Rook-java-ancien-mac.dmg',size=154005285;
 button.onclick=function(){
   var parts=[],had=0;button.disabled=true;
   function fail(){button.disabled=false;button.textContent='Échec du téléchargement. Réessayer'}
