@@ -8,11 +8,11 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
-<script>if(window.RookApp||navigator.standalone){ // a program follows the size of its device: a very narrow phone shows the page a little smaller and a tablet larger, where a browser gives every screen the same pixels
+<script>if(window.RookApp||navigator.standalone){ // a program follows the size of its device: a very narrow phone shows the page a little smaller and an iPad larger, where a browser gives every screen the same pixels
 document.documentElement.dataset.app='';const view=document.querySelector('[name=viewport]'),dots=devicePixelRatio,fit=()=>{
   const w=outerWidth||screen.width,s=Math.min(w,screen.width,screen.height); // s: the short side, and not the height of the window, which a keyboard changes
-  let k=s<360?s/360:s<600?1:Math.min(s/(390+(s-390)*.6),w>s?w/900:9); // 900: a tablet lying down keeps its two columns
-  if(k!=1)k=Math.floor(k*dots*4)/4/dots; // a number of dots by pixel that real screens have, 2.25 or 2.5. With 2.52, the emulated Android draws bits of a king around the pawns
+  let k=/Android/.test(navigator.userAgent)?1:s<360?s/360:s<600?1:Math.min(s/(390+(s-390)*.6),w>s?w/900:9); // 900: a tablet lying down keeps its two columns. Not on Android: a scaled page often brings the graphics of the emulated one down
+  if(k!=1)k=Math.floor(k*dots*4)/4/dots; // a number of dots by pixel that real screens have, 2.25 or 2.5
   const c=k==1?'width=device-width,initial-scale=1,viewport-fit=cover':`width=${Math.floor(w/k)},initial-scale=${k},viewport-fit=cover`;
   if(view.content!=c)view.content=c;document.documentElement.style.setProperty('--dot-px',1/k/dots+'px')}; // one dot of the screen: the squares of the board are a whole number of them
 fit();addEventListener('resize',fit)}</script>
@@ -491,12 +491,13 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .focus .tabs{translate:0 var(--gone,140%);opacity:0;pointer-events:none}
 /* the programs for phones and tablets: everything on one screen, and the moves take what is left, down to a single line */
 @media(max-width:899px) and (min-height:501px){
-:root[data-app]{--chrome:352px}:root[data-app].tutored{--chrome:378px}
+:root[data-app]{--chrome:352px;--least:236px}:root[data-app].tutored{--chrome:378px}
 [data-app] body:not(.focus) .play{box-sizing:border-box;height:100svh;padding-bottom:calc(84px + env(safe-area-inset-bottom));grid-template-rows:auto auto auto minmax(0,1fr)}
 [data-app] .log{container-type:size;min-height:40px;margin-top:4px;padding-block:3px}[data-app] .bar{margin-top:5px}[data-app] #moves{min-height:0;max-height:none}}
 @container(max-height:82px){[data-app] .bar{position:absolute;inset:0 0 0 auto;margin:0 6px 0 0}[data-app] .page .bar h2,[data-app] #mane{display:none}[data-app] #moves{margin-right:84px}[data-app] #moves .none{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}}
 @media(min-width:600px) and (max-height:500px){[data-app] body:not(.focus) .play{grid-template-rows:auto auto minmax(44px,1fr) auto}[data-app] .log{padding-block:4px}}
 @media(max-width:374px){[data-app] body:not(.focus) .dock{grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:8px}}
+@media(max-width:340px){[data-app] body:not(.focus) .dock .tile{font-size:11px;letter-spacing:-.02em}}
 @media(max-width:599px) and (min-height:641px) and (max-height:700px){:root[data-app]{--chrome:302px}:root[data-app].tutored{--chrome:328px}[data-app] .tabs{height:54px;bottom:calc(6px + env(safe-area-inset-bottom))}[data-app] .tabs svg{width:22px;height:22px}[data-app] body:not(.focus) .stage{--h:36px}[data-app] .group>.tile,[data-app] .dock>.tile{min-height:46px}[data-app] body:not(.focus) .play{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
 @media(max-width:599px) and (min-height:501px) and (max-height:640px){:root[data-app]{--chrome:290px}:root[data-app].tutored{--chrome:306px}[data-app] body:not(.focus) .play{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
 
