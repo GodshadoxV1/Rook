@@ -15,6 +15,20 @@ const mate=fen('6k1/5ppp/8/8/8/8/5PPP/R5K1','');
 for(const d of[2,3])assert.equal(E.san(mate,E.bestMove(mate,d)),'Ta8#');
 // online, a game is written with two or three signs a move and reads back the same
 const cut=(a,b)=>page.slice(page.indexOf(a),page.indexOf(b,page.indexOf(a))),moves=Array.from({length:64},(_,f)=>({m:{f,t:63-f,p:'qnrb'[f%5]}}));
-const{pack,unpack}=new Function('log',`const PROMO='!#$%';${cut('const pack=()=>','\nconst note=')};return{pack,unpack}`)(moves);
+const{pack,unpack}=new Function('log',`${cut("const PROMO=",'\nconst token=')};return{pack,unpack}`)(moves);
 assert.deepEqual(unpack(pack()).map(([f,t,p])=>[f,t,p||undefined]),moves.map(({m})=>[m.f,m.t,m.p]));
+// a position in one line reads back the same
+const{fen:line,board}=new Function('sqName',`${cut('const fen=s=>','\n// two signs')};return{fen,board}`)(E.sqName);
+for(const f of['r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1','4k3/8/8/pP6/8/8/8/4K3 w - a6 0 1'])assert.equal(line(board(f)),f);
+// the rating: 100 at the start and never less, any order of the games, the free ones left out
+const{replay}=new Function(`${cut('const LOW=100','\n// end of the rating')};return{replay}`)();
+const day=864e5,g=(t,q,r,more)=>({t:t*day,m:'ai',q,r,...more}),games=[g(1,100,1),g(2,250,1),g(3,800,0),g(4,400,.5),g(5,3200,1,{u:1})];
+const a=replay(games),e=games.map(x=>x.e);assert.equal(replay([]).r,100);assert.equal(replay([g(1,100,0)]).r,100);
+assert.ok(games[0].d>0&&games[1].d>0&&games[2].d<=0&&games[4].d===null&&a.rd<200&&Math.round(a.r)==e[3]);
+assert.equal(replay([...games].reverse()).r,a.r);
+const many=Array.from({length:200},(_,i)=>g(i/9,1000,i%2)),m=replay(many);assert.ok(Math.abs(m.r-1000)<90,'half of the points against 1000: about 1000, got '+m.r);
+// every exercise can be played to its end, and the mates are mates
+const read=(s,u)=>{const m=E.legal(s).find(m=>E.sqName(m.f)+E.sqName(m.t)==u.slice(0,4));assert.ok(m,u);return u[4]?{...m,p:u[4]}:m};
+const pbs=cut('const PB=`','`.split').slice(10).split('\n');assert.ok(pbs.length>100);
+for(const p of pbs){const[k,f,...us]=p.split('|');let s=board(f+' 0 1');for(const u of us)s=E.make(s,read(s,u));assert.equal(us.length%2,0,p);if(k=='m')assert.ok(!E.legal(s).length&&E.inCheck(s),p)}
 console.log('ok');

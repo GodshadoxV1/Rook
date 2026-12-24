@@ -1,6 +1,6 @@
 # Rook
 
-Jeu d'échecs dans le navigateur/application, sans compte.
+Jeu d'échecs dans le navigateur/application, sans inscription : le compte reste sur l'appareil et passe de l'un à l'autre avec un code.
 
 ## Navigateur
 
@@ -16,4 +16,4 @@ https://godshadoxv1.github.io/rook/
 Sources : [stockfish.js](https://github.com/nmrugg/stockfish.js) et [Stockfish](https://github.com/official-stockfish/Stockfish).
 
 `inter.woff2` est la police Inter, sous SIL Open Font License 1.1 : voir `inter-licence.txt`.
-Les pièces et les plateaux sont des dessins originaux. Les jeux de style anime ne reprennent aucun personnage existant.
+Les pièces et les plateaux sont des dessins originaux.

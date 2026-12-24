@@ -17,7 +17,7 @@ fn main() {
     .into_iter()
     .map(String::from)
     .collect::<Vec<_>>();
-    for set in ["marbre", "yokai", "astres", "abysses"] {
+    for set in ["marbre"] {
         for side in ["w", "b"] {
             names.extend("pnbrqk".chars().map(|kind| format!("{set}/{side}{kind}.webp")));
         }
