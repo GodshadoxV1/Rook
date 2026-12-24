@@ -6,10 +6,10 @@
 <title>Rook</title>
 <link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="claude:search" content="Rook est un jeu d'échecs original en quatre pages : Jouer, Classement, Pièces, Règles. On joue contre six adversaires joués par Stockfish, de 400 à plus de 3000 Elo, ou à deux sur le même écran. Chaque coup reçoit un avis en direct, de brillant à gaffe, et le bilan donne précision, niveau et ouverture. Elo du joueur et parties gardés dans le navigateur. Huit jeux de pièces dont trois de style anime, dix plateaux, interface en verre liquide claire ou sombre. Pendules, indices, relecture, abandon, mode focus.">
-<script>{ // before anything is drawn: the board of last time, and the pictures of the marble men, asked for at once
+<meta name="claude:search" content="Rook est un jeu d'échecs original en quatre pages : Jouer, Classement, Pièces, Règles. On joue contre six adversaires joués par Stockfish, de 400 à plus de 3000 Elo, à deux sur le même écran, ou en ligne avec un code entre deux appareils. Flèches et cases marquées au clic droit. Chaque coup reçoit un avis en direct, de brillant à gaffe, et le bilan donne précision, niveau et ouverture. Elo du joueur et parties gardés dans le navigateur. Sept jeux de pièces dont trois troupes de personnages originaux en 3D, dix plateaux, interface en verre liquide claire ou sombre. Pendules, indices, relecture, abandon, mode focus.">
+<script>{ // before anything is drawn: the board of last time, and the pictures of its men, asked for at once
 let b,m;try{b=localStorage.getItem('rook-board');m=localStorage.getItem('rook-men')}catch{}document.documentElement.dataset.board=b||'onyx';
-if(!m||m=='marbre')for(const c of'wb')for(const k of'pnbrqk')new Image().src=`marbre/${c+k}.webp`}</script>
+m||='marbre';if(['marbre','yokai','astres','abysses'].includes(m))for(const c of'wb')for(const k of'pnbrqk')new Image().src=`${m}/${c+k}.webp`}</script>
 <style>
 :root{color-scheme:light dark}
 :root,[data-board]{--sheen:light-dark(#fff,#ffffff70);--folds:inline;--sky1:none;--sky2:none;--sky3:none} /* which wallpaper */
@@ -299,7 +299,9 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .touch .sq.to.over::after{transform:scale(6.2);opacity:.42;box-shadow:none}
 .touch .sq.hit.over::after{transform:scale(2.2)}
 .sq:focus-visible{outline:3px solid #fff;outline-offset:-4px;box-shadow:inset 0 0 0 6px #0009;border-radius:8px}
-.arrow{position:absolute;inset:0;width:100%;height:100%;z-index:12;pointer-events:none;opacity:.88}.arrow path{fill:#2f9250;stroke:#2f9250;stroke-linecap:round;stroke-width:.3}.arrow path:first-child{fill:none;stroke-width:2.300}
+.sq{background:var(--mark,none)}
+.arrow{position:absolute;inset:0;width:100%;height:100%;z-index:12;pointer-events:none;opacity:.88}.arrow path{fill:#2f9250;stroke:#2f9250;stroke-linecap:round;stroke-width:.3}.arrow path:first-child{fill:none;stroke-width:2.300}.arrow g{opacity:.86}.arrow g path{fill:var(--k);stroke:var(--k);stroke-linejoin:round}.arrow g path:first-child{fill:none;stroke-width:2.700}
+.pen,.pen *{touch-action:none!important;cursor:crosshair}#pen.on{background:var(--fill);color:var(--onfill)}
 .medal{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 32% 20%,#ffffffb3,#fff0 42%),radial-gradient(circle at 60% 110%,#ffffff73,#fff0 46%),var(--k);box-shadow:inset 0 0 0 1px #ffffff8c,0 2px 5px #00000052;color:#fff;font:800 13px/1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:-.04em;text-shadow:0 1px 1px #0005}.medal.ink{color:#2b1a00;text-shadow:none}
 .medal svg{width:70%;height:70%;fill:none;stroke:currentColor;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round}
 .spot{position:absolute;z-index:14;pointer-events:none}.spot .medal{width:5.800cqw;height:5.800cqw;font-size:3.500cqw}
@@ -370,6 +372,13 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .looks .bot{gap:3px;padding:7px 2px 6px;border-radius:18px;font-size:13px}
 .duet{position:relative;display:block;width:62px;height:44px}.duet .pc{position:absolute;width:44px;height:44px;left:-2px;top:-2px}.duet .pc+.pc{left:auto;right:-4px}
 .swatch{width:36px;height:36px;border-radius:11px;background:conic-gradient(var(--dk) 25%,var(--lt) 0 50%,var(--dk) 0 75%,var(--lt) 0) 0 0/50% 50%,var(--under);box-shadow:inset 0 0 0 1px #ffffff73,0 3px 8px -3px var(--shade)}
+.solo:has(.salon){position:relative}.salon{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;text-align:center;visibility:hidden}.duel>:is(.bots,#about){visibility:hidden}.duel>.salon{visibility:visible}
+.salon>div{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center}.salon small{font-size:12px;opacity:.7}.salon p{margin:0;font-size:15px;line-height:1.35;text-wrap:balance}.salon.waits .join,.salon:not(.waits) .host{display:none}
+.slip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%}.slip .wide{padding:0 20px}
+#code{all:unset;box-sizing:border-box;width:100%;min-height:52px;border-radius:99px;padding:0 18px;background:var(--track);box-shadow:inset 0 1px 3px #0000001f,inset 0 0 0 1px var(--hair);font-size:22px;font-weight:650;letter-spacing:.16em;text-align:center;text-transform:uppercase;user-select:text;-webkit-user-select:text}#code::placeholder{color:inherit;opacity:.35}#code:focus-visible{box-shadow:inset 0 0 0 2px var(--fill)}#code.no{animation:no .3s}
+@media(max-width:400px){.group .tile{font-size:12px;letter-spacing:-.02em}}@media(max-width:359px){#code{padding:0 8px;font-size:18px;letter-spacing:.1em}.slip .wide{padding:0 14px;font-size:16px}}
+@keyframes no{25%{translate:-6px}75%{translate:6px}}
+#ticket{font-size:46px;font-weight:750;letter-spacing:.14em;margin-right:-.14em;line-height:1.1;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all}.host .wide{padding:0 26px;min-height:46px;font-size:16px}
 #about{min-height:2.7em;padding:2px 4px 0;font-size:15px;line-height:1.35}
 .fine{font-size:14px;line-height:1.4;opacity:.85}.page>.fine{margin-top:18px}.fine a{color:var(--tint)}
 .end{display:grid;grid-template-columns:1fr auto;align-items:center}.end p{grid-column:1/-1}#gain{text-align:right;line-height:1.1}#gain b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em}#gain small{font-size:14px}
@@ -555,6 +564,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <div class="squares" id="squares" role="group" aria-label="Échiquier. Flèches pour se déplacer, Entrée pour choisir une pièce puis sa case."></div>
 <div class="coords" id="coords" aria-hidden="true"></div>
 <div class="men" id="men" aria-hidden="true"></div>
+<svg class="arrow" id="drawn" viewBox="0 0 100 100" aria-hidden="true"></svg>
 <svg class="arrow" id="arrow" viewBox="0 0 100 100" aria-hidden="true"></svg>
 <div class="spot" id="medal" aria-hidden="true" hidden></div>
 <div class="choose glass" id="choose" role="group" aria-label="Le pion devient" hidden></div>
@@ -567,6 +577,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <div class="group glass"><button type="button" class="tile gel" id="undo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.500 9.500 9 14M4.500 9.500H14a5 5 0 0 1 0 10h-3"/></svg><span>Annuler</span></button>
 <button type="button" class="tile gel" id="tip" aria-label="Indice : montrer le meilleur coup"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 20.500h5M9 17.200c0-2.400-3-3.700-3-7.400a6 6 0 0 1 12 0c0 3.700-3 5-3 7.400Z"/></svg><span>Indice</span></button>
 <button type="button" class="tile gel" id="flip" aria-label="Tourner le plateau"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v15M3.500 15.500 7 19l3.500-3.500M17 20V5M13.500 8.500 17 5l3.500 3.500"/></svg><span>Tourner</span></button>
+<button type="button" class="tile gel" id="pen" aria-pressed="false" aria-label="Crayon : tracer des flèches" title="Au doigt. À la souris : clic droit"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 17.500 6.500M10 5.500h8.500V14"/></svg><span>Flèches</span></button>
 <button type="button" class="tile gel" id="tune" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.500h8M18 7.500h2M4 16.500h2M12 16.500h8"/><circle cx="15" cy="7.500" r="2.800"/><circle cx="9" cy="16.500" r="2.800"/></svg><span>Réglages</span></button></div>
 </div>
 <div class="coach glass" role="group" aria-label="Revoir la partie"><button type="button" class="knob gel" id="back" aria-label="Coup précédent"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6 8.500 12l6 6"/></svg></button><div id="word" role="status"></div><button type="button" class="knob gel" id="on" aria-label="Coup suivant"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button><button type="button" class="knob gel" id="leave" aria-label="Fermer la relecture"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button></div>
@@ -578,8 +589,12 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <header><h2 id="name">Réglages</h2><button type="button" class="knob glass gel" id="shut" aria-label="Fermer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></svg></button></header>
 <form class="set">
 <div class="set" data-for="new">
-<fieldset class="solo"><legend class="sr">Adversaire</legend><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="mode" id="mode-ai" value="ai" checked>Ordinateur</label><label class="it"><input type="radio" name="mode" id="mode-2p" value="2p">Deux joueurs</label></div></div></fieldset>
-<fieldset class="solo"><legend class="sr">Quel ordinateur</legend><div class="bots" id="bots"></div><p id="about"></p></fieldset>
+<fieldset class="solo"><legend class="sr">Adversaire</legend><div class="seg lens" style="--n:3"><div class="row"><label class="it"><input type="radio" name="mode" id="mode-ai" value="ai" checked>Ordinateur</label><label class="it"><input type="radio" name="mode" id="mode-net" value="net">En ligne</label><label class="it"><input type="radio" name="mode" id="mode-2p" value="2p">Même écran</label></div></div></fieldset>
+<fieldset class="solo"><legend class="sr">Adversaire choisi</legend><div class="bots" id="bots"></div><p id="about"></p>
+<div class="salon" id="room" inert>
+<div class="join"><p><b>Un code reçu ?</b> Le taper ici pour rejoindre la partie.</p><div class="slip"><input type="text" id="code" maxlength="8" placeholder="K7M2QX" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="wide glass gel main" id="join">Rejoindre</button></div><p>Sinon, créer un code et le donner à l’autre joueur. Couleur et temps se choisissent dessous.</p><small>Liaison directe : chaque joueur peut voir l’adresse IP de l’autre.</small></div>
+<div class="host"><p>Code à donner à l’autre joueur</p><strong id="ticket"></strong><button type="button" class="wide glass gel" id="copy">Copier le code</button><p>En attente… La partie commence dès que l’autre joueur a tapé le code.</p></div>
+</div></fieldset>
 <fieldset id="side"><legend class="sr">Couleur</legend><span class="cap" aria-hidden="true">Couleur</span><div class="seg lens" style="--n:3"><div class="row"><label class="it"><input type="radio" name="side" id="side-w" value="w" checked>Blancs</label><label class="it"><input type="radio" name="side" id="side-h" value="h">Hasard</label><label class="it"><input type="radio" name="side" id="side-b" value="b">Noirs</label></div></div></fieldset>
 <fieldset><legend class="sr">Temps</legend><span class="cap" aria-hidden="true">Temps</span><div class="seg lens" style="--n:4"><div class="row"><label class="it"><input type="radio" name="clock" id="clock-0" value="0" checked>Sans</label><label class="it"><input type="radio" name="clock" id="clock-3-2" value="3+2">3+2</label><label class="it"><input type="radio" name="clock" id="clock-10-0" value="10+0">10 min</label><label class="it"><input type="radio" name="clock" id="clock-15-10" value="15+10">15+10</label></div></div></fieldset>
 <button type="button" class="wide glass gel main" id="start">Commencer</button>
@@ -785,124 +800,11 @@ r:both([...paper,[1,2,50,44,36,44,31,78,50,78],[0,2,27,17,38,17,38,26,45,26,45,1
 n:fold_([...paper.map(([a,,...d])=>[a,...d]),[2,50,78,70,78,79,92,50,92],[3,47,8,39,27,57,23],[0,39,27,17,51,24,62,49,45],[1,39,27,57,23,49,45],[0,57,23,49,45,61,60],[2,57,23,80,50,61,60],[3,80,50,61,60,70,78],[1,49,45,30,78,61,60],[2,30,78,70,78,61,60],[3,34,38,41,35,38,42]]),
 b:both([...paper,[1,2,50,54,34,78,50,78],[0,2,50,8,32,38,50,40],[1,3,32,38,50,60,50,40]])+fold_([[4,58,20,62,27,51,42,50,34]]),
 q:both([...paper,[1,2,50,50,37,50,30,78,50,78],[0,3,20,22,33,46,42,42],[1,2,34,13,40,46,47,40],[0,2,50,7,42,42,50,46],[2,3,33,46,50,46,50,54,37,54]]),
-k:both([...paper,[1,2,50,50,37,50,30,78,50,78],[0,2,50,22,31,29,36,48,50,48],[2,3,31,29,43,34,36,48],[2,3,36,48,50,48,50,54,37,54],[0,2,50,2,45,8,50,22],[1,3,39,11,46,7,46,15]])},
-boussole:{
-p:coin(28,`<g class="fw">${ray(0,-13,15)}</g>`),
-r:coin(34,rays([0,90,180,270],6,25)),
-b:coin(34,rays([45,135,225,315],6,25)),
-n:coin(34,[0,90,180,270].map(d=>`<path transform="rotate(${d} 50 53)" d="M50 48V34H59M55 30L59.500 34L55 38"/>`).join('')),
-q:coin(37,rays([0,90,180,270],7,29)+rays([45,135,225,315],7,27)),
-k:coin(37,rays([0,45,90,135,180,225,270,315],16,24,0)+'<rect x="42" y="45" width="16" height="16" rx="4"/>','<circle class="u" cx="50" cy="53" r="28.500"/>')}};
-/* three sets in the manner of Japanese cartoons, with characters of their own: ink lines, flat shadows, a glow for each side. Their colours stay the same on every board.
-P a shape, L a line, O a disc, two: the same on both sides. .z has no ink line */
-const CAST=(()=>{
-const P=(f,d,c='')=>`<path fill="${f[0]=='-'?`var(${f})`:f}" d="${d}"${c?` class="${c}"`:''}/>`,L=(d,w=1.6,c='--k')=>`<path class="l" style="stroke:var(${c});stroke-width:${w}" d="${d}"/>`,O=(f,x,y,r,c='')=>`<circle fill="var(${f})" cx="${x}" cy="${y}" r="${r}"${c?` class="${c}"`:''}/>`;
-const two=s=>s+`<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;
-const socle=(R,m='')=>P('--c2',`M${50-R} 81.500V86C${50-R} 91.500 ${50-R*.55} 94.500 50 94.500S${50+R} 91.500 ${50+R} 86V81.500Z`)+P('--g',`M${50-R} 84C${50-R} 89 ${50-R*.55} 91.500 50 91.500S${50+R} 89 ${50+R} 84V86.500C${50+R} 91 ${50+R*.55} 94 50 94S${50-R} 91 ${50-R} 86.500Z`,'z')+`<ellipse fill="var(--c1)" cx="50" cy="81.500" rx="${R}" ry="6"/>`+m;
-const oeil=`<g class="z">${P('#fff','M36.600 43C38.500 41 44.500 41.200 46.800 44.600C46.600 48.600 44.500 51 41.800 51C38.600 51 36.700 47.500 36.600 43Z')}<ellipse fill="var(--e)" cx="42.300" cy="46.400" rx="3.300" ry="4.300"/><ellipse fill="var(--k)" cx="42.300" cy="46.800" rx="1.700" ry="2.700"/><circle fill="#fff" cx="41" cy="44.600" r="1.300"/></g>${L('M35.600 43.400C38.400 40.200 44.600 40.500 47.400 45',2.3)}`;
-const yeux=(dy=0,s=1,more='')=>`<g transform="translate(${50-50*s} ${46-46*s+dy}) scale(${s})">${two(oeil+more)}</g>`;
-const SCEAUX={
-p:socle(23)+P('--c1','M30 81C30.500 73 37 68 44 66.500H56C63 68 69.500 73 70 81C64 84.500 36 84.500 30 81Z')+P('--c2','M58 67C63 68.500 69.500 73 70 81C66 83.300 60 84 55 84C59 79 60 73 58 67Z','z')+P('--c2','M42 63H58L57 68L50 74L43 68Z')+L('M50 74V83.500',1.4)+
-P('--s','M34.500 45C34.500 56 42 63 50 65C58 63 65.500 56 65.500 45Z')+P('--s2','M34.500 44V49C42 46 58 46 65.500 49V44Z','z')+yeux(6.5,.84)+L('M47.800 60.500Q50 61.500 52.200 60.500',1.3)+
-P('--h','M50 25.500C37.500 25.500 30.500 34 30.500 46C30.500 52 31.800 56.500 34 60C36.500 57 37.500 52.500 37.500 48L41.500 44.500L43 48L47 43.500H53L57 48L58.500 44.500L62.500 48C62.500 52.500 63.500 57 66 60C68.200 56.500 69.500 52 69.500 46C69.500 34 62.500 25.500 50 25.500Z')+P('--h2','M50 25.500C62.500 25.500 69.500 34 69.500 46C69.500 52 68.200 56.500 66 60C63.500 57 62.500 52.500 62.500 48C63.500 39 60 31 50 25.500Z','z')+L('M37 38C38.500 33.500 41.500 31 45 30',2.2,'--h3')+P('--h','M48 27C44.500 22 46.500 16.500 52.500 14.500C51 19 53.500 21.500 56 26.500Z')+
-P('--t','M45.300 32.500H54.700V53.500L50 51.500L45.300 53.500Z')+L('M47.300 38.500Q50 35.200 52.700 38.500Q50 41.800 47.300 38.500ZM50 38.300V38.700M52 43.500L48.500 45.200L51.500 46.800L48 48.500',1.4,'--t2'),
-r:socle(29)+P('--c1','M19.500 81C19 71 26 66 35 65H65C74 66 81 71 80.500 81C72 85 28 85 19.500 81Z')+P('--c2','M66 65C74 66 81 71 80.500 81C76 83.200 68 84 61 84.200C67 79 68.500 72 66 65Z','z')+
-P('--g','M31 66C38 72 62 72 69 66L71 71C62 78 38 78 29 71Z')+L('M37 69.500L35 75M46 71.500L45 77M55 71.500L56 77M63 69.500L65 75',1.3)+
-P('--m','M29 36H71V50C71 61 62 68.500 50 69C38 68.500 29 61 29 50Z')+P('--m2','M60 36H71V50C71 61 62 68.500 50 69C58 63 62 53 60 36Z','z')+
-two(P('--e','M34 45.500L47 50.500C45.500 54 38 54.500 35 51.500Z')+L('M32 43L47.500 49',3)+L('M34.500 57C36 55.500 38 55.500 39.500 56.500',1.3))+P('--m2','M46.500 51.500L50 49.500L53.500 51.500L54.500 56H45.500Z')+
-P('#fff','M37 58.500H63L61.500 65H38.500Z')+L('M43.500 58.500V65M50 58.500V65M56.500 58.500V65',1.2)+two(P('#fff','M36.500 66L37.500 56.500L41.500 65.500Z'))+
-P('--c1','M26 19.500Q26 17.500 28 17.500H35.500Q37.500 17.500 37.500 19.500V25H44V19.500Q44 17.500 46 17.500H54Q56 17.500 56 19.500V25H62.500V19.500Q62.500 17.500 64.500 17.500H72Q74 17.500 74 19.500V39C62 43.500 38 43.500 26 39Z')+P('--c2','M66 17.500H72Q74 17.500 74 19.500V39C70 40.700 65 41.500 60 42C64 35 66 27 66 17.500Z','z')+P('--g','M26 33C38 37.500 62 37.500 74 33V39C62 43.500 38 43.500 26 39Z')+P('--t','M46 28.500H54V46L50 44L46 46Z')+L('M47.500 33.500Q50 30.600 52.500 33.500Q50 36.400 47.500 33.500ZM50 33.300V33.700M51.500 38L48.500 39.600L51.500 41.200',1.4,'--t2')+L('M30.500 21V30',2.2,'--c3'),
-n:socle(28)+P('--a2','M46 20C52 16 55 9 52.500 1.500C60 5 64 10.500 63.500 16.500C68.500 14.500 71.500 9.500 71 4C77.500 10.500 79 18 76 24.500C81 24.500 85 21 86.500 16.500C89.500 26 87 34.500 81.500 40C85.500 41 89.500 39.500 92 36.500C91.500 47.500 86.500 55 79.500 58.500C82.500 61 86 61 89 59.500C86 69 79 74.500 72 76L52 60Z')+P('--a1','M52 22C57 19.500 59.500 15.500 60 11C62.500 17 62 22 60 26C66 24.500 70 20.500 72 16.500C73.500 23.500 71.500 29 68 33C73 32.500 77.500 30 80.500 26.500C80 35 76 40.500 71 44C75.500 44.500 79.500 43.500 83 41C80.500 50 75 55 69 57C71.500 59.500 75 60.500 78 60C74 67 69 70 64 71L50 50Z','z')+
-P('--c1','M32 81C27 73 30 64.500 38.500 60C44 57 47 53.500 47.500 49C42.500 54 37.500 55 33.500 59C30.500 62.500 25.500 63.500 22 61L18.500 57L18 50.500L22.500 44L28.500 37C29.500 32.500 32 28.500 36.500 26L41 22.500L40 9.500L50 19.500C62 23 70 33 71.500 46C73 59 71 71 68.500 81C58 84.500 42 84.500 32 81Z')+P('--c2','M50 19.500C62 23 70 33 71.500 46C73 59 71 71 68.500 81C63 83 57 83.700 52 83.700C60 72 60.500 60 57 50C54.500 42 55 30 50 19.500Z','z')+
-P('--c2','M43 21.500L42.500 14L47.500 20Z','z')+P('--e','M32.500 36.500L45 34.500C43.500 39.500 37.500 41.500 33.500 40Z')+L('M31 35.500L46.500 32.500',2.6)+O('--k',39.500,37.500,1.6,'z')+L('M22 55.500C24 55 26 55.500 27.500 57',1.6)+O('--k',22.500,50.500,1.500,'z')+L('M48 47C49 42 48 38 46 35',1.5)+
-P('--t','M49 53L59 50L63.500 68L58.500 67.500L54.500 71Z')+L('M53 57.200Q54.800 53.800 58 55.800Q56.500 59.200 53 57.200ZM58 61L55 63.400L59 64',1.4,'--t2')+L('M36.500 66C34.500 70 34.500 74 36 78',2,'--c3'),
-b:socle(27)+P('--c1','M27 81C27 72 34 66 42 64H58C66 66 73 72 73 81C65 84.500 35 84.500 27 81Z')+P('--c2','M60 64.500C67 67 73 72 73 81C69 83 63 84 57 84C62 78 63 71 60 64.500Z','z')+
-P('--c1','M50 8.500C60 17 70.500 31 70.500 46C70.500 59 62 68 50 69C38 68 29.500 59 29.500 46C29.500 31 40 17 50 8.500Z')+P('--c2','M50 8.500C60 17 70.500 31 70.500 46C70.500 59 62 68 50 69C60 60 64 50 63 40C62 28 56 17 50 8.500Z','z')+L('M37 34C38.500 28 41.500 23 45 18.500',2.4,'--c3')+
-P('--k','M34 48C34 38 40 31.500 50 31.500S66 38 66 48C66 58 60 65.500 50 66S34 58 34 48Z','z')+
-P('--m','M36.500 47L36 34L45 40H55L64 34L63.500 47C63 56 57 62.500 50 66C43 62.500 37 56 36.500 47Z')+P('--m2','M58 38L64 34L63.500 47C63 56 57 62.500 50 66C56 58 59 48 58 38Z','z')+
-two(P('--r','M37.800 37.500L42.500 41L38.500 44.500Z','z')+P('--k','M39.500 48C42 46 46 47.500 48 51C44.500 52 41 51 39.500 48Z','z')+L('M38.500 54.500L43 55.500M40 58.500L43.500 58',1.7,'--r'))+P('--r','M50 39.500C52.500 42 52.500 44.500 50 47.500C47.500 44.500 47.500 42 50 39.500Z','z')+P('--k','M48.300 58.500H51.700L50 60.600Z','z')+
-L('M60.500 20L53.500 30',3.2,'--k')+O('--g',50,8,4.6)+L('M47.500 9.500H52.500',1.2)+P('--g','M43 69.500H57L55 75H45Z')+L('M50 75V82',1.8,'--r'),
-q:socle(30)+P('--h2','M50 24C33 24 27 35 27.500 48C28 60 26 70 21 80.500C36 85.500 64 85.500 79 80.500C74 70 72 60 72.500 48C73 35 67 24 50 24Z')+P('--h','M33 45C31.500 58 30.500 70 26.500 80.500C30 82 34 82.500 37.500 82.500C37 70 38 58 38.500 48Z','z')+
-P('--c1','M33 81C33.500 74 38.500 69 45 67H55C61.500 69 66.500 74 67 81C60 84 40 84 33 81Z')+P('--c2','M57 67.500C62 69.500 66.500 74 67 81C64 82.500 60 83 56 83.300C60 78 60 72 57 67.500Z','z')+P('--r','M42.500 66L50 75.500L57.500 66L61 69.500L50 82L39 69.500Z')+
-P('--s','M34.500 40V46C34.500 56.500 42 64 50 67C58 64 65.500 56.500 65.500 46V40Z')+P('--s2','M34.500 40V48C42 45.500 58 45.500 65.500 48V40Z','z')+yeux(3.6,.96,L('M36.400 43.500L33.800 42',1.6))+P('--r','M47.500 59.500Q50 58.300 52.500 59.500Q50 62 47.500 59.500Z','z')+
-P('--h','M50 24.500C37 24.500 31 33 31.500 46L30 62C33.500 63 36 62.500 37.500 60.500L38.500 45H61.500L62.500 60.500C64 62.500 66.500 63 70 62L68.500 46C69 33 63 24.500 50 24.500Z')+P('--h2','M50 24.500C63 24.500 69 33 68.500 46L70 62C66.500 63 64 62.500 62.500 60.500L61.500 45H56C57 38 55 30 50 24.500Z','z')+L('M44 45V38M50 45V37M56 45V38',1.2)+L('M36.500 40C37 35.500 39 32.500 42 30.500',2.2,'--h3')+
-P('--g','M31 30L24.500 15L35.500 22.500L38 9.500L45.500 20L50 6.500L54.500 20L62 9.500L64.500 22.500L75.500 15L69 30Q50 23 31 30Z')+P('--g2','M58 15L62 9.500L64.500 22.500L75.500 15L69 30Q63 27.500 56 26.700Z','z')+[[24.5,14.5],[38,9.500],[50,6.500],[62,9.500],[75.5,14.5]].map(([x,y])=>O('--a1',x,y,3.4)).join('')+P('--r','M50 21.500L52.500 24.800L50 28L47.500 24.800Z'),
-k:socle(30)+P('--c1','M18.500 81C18 71 26 65.500 36 63.500H64C74 65.500 82 71 81.500 81C72 85.500 28 85.500 18.500 81Z')+P('--c2','M66 64C75 66 82 71 81.500 81C77 83.500 69 84.500 61 84.700C68 79 70 71 66 64Z','z')+
-P('--c2','M33.500 57L30 67.500L43 74L50 79L57 74L70 67.500L66.500 57L56 66H44Z')+L('M50 79V84.500',1.4)+two(O('--g',40,76.500,1.700)+O('--g',39,81,1.700))+
-P('--h2','M50 27C35 26 27 35 27.500 46L22.500 44L27 53L23.500 54.500L31 62L36 50H64L69 62L76.500 54.500L73 53L77.500 44L72.500 46C73 35 65 26 50 27Z')+
-P('--s','M34.500 41V48C34.500 58 42 65 50 68.500C58 65 65.500 58 65.500 48V41Z')+P('--s2','M34.500 41V50C42 47 58 47 65.500 50V41Z','z')+yeux(5.200,.98,L('M37 39.500L46.500 42',2.4))+L('M46.500 61Q50 60 53.500 61',1.5)+P('--h2','M45.500 63.500Q50 62.200 54.500 63.500L50 71Z')+
-P('--h','M50 28C37 27.500 30.500 35 31 47L33.500 51.500L37.500 43L41 48.500L45.500 41L49 47L54 40.500L58 48L62.500 43L66.500 51.500L69 47C69.500 35 63 27.500 50 28Z')+P('--h2','M50 28C63 27.500 69.500 35 69 47L66.500 51.500L62.500 43L58 48L55 42C57 36 55 31.500 50 28Z','z')+L('M36.500 40.500C37 37 39 34.500 42 33',2.2,'--h3')+
-P('--g','M29.500 34L26 19.500L37 25.500L42 17H58L63 25.500L74 19.500L70.500 34Q50 27.500 29.500 34Z')+P('--g2','M58 17L63 25.500L74 19.500L70.500 34Q63 31.500 56 30.900C58 26 58.500 21 58 17Z','z')+P('--g','M47.300 17V12H42.500V7H47.300V2H52.700V7H57.500V12H52.700V17Z')+P('--a1','M50 21.500L53 25.300L50 29L47 25.300Z')};
-const etoile=(f,x,y,R,c='')=>P(f,'M'+[...Array(10)].map((_,i)=>{const r=i%2?R*.46:R,a=Math.PI*(i/5-.5);return(x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1)}).join('L')+'Z',c);
-const creneau='M26 19.500Q26 17.500 28 17.500H35.500Q37.500 17.500 37.500 19.500V25H44V19.500Q44 17.500 46 17.500H54Q56 17.500 56 19.500V25H62.500V19.500Q62.500 17.500 64.500 17.500H72Q74 17.500 74 19.500V39C62 43.500 38 43.500 26 39Z',creneau2='M66 17.500H72Q74 17.500 74 19.500V39C70 40.700 65 41.500 60 42C64 35 66 27 66 17.500Z';
-const visage=P('--s','M34.500 45C34.500 56 42 63 50 65C58 63 65.500 56 65.500 45Z')+P('--s2','M34.500 44V49C42 46 58 46 65.500 49V44Z','z');
-const HEROS={
-p:P('--r','M60 65C68 62 76 65 85 58C84 65 80 69 76 70.500C80 71.500 83.500 71 86.500 69C83 77 74 80 63 77Z')+P('--r2','M68 70C73 69 78 70.500 76 70.500C80 71.500 83.500 71 86.500 69C83 77 74 80 63 77Z','z')+socle(23)+P('--c1','M30 81C30.500 73 37 68 44 66.500H56C63 68 69.500 73 70 81C64 84.500 36 84.500 30 81Z')+P('--c2','M58 67C63 68.500 69.500 73 70 81C66 83.300 60 84 55 84C59 79 60 73 58 67Z','z')+etoile('--g',50,78.500,4.6)+
-visage+yeux(6.800,.86)+P('#fff','M44.500 58.500H55.500C55 62.300 52.800 63.600 50 63.600S45 62.300 44.500 58.500Z')+
-P('--r','M36 63.500C42 69 58 69 64 63.500L66.500 69C58 75.500 42 75.500 33.500 69Z')+P('--r2','M57 67.300C60 66.500 62.500 65 64 63.500L66.500 69C63 71.500 58.500 73 54 73.600Z','z')+
-P('--b','M50 23.500C37 23.500 29.500 33 29.500 46V54H36L38.500 45H61.500L64 54H70.500V46C70.500 33 63 23.500 50 23.500Z')+P('--b2','M50 23.500C63 23.500 70.500 33 70.500 46V54H64L61.500 45H56C59 37 57 29 50 23.500Z','z')+P('--c1','M46 23.800H54L53.200 45H46.800Z')+etoile('--g',50,34.500,6)+two(O('--g',31,50,4.300)+L('M37 34C38.500 31 40 29.500 42 28.500',2.2,'--h3'))+P('--r','M46.800 24C45.500 18.500 47 14.500 50 11.500C53 14.500 54.500 18.500 53.200 24Z'),
-r:socle(29)+P('--c1','M33 84.200L35 64H65L67 84.200C60 85.500 40 85.500 33 84.200Z')+P('--c2','M57 64H65L67 84.200C63 84.900 58 85.200 54 85.200Z','z')+two(P('--b','M17.500 80.500C15 70 21.500 61.500 31 61.500C38 61.500 42 66.500 42 73L40.500 82.500C31 84 22 83.500 17.500 80.500Z')+O('--g',28.500,72,3.400)+L('M21.500 71C22.500 67.500 25 65.500 28 65',2,'--h3'))+P('--b2','M72 61.800C80 63.500 84.800 71 82.500 80.500C80 82.200 76.500 83.200 72 83.500C77 77 77 69 72 61.800Z','z')+etoile('--g',50,75.500,5.500)+
-two(P('--g','M25 42H30V55H25Q22 55 22 52V45Q22 42 25 42Z'))+P('--b','M29 34H71V56C71 62.500 66.500 67 60 67H40C33.500 67 29 62.500 29 56Z')+P('--b2','M62 34H71V56C71 62.500 66.500 67 60 67H52C60 60 63 48 62 34Z','z')+
-P('--k','M32 43H68V51.500L61 55H39L32 51.500Z','z')+`<g class="z">${two(P('--e','M35.500 45.500L47 49.600L46 52.600L37.500 51.300Z'))}</g>`+P('--c1','M39 57.500H61V63L57.500 67H42.500L39 63Z')+L('M44.500 58V66M50 58V67M55.500 58V66',1.3)+
-P('--c1',creneau)+P('--c2',creneau2,'z')+P('--r','M26 32C38 36.500 62 36.500 74 32V39C62 43.500 38 43.500 26 39Z')+P('--g','M44 30.500H56L54.500 40L50 43.500L45.500 40Z')+L('M30.500 21V29',2.2,'--h3'),
-n:socle(28)+P('--g','M50 20L57.500 3L61 13.500L73 3.500L71.500 17L87 11.500L79.500 25L93 27.500L80 36.500L91 45L77.500 48.500L83.500 60.500L71 61.500L72.500 72.500L54 70L46 42Z')+P('--g3','M56 24L60 14.500L62.500 21.500L69.500 13L68.500 23.500L78 19.500L73 30L82 31.500L73.500 38L80.500 45L71 46.500L75 55.500L66 56L66 65L52 50Z','z')+
-P('--c1','M32 81C27 73 30 64.500 38.500 60C44 57 47 53.500 47.500 49C43 53.500 38 55 34 58.500L26.500 62.500L18.500 58.500L17.500 50L23 43.500L29 35.500C30 31.500 32.500 28.500 36.500 26L41.500 22.500L41 8.500L51 19.500C62 23 70 33 71.500 46C73 59 71 71 68.500 81C58 84.500 42 84.500 32 81Z')+P('--c2','M51 19.500C62 23 70 33 71.500 46C73 59 71 71 68.500 81C63 83 57 83.700 52 83.700C60 72 60.500 60 57 50C54.500 42 55 30 51 19.500Z','z')+
-P('--b','M17.500 50L23 43.500L26.500 39L33.500 45.500L34 58.500L26.500 62.500L18.500 58.500Z')+L('M20.500 56.500L27 57.500',1.6)+O('--k',22.500,50,1.500,'z')+P('--k','M27.500 36.500L49 27.500L52 36.500L38 43.500L29.500 42Z')+P('--e','M33 38L46.500 32.500L47 36L37 40.500Z','z')+P('--r','M41.500 22.500L51 19.500L49.500 27.500L42.500 30Z')+O('--g',54,45,4)+
-P('--r','M31 65C40 72 60 72 71.500 63L71 72C60 79.500 40 79.500 28.500 72.500Z')+P('--r2','M60 69.500C65 68 69 65.500 71.500 63L71 72C66 75.500 61 77.300 55.500 78Z','z'),
-b:socle(27)+P('--b','M22.500 80.500C22.500 70 30 63.500 39 61H61C70 63.500 77.500 70 77.500 80.500C67 85 33 85 22.500 80.500Z')+P('--b2','M63 61.700C71 64.500 77.500 70 77.500 80.500C72 83 65 84 58 84.200C65 77 67 69 63 61.700Z','z')+P('--c1','M38 67H62L58 84.300H42Z')+P('--r','M50 71.500L55 77.500L50 83.500L45 77.500Z')+
-P('--g','M50 8.500C60 17 70.500 31 70.500 46C70.500 59 62 68.500 50 69.500C38 68.500 29.500 59 29.500 46C29.500 31 40 17 50 8.500Z')+P('--g2','M50 8.500C60 17 70.500 31 70.500 46C70.500 59 62 68.500 50 69.500C60 60 64 50 63 40C62 28 56 17 50 8.500Z','z')+L('M37 33C38.500 27.500 41.500 22.500 45 18',2.4,'--h3')+
-P('--s','M36 51H64C63.500 60 57.500 66 50 68C42.500 66 36.500 60 36 51Z')+P('--s2','M36 52H64L63.500 56L56 57L50 61L44 57L36.500 56Z','z')+L('M45 63.300C49 64.800 53 64 56 61.800',1.7)+
-P('--b','M29.800 42C36 37 45 38 50 43.500C55 38 64 37 70.200 42C70.300 48 69 53 66.500 55.500C60 57.500 54 56 50 51.500C46 56 40 57.500 33.500 55.500C31 53 29.700 48 29.800 42Z')+two(P('--e0','M33.500 43.500L47 48C45 52.500 38.500 53.500 35.500 50.500Z'))+L('M60.500 19.500L53.500 32',3.4,'--k')+O('--r',50,8,4.600),
-q:P('--r','M20 80C16 70 24 62 38 60H62C76 62 84 70 80 80C70 85.500 30 85.500 20 80Z')+socle(30)+P('--h2','M50 21.500C32 21.500 24.500 32.500 25.500 45C26 54 19.500 58 18.500 67C17.800 75 24 80.500 31 82.500H69C76 80.500 82.200 75 81.500 67C80.500 58 74 54 74.500 45C75.500 32.500 68 21.500 50 21.500Z')+P('--h','M34 42C31 53 22 58.500 22 68C22 75.500 28 80 35 82C30 75 38 68 39 58Z','z')+L('M27 70C27 64 32 60 34.500 55',2,'--h3')+
-P('--c1','M32 82.500C32.500 74 38 69.500 45 67.500H55C62 69.500 67.500 74 68 82.500C60 85 40 85 32 82.500Z')+P('--c2','M57 68C63 70 67.500 74 68 82.500C64.500 83.700 60 84.300 56 84.400C60.500 79 60 73 57 68Z','z')+P('--r','M41.500 66L50 73L58.500 66L62 71L50 79.500L38 71Z')+etoile('--g',50,76,5)+
-P('--s','M34.500 40V46C34.500 56.500 42 64 50 67C58 64 65.500 56.500 65.500 46V40Z')+P('--s2','M34.500 40V46C42 43 58 43 65.500 46V40Z','z')+P('--m','M33 41.500C38 39 45.500 39.800 50 44C54.500 39.800 62 39 67 41.500C67.500 50 62.500 55 57 54.200C53.500 53.700 51.500 51.500 50 50C48.500 51.500 46.500 53.700 43 54.200C37.500 55 32.500 50 33 41.500Z')+yeux(1.600,.86)+P('--r','M45.500 59.500Q50 57.800 54.500 59.500Q50 64 45.500 59.500Z')+
-P('--h','M50 24.500C37 24.500 30.500 33 31 46.500C34.500 45 36.500 42 38 38.500C46 41 57 38.500 61.500 32.500C62 38.500 65 43.500 69 46.500C69.500 33 63 24.500 50 24.500Z')+P('--h2','M50 24.500C63 24.500 69.500 33 69 46.500C65 43.500 62 38.500 61.500 32.500C60 34.500 57.500 36.300 54.500 37.500C56.500 33 55 28 50 24.500Z','z')+L('M37.500 35C39 32 41 30 44 29',2.2,'--h3')+
-P('--g','M31 30L24.500 15L35.500 22.500L38 9.500L45.500 20L50 6.500L54.500 20L62 9.500L64.500 22.500L75.500 15L69 30Q50 23 31 30Z')+P('--g2','M58 15L62 9.500L64.500 22.500L75.500 15L69 30Q63 27.500 56 26.700Z','z')+[[24.5,14.5],[38,9.500],[50,6.500],[62,9.500],[75.5,14.5]].map(([x,y])=>O('--b',x,y,3.4)).join('')+etoile('--r',50,23.500,4),
-k:socle(30)+P('--r','M16.500 80.500C15.500 68.500 25 62 36 60.500H64C75 62 84.500 68.500 83.500 80.500C73 86 27 86 16.500 80.500Z')+P('--r2','M67 61C77 63 84.500 69 83.500 80.500C78 83.500 70 84.700 62 84.900C70 78 71.500 69 67 61Z','z')+P('--c1','M36 65H64L62 84.800H38Z')+P('--c2','M57 65H64L62 84.800H54Z','z')+P('--g','M30.500 61L50 72L69.500 61L72 67.500L50 80L28 67.500Z')+etoile('--b',50,78,6)+
-P('--s','M33 42V53C33.500 61 42 68 50 70.500C58 68 66.500 61 67 53V42Z')+P('--s2','M33 42V50C42 47 58 47 67 50V42Z','z')+yeux(4.200,.94,L('M35.500 38.500L46.500 41.500',3))+P('#fff','M41 57.500C46 59 54 59 59 57.500C59 63 55.500 65.500 50 65.500S41 63 41 57.500Z')+L('M42.500 61.300H57.500',1.1)+
-P('--h','M50 27.500C36 27 29 34 29.500 46L31 54L35.500 52L37 43C43 39 49 42 53 38.500C57 41 61 41 63 43L64.500 52L69 54L70.500 46C71 34 64 27 50 27.500Z')+P('--h2','M50 27.500C64 27 71 34 70.500 46L69 54L64.500 52L63 43C61 41 58.500 41 56 40C58.500 35 56 30.500 50 27.500Z','z')+L('M35 40.500C35.500 37 38 34.500 41 33.200',2.2,'--h3')+
-P('--g','M29.500 34L26 19.500L37 25.500L42 17H58L63 25.500L74 19.500L70.500 34Q50 27.500 29.500 34Z')+P('--g2','M58 17L63 25.500L74 19.500L70.500 34Q63 31.500 56 30.900C58 26 58.500 21 58 17Z','z')+etoile('--g',50,10.500,9)+O('--b',50,25,3)+two(O('--r',37,28.500,2))};
-const roc='M17 81L18.500 69.500L29 61.500H71L81.500 69.500L83 81C72 85.500 28 85.500 17 81Z';
-const GUERRIERS={
-p:P('--r','M62 39.500C70 37 77 40.500 85 34.500C84 41 80 45 76 45.500C80 47.500 84 47.500 87.500 45.500C83 52.500 73 52.500 63 47.500Z')+socle(23)+P('--c1','M30 81C30.500 73 37 68 44 66.500H56C63 68 69.500 73 70 81C64 84.500 36 84.500 30 81Z')+P('--c2','M58 67C63 68.500 69.500 73 70 81C66 83.300 60 84 55 84C59 79 60 73 58 67Z','z')+P('--s','M43 65H57L50 77Z')+L('M41.500 66L50 79.500L58.500 66',2.6,'--b')+
-two(O('--s',32.5,49,4.200))+P('--s','M50 26C38.500 26 32 34 32 45.500C32 57 41 64.500 50 66.500C59 64.500 68 57 68 45.500C68 34 61.500 26 50 26Z')+P('--s2','M50 26C61.500 26 68 34 68 45.500C68 57 59 64.500 50 66.500C58 60 61.500 52 61 44C60.500 36 57 30 50 26Z','z')+yeux(6.600,.86)+L('M46.500 60.500Q50 62.200 53.500 60.500',1.5)+P('--r','M31.500 37.500C42 33.500 58 33.500 68.500 37.500L68.700 44C58 40.200 42 40.200 31.300 44Z')+
-P('--h','M41.500 28.500C38 24.500 36 20 36.500 15.500C40 19 43 20.500 45.500 20.500C45 15.500 46.500 10.500 50.500 7C50.800 12.500 52.500 16.500 54.500 19C57 17.500 59.500 14.500 61 11C64 18 62.500 24.500 58.500 28.500C53.500 26.200 46.500 26.200 41.500 28.500Z')+P('--h2','M54.500 19C57 17.500 59.500 14.500 61 11C64 18 62.500 24.500 58.500 28.500C56.500 27.600 54.300 27 52 26.900C54 24.500 55 22 54.500 19Z','z'),
-r:socle(29)+P('--c1',roc)+P('--c2','M71 61.500L81.500 69.500L83 81C78 83.200 70 84.200 62 84.400L68 72Z','z')+L('M27 63.500L31 71L26.500 77M70 66L74 73M44 74L48 79L45 84',1.4)+L('M37 68L43 72.500H57L63 68',2.6,'--e')+
-P('--c1','M28 35H72V58L64.500 68H35.500L28 58Z')+P('--c2','M63 35H72V58L64.500 68H54C61 60 64 48 63 35Z','z')+P('--c2','M28 38H72V44.500L56.500 49H43.500L28 44.500Z')+two(P('--e','M33.500 47.500L45.500 50.300L43.500 55H36Z'))+P('--k','M39 59.500H61L58.500 64.500H41.500Z','z')+P('#fff','M42 59.500H46L44 62.800ZM54 59.500H58L56 62.800Z','z')+L('M31 53L34.500 58.500M66 55L63.500 60',1.3)+
-P('--c1',creneau)+P('--c2',creneau2,'z')+L('M38 25L36.500 31L40 35M61 25.500L62.500 31',1.4)+P('--g','M50 26.500L55.500 32.500L50 39.500L44.500 32.500Z')+L('M30.500 21V29',2.2,'--h3'),
-n:socle(28)+P('--a2','M46 20C54 17 58 10 57 3C64 7 67 13 66 19C71 17.500 75 13.500 76 8.500C81.500 15 82 22.500 78.500 28.500C83 28.500 87 26 89 22C91.500 31 88.500 38.500 83 43C87 44.500 90.500 43.500 93.500 41C92 51.500 86 58 79 60.500C82 63 85.500 63 88.500 62C85 71 78 75.500 71 76.500L52 60Z')+P('--a1','M53 23C59 21 62.500 17 63.500 12.500C65.500 18.500 65 23.500 62.500 27.500C68 26.500 72.500 23.500 75 19.500C76 26.500 74 32 70 36C75 35.500 79 33.500 82 30.500C81 38.500 77 43.500 72 46.500C76.500 47.500 80.500 46.500 84 44.500C81.500 53 76 57.500 70 59.500C72.500 62 76 63 79 62.500C75 69 70 71.500 65 72L50 50Z','z')+
-P('--g','M50 21.500C49 12 53 5 61 2C59 6 58.500 9.500 59.500 12.500C62.500 9.500 66.500 8.500 71 9.500C64 12 59 17 57.500 25Z')+P('--c1','M32 81C27 73 30 64.500 38.500 60C44 57 47 53.500 47.500 49C42.500 54 37.500 55 33.500 59C30.500 62.500 25.500 63.500 22 61L17 57.500L17.500 50L23 44.500L28 37.500C29 33 32 28.500 36.500 26L41 22.500L38.500 10.500L50 19.500C62 23 70 33 71.500 46C73 59 71 71 68.500 81C58 84.500 42 84.500 32 81Z')+P('--c2','M50 19.500C62 23 70 33 71.500 46C73 59 71 71 68.500 81C63 83 57 83.700 52 83.700C60 72 60.500 60 57 50C54.500 42 55 30 50 19.500Z','z')+
-P('--c2','M42 21.500L41 14.500L46.500 19.500Z','z')+P('--g','M33.500 63.500C36.500 61 41 59 44.500 56.500C45 63.500 43 74 41 83.300C37.500 82.900 34.500 82 32 81C28.500 75 29.500 68.500 33.500 63.500Z')+L('M34 68H43M32 74H41.800M33.500 79.500H41',1.4)+
-P('--e','M31.500 37L45 34C43.500 40 37.500 42.500 32.500 41Z')+L('M29.500 36L47 31.500',3)+O('--k',39,37.800,1.700,'z')+P('#fff','M24.500 57.500L27 61.500L29.500 57Z')+L('M20 56C24 57.500 29.500 57.500 34 54.500',1.7)+O('--k',21.500,50.500,1.500,'z')+L('M20 53C13 52 8.500 56 7.500 63',2.600)+L('M20 53C13 52 8.500 56 7.500 63',1.200,'--g')+L('M53 38Q56.500 40 55.500 44M57 47Q60.500 49 59.500 53M58 57Q61.500 59 60.500 63M57 67Q60.500 69 59.500 73',1.5),
-b:socle(27)+P('--c1','M25 81C25 71 32 65 41 63H59C68 65 75 71 75 81C66 84.500 34 84.500 25 81Z')+P('--c2','M61 63.500C69 66 75 71 75 81C70.500 83 64 84 57 84.200C63 78 64.500 70 61 63.500Z','z')+L('M31 71L28.500 82M69 71L71.500 82',1.4)+P('--b','M25 77C40 81.500 60 81.500 75 77L75 81C66 84.500 34 84.500 25 81Z','z')+
-P('--s','M34 44V50C34 60 42 66 50 68C58 66 66 60 66 50V44Z')+P('--s2','M34 44V51C42 48.500 58 48.500 66 51V44Z','z')+two(L('M37.500 53Q41 50 45 53',2)+P('--h','M35 50.500C38 46.500 43 46 47.500 48.500C43.500 48.500 40 50 37.500 52.500Z'))+
-P('--h','M33.500 54C34.500 62 38 60.500 43 58.500C46 57.300 48.500 57.500 50 59C51.500 57.500 54 57.300 57 58.500C62 60.500 65.500 62 66.500 54C69 66 61 80 50 88C39 80 31 66 33.500 54Z')+P('--h2','M57 58.500C62 60.500 65.500 62 66.500 54C69 66 61 80 50 88C56 79 59 68 57 58.500Z','z')+L('M46.500 64.500Q50 66.500 53.500 64.500',1.6)+L('M43 67L46 77M50 70V80',1.3)+
-P('--g','M50 7.500C59 16 69 31 76 43C64 50 36 50 24 43C31 31 41 16 50 7.500Z')+P('--g2','M50 7.500C59 16 69 31 76 43C71.500 45.600 65 47.200 58 47.800C62 36 58 20 50 7.500Z','z')+L('M30.500 33.500Q50 40 69.500 33.500M38 21.500Q50 26 62 21.500',1.4)+L('M61 18.500L54.500 31',3.4,'--k')+P('--r','M24 43C36 50 64 50 76 43L76.500 46.500C64 54 36 54 23.500 46.500Z')+O('--r',50,8,4.600),
-q:socle(30)+P('--h2','M70 30C82 32 88 44 84 57C82 64 84 70 88 74C80 76 73 71 71 63C69 55 70 46 66 40Z')+P('--h','M71 34C79 37 83 46 80.500 56C79 62 79 67 81 71C76 69 74 64 73.500 58C73 50 73 44 69.500 38Z','z')+
-P('--c1','M30 81.500C30.500 73 37 68 45 66.500H55C63 68 69.500 73 70 81.500C62 84.500 38 84.500 30 81.500Z')+P('--c2','M57 67C64 69 69.500 73 70 81.500C66 83.200 61 84 56 84.200C61 78.500 61 72.500 57 67Z','z')+two(P('--b','M29.500 82C27 77 28.500 71 34 68.500C39 68 41.500 71 41 75L38.500 83.800C35 83.500 32 82.900 29.500 82Z')+O('--g',34.5,75,2))+P('--r','M42 65.500L50 76L58 65.500L61.500 69.500L50 82.500L38.500 69.500Z')+
-two(O('--h',27.500,29,8.500)+L('M23.500 27.500C24.500 25 26.500 23.500 29 23.500',2,'--h3')+P('--r','M31.500 33.500L36 29L38 33L34.500 37Z'))+O('--h2',74.500,30.500,5.500,'z')+
-P('--s','M34.500 40V46C34.500 56.500 42 64 50 67C58 64 65.500 56.500 65.500 46V40Z')+P('--s2','M34.500 40V48C42 45 58 45 65.500 48V40Z','z')+yeux(3.600,.96,L('M36.400 43.500L33.800 42',1.6))+P('--r','M47 59.800Q50 58.500 53 59.800Q50 62.300 47 59.800Z','z')+two(O('--g',34,59,2.300))+
-P('--h','M50 24.500C37 24.500 30.500 33 31 48L34.500 57L37.500 46L43.500 38L45 46L50 39L55 46L56.500 38L62.500 46L65.500 57L69 48C69.500 33 63 24.500 50 24.500Z')+P('--h2','M50 24.500C63 24.500 69.500 33 69 48L65.500 57L62.500 46L56.500 38L55 46L53 43C57 36 55.500 29.500 50 24.500Z','z')+L('M36.500 38C37.500 34 39.500 31.500 42.500 30',2.2,'--h3')+
-P('--g','M31 30L24.500 15L35.500 22.500L38 9.500L45.500 20L50 6.500L54.500 20L62 9.500L64.500 22.500L75.500 15L69 30Q50 23 31 30Z')+P('--g2','M58 15L62 9.500L64.500 22.500L75.500 15L69 30Q63 27.500 56 26.700Z','z')+[[24.5,14.5],[38,9.500],[50,6.500],[62,9.500],[75.5,14.5]].map(([x,y])=>O('--a1',x,y,3.4)).join('')+O('--a1',50,24,2.600),
-k:socle(30)+P('--c1','M18.500 81C18 71 26 65 36 63H64C74 65 82 71 81.500 81C72 85.500 28 85.500 18.500 81Z')+P('--c2','M66 63.500C75 66 82 71 81.500 81C77 83.500 69 84.500 61 84.700C68 79 70 71 66 63.500Z','z')+P('--s','M41 64H59L50 79Z')+P('--s2','M41 64H59L56.500 68H43.500Z','z')+L('M39 63.500L50 81.500L61 63.500',3,'--b')+two(P('--b','M18.500 81C18 73 23 67.500 30 65C34 69 34.500 76 32 84.200C27 83.800 22 82.700 18.500 81Z')+L('M23 75.500C24 72.500 26 70.500 28.500 69.500',2,'--h3'))+
-P('--h2','M31 52L20.500 49.500L27 43L14 36.500L26 33L15 20.500L30.500 22.500L28 7.500L41 17L49 1.500L56 15.500L69 4.500L68.500 20.500L84.500 16L74 30L87 34L73.500 41L80 48.500L69 52C69 40 62 33 50 33S31 40 31 52Z')+P('--h','M33 48L26 46.500L31 41.500L21 36L31.500 34L23 24L35 26L33 13.500L43 21.500L49 8.500L54.500 20.500L63 13.500L62 27L72 24.500L65 34L71.500 37.500L64.500 42.500C61 36.500 56 34 50 34C41 34 35 39.500 33 48Z','z')+L('M37 27L41 32M49.500 18V27',2.2,'--h3')+
-P('--s','M34 40V48C34 58 42 65 50 68.500C58 65 66 58 66 48V40Z')+P('--s2','M34 40V49.500C42 46.500 58 46.500 66 49.500V40Z','z')+yeux(5.200,.98,L('M36.500 39L47 42.500',3))+L('M46 61.500Q50 60 54 61.500',1.7)+
-P('--h','M32 49C31 39 38 32.500 50 32.500S69 39 68 49L64.500 45L60 47.500L57 43L50 49L43 43L40 47.500L35.500 45Z')+P('--h2','M50 32.500C62 32.500 69 39 68 49L64.500 45L60 47.500L57 43L53.500 46C57 41 55.500 36 50 32.500Z','z')+
-P('--g','M31 41.500C42 36.500 58 36.500 69 41.500L69.500 35.500C58 30.500 42 30.500 30.500 35.500Z')+P('--g','M47.300 36.500V29.500H42.500V24.500H47.300V19H52.700V24.500H57.500V29.500H52.700V36.500Z')+O('--a1',50,27,2.300)+two(O('--r',37.500,36.500,1.900))};
-return{exorcistes:{men:SCEAUX,
-w:'--k:#1b1730;--c1:#fbf8f1;--c2:#cfcbdc;--c3:#fff;--g:#e9b949;--g2:#b98324;--h:#e8e4f4;--h2:#b3abd3;--h3:#fff;--s:#ffe6d2;--s2:#eebc9e;--e:#1f7bff;--t:#fff6d8;--t2:#1f55c8;--m:#fffdf6;--m2:#d9d2df;--r:#e23a3a;--a1:#7fd4ff;--a2:#2b7df0;--glow:#58b4ff',
-b:'--k:#0d0915;--c1:#35294f;--c2:#1c1430;--c3:#7a65a8;--g:#c22a3f;--g2:#7d1328;--h:#2a2140;--h2:#150e24;--h3:#8d78c9;--s:#e9d3df;--s2:#b393ad;--e:#ff2f4a;--t:#d8283c;--t2:#1b0710;--m:#2c2340;--m2:#171026;--r:#ff3d55;--a1:#ff6a7e;--a2:#b3122f;--glow:#ff2d55'},
-heros:{men:HEROS,
-w:'--k:#141a33;--c1:#ffffff;--c2:#c9d3e8;--c3:#fff;--g:#ffc629;--g2:#e39a10;--g3:#fff3b0;--h:#ffd86b;--h2:#e8a631;--h3:#fff;--s:#ffe2c9;--s2:#f0b795;--e:#2f80ff;--e0:#fff;--r:#f0382e;--r2:#b81f22;--b:#2f6bf0;--b2:#1c46ad;--m:#e8352f;--glow:#fff',
-b:'--k:#0e0a18;--c1:#4a3a6b;--c2:#2c2146;--c3:#8d79b8;--g:#8dff3a;--g2:#4fae17;--g3:#e2ffbf;--h:#2c2240;--h2:#18111f;--h3:#a48fd0;--s:#d8e8d2;--s2:#9dbb9c;--e:#a6ff3d;--e0:#c8ff7a;--r:#7a2bd6;--r2:#4c1590;--b:#33284d;--b2:#1e1632;--m:#5b1fa8;--glow:#b98cff'},
-guerriers:{men:GUERRIERS,
-w:'--k:#23160f;--c1:#fffaf0;--c2:#d8cdbd;--c3:#fff;--g:#ffb52e;--g2:#d67f12;--h:#ffe169;--h2:#f0a71e;--h3:#fffbe0;--s:#ffdcb4;--s2:#eaa877;--e:#18a8c9;--r:#ff6a1a;--b:#2c6fd8;--a1:#ffe98a;--a2:#ff9d1c;--glow:#ffc53a',
-b:'--k:#0d0716;--c1:#3f2a5c;--c2:#251739;--c3:#8a6bb8;--g:#e0338f;--g2:#92155a;--h:#241634;--h2:#130a1e;--h3:#9b74cf;--s:#b99be6;--s2:#8263b8;--e:#ffd12e;--r:#ff3d6e;--b:#17102b;--a1:#ff8af0;--a2:#a81fd0;--glow:#d04bff'}}})();
-for(const n in CAST)SETS[n]=CAST[n].men;
-SETS.marbre=ART; // rendered pictures, in the folder of that name
-const own=from=>from=='marbre'||from in CAST; // the board does not dye them
+k:both([...paper,[1,2,50,50,37,50,30,78,50,78],[0,2,50,22,31,29,36,48,50,48],[2,3,31,29,43,34,36,48],[2,3,36,48,50,48,50,54,37,54],[0,2,50,2,45,8,50,22],[1,3,39,11,46,7,46,15]])}};
+const PICS=['marbre','yokai','astres','abysses'];for(const n of PICS)SETS[n]=ART; // rendered pictures, each set in the folder of its name
+const own=from=>PICS.includes(from); // the board does not dye them
 let set='marbre';try{const v=localStorage.getItem('rook-men');if(SETS[v])set=v}catch{}
-if(set=='marbre'){const im=new Image;im.onerror=()=>{set='classique';for(const v of document.querySelectorAll('[data-from=marbre]'))v.dataset.from=set;dress()};im.src='marbre/wk.webp'} // the page alone, without its folder
+if(own(set)){const im=new Image;im.onerror=()=>{set='classique';for(const v of document.querySelectorAll('[data-from]'))if(own(v.dataset.from))v.dataset.from=set;dress()};im.src=set+'/wk.webp'} // the page alone, without its folders
 const art=(k,from=set)=>{const c=isW(k)?'w':'b';return SETS[from][k.toLowerCase()].replaceAll('#@','#'+c).replaceAll('--@','--'+c)};
 /* a man is a picture, made once and shared by all its likes. As shapes in the page, the thirty-two of them were seven hundred elements to work out again at each change, and to draw again at each new page */
 const INK=`
@@ -916,28 +818,24 @@ const INK=`
 .goutte path,.goutte circle{stroke:color-mix(in srgb,var(--b0) 60%,#0000);stroke-width:1.400}.goutte.w path,.goutte.w circle{stroke:color-mix(in srgb,var(--w4) 88%,#0000);stroke-width:1.700}
 .goutte .v,.goutte.w .v{fill:none;stroke:#fff;stroke-width:2.600;stroke-linecap:round;opacity:.6}.goutte.w .v{opacity:.98}.goutte .w,.goutte.w .w{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.4}.goutte.w .w{opacity:.85}
 .pc .f{stroke-width:.7;stroke-linejoin:round}
-.boussole .u{fill:none;stroke:var(--b0);stroke-width:1.300;opacity:.75}.boussole.w .u{stroke:var(--w3)}
-.boussole .y{fill:none}.boussole .y path{stroke:#fff;stroke-width:4.600;stroke-linecap:round;stroke-linejoin:round}.boussole.w .y path{stroke:var(--w4);stroke-width:4.600}.boussole .y rect{fill:#fff;stroke:none}.boussole.w .y rect{fill:var(--w4);stroke:none}
-.pc .m{fill:var(--b3);opacity:.6;stroke:none}.pc.w .m{fill:var(--w3);opacity:.5;stroke:none}
-.down .fw{transform:rotate(180deg);transform-origin:50px 53px}`,CEL='path,circle,ellipse,rect{stroke:var(--k);stroke-width:2;stroke-linejoin:round}.z,.z *{stroke:none}.l{fill:none;stroke-linecap:round}';
-const films=new Map,shots=new Map; // the drawings, then the bitmaps made from them, by man, set, board and way up
-const ident=(k,from=set,down=!isW(k))=>[k,from,own(from)?'-':root.dataset.board,from=='boussole'&&down?'down':''].join(' '); // only the men of that set show which way they go
+.pc .m{fill:var(--b3);opacity:.6;stroke:none}.pc.w .m{fill:var(--w3);opacity:.5;stroke:none}`;
+const films=new Map,shots=new Map; // the drawings, then the bitmaps made from them, by man, set and board
+const ident=(k,from=set)=>[k,from,own(from)?'-':root.dataset.board].join(' ');
 const file=(id,wide)=>{ // wide: with a margin around, for a board
-  const[k,from,,down]=id.split(' '),c=isW(k)?'w':'b',cast=CAST[from],key=id+(wide?' wide':'');
-  if(from=='marbre')return`marbre/${c+k.toLowerCase()}.webp`; // always wide
+  const[k,from]=id.split(' '),c=isW(k)?'w':'b',key=id+(wide?' wide':'');
+  if(own(from))return`${from}/${c+k.toLowerCase()}.webp`; // always wide
   if(films.has(key))return films.get(key);
-  const cs=getComputedStyle(root),tones=cast?cast[c]:[0,1,2,3,4].map(n=>`--${c}${n}:${cs.getPropertyValue(`--${c}${n}`)}`).join(';'),drawing=art(k,from);
-  const inside=cast?`<style>${CEL}</style><filter id="a" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.100"/><feGaussianBlur stdDeviation="2.600" result="g"/><feFlood flood-color="${tones.split('--glow:')[1]}" flood-opacity=".95"/><feComposite in2="g" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><g filter="url(#a)">${drawing}</g>`:`<style>${INK}</style><defs>${dyes(c)}</defs>${drawing}`;
-  const url='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${wide?130:100}" height="${wide?130:100}" viewBox="${wide?'-15 -22 130 130':cast?'-4 -5 108 108':'0 0 100 100'}" class="pc ${c} ${from} ${down}" style="${tones}">${inside}</svg>`);
+  const cs=getComputedStyle(root),tones=[0,1,2,3,4].map(n=>`--${c}${n}:${cs.getPropertyValue(`--${c}${n}`)}`).join(';');
+  const url='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${wide?130:100}" height="${wide?130:100}" viewBox="${wide?'-15 -22 130 130':'0 0 100 100'}" class="pc ${c} ${from}" style="${tones}"><style>${INK}</style><defs>${dyes(c)}</defs>${art(k,from)}</svg>`);
   films.set(key,url);return url};
-const portrait=(k,w,from)=>`<img class="pc${(from||set)=='marbre'?' far':''}" data-k="${w?k.toUpperCase():k}"${from?` data-from="${from}"`:''} src="${file(ident(w?k.toUpperCase():k,from||set))}" alt="">`;
-const dress=()=>{for(const p of everyone)p.face(p.k);for(const v of document.querySelectorAll('img[data-k]')){const from=v.dataset.from||set;v.src=file(ident(v.dataset.k,from));v.classList.toggle('far',from=='marbre')}}; // new clothes, or new colours
+const portrait=(k,w,from)=>`<img class="pc${own(from||set)?' far':''}" data-k="${w?k.toUpperCase():k}"${from?` data-from="${from}"`:''} src="${file(ident(w?k.toUpperCase():k,from||set))}" alt="">`;
+const dress=()=>{for(const p of everyone)p.face(p.k);for(const v of document.querySelectorAll('img[data-k]')){const from=v.dataset.from||set;v.src=file(ident(v.dataset.k,from));v.classList.toggle('far',own(from))}}; // new clothes, or new colours
 /* Then, once nothing moves, a bitmap takes the place of each drawing: shapes are drawn again whenever they come back on screen, a bitmap never is */
 let batch=0;
 async function develop(){
   const n=++batch,px=Math.min(420,Math.ceil(layer.clientWidth/8*1.43*1.15*devicePixelRatio)),pause=ms=>new Promise(ok=>setTimeout(ok,ms)),load=(im,src)=>new Promise((ok,no)=>{im.onload=()=>ok(im);im.onerror=no;im.src=src});
   if(px)for(const id of new Set(everyone.map(p=>p.id))){
-    if(id.includes(' marbre ')||shots.get(id)?.px>=px*.9)continue;
+    if(own(id.split(' ')[1])||shots.get(id)?.px>=px*.9)continue;
     do await pause(40);while(live.size);
     if(n!=batch)return;
     try{
@@ -1259,10 +1157,10 @@ const other=c=>c=='w'?'b':'w';
 // game: what is being played, chosen when it began. look: how many moves are shown, when an earlier position is looked at. gone: the end that no position shows, giving up or running out of time
 // game.help: a hint or a step back, the game does not count for the ranking. game.done: when it was counted. tour: the moves are being gone over
 let tour=false,game={mode:'ai',lvl:2,clock:'0'},hist=[first()],log=[],old=null,sel=-1,flip=false,gone=null,look=null,hint=null,goals=[],drag=null,job=0,brain=null,busy=false;
-const solo=()=>game.mode=='ai',bot=()=>BOTS[game.lvl],me=()=>flip?'b':'w';
+const solo=()=>game.mode=='ai',online=()=>game.mode=='net',versus=()=>game.mode!='2p',foe=()=>solo()?bot().name:'Adversaire',bot=()=>BOTS[game.lvl],me=()=>flip?'b':'w';
 const cur=()=>hist[hist.length-1],view=()=>hist[look??hist.length-1];
 const options=(h=cur())=>h.ms??=legal(h.s); // asked for many times per position
-const human=()=>!ending()&&(!solo()||cur().s.turn==me());
+const human=()=>!ending()&&(!versus()||cur().s.turn==me()&&(solo()||!!game.peer));
 const played=()=>log.length>(solo()&&flip?1:0);
 
 /* how a game ends: {win, why}, without win when nobody does. 0 while it goes on */
@@ -1279,7 +1177,7 @@ function ending(){
 }
 const TITLE={mat:'Échec et mat',pat:'Pat',fois:'Partie nulle',cent:'Partie nulle',peu:'Partie nulle',vide:'Partie nulle',abandon:'Abandon',temps:'Temps écoulé'};
 const HOW={mat:' par échec et mat',abandon:' par abandon',temps:' au temps',pat:'aucun coup possible',fois:'trois fois la même position',cent:'50 coups sans prise ni coup de pion',peu:'plus assez de pièces pour mater',vide:'temps écoulé, mais plus de quoi mater'};
-const verdict=e=>(!e.win?'Partie nulle : ':solo()?e.win==me()?'Vous gagnez':bot().name+' gagne':`Les ${e.win=='w'?'blancs':'noirs'} gagnent`)+HOW[e.why]+'.';
+const verdict=e=>(!e.win?'Partie nulle : ':versus()?e.win==me()?'Vous gagnez':foe()+' gagne':`Les ${e.win=='w'?'blancs':'noirs'} gagnent`)+HOW[e.why]+'.';
 
 /* clocks: what each side had left at the start of the turn, in ms. Nothing runs before the first move */
 const timed=()=>game.clock!='0',full=()=>{const t=parseFloat(game.clock)*6e4;return{w:t,b:t}},bonus=()=>(game.clock.split('+')[1]||0)*1000;
@@ -1295,9 +1193,9 @@ function tell(){
 }
 setInterval(()=>{
   if(!ticking())return;
-  const c=cur().s.turn;tell();if(rest(c))return;
+  const c=cur().s.turn;tell();if(rest(c)||online()&&c!=me()&&performance.now()-since-left[c]<5000)return; // online, each side stops its own clock; the other one only when nothing comes
   bank();const last=cur().s.b.filter(p=>p&&isW(p)==(c=='b')).length<2; // a lone king cannot win, even on time
-  gone=last?{why:'vide'}:{win:other(c),why:'temps'};if(drag)letGo();sel=-1;arrange();think();refresh();snap();over();
+  gone=last?{why:'vide'}:{win:other(c),why:'temps'};if(drag)letGo();sel=-1;arrange();think();refresh();snap();over();if(online())net.say();
 },100);
 
 const layer=$('men'),turn=new Spring(0);turn.r=.62;
@@ -1357,7 +1255,7 @@ function refresh(){
     if(g)el.style.setProperty('--d',Math.max(Math.abs((i&7)-(sel&7)),Math.abs((i>>3)-(sel>>3))));
     const label=sqName(i)+(p?', '+named(p):'')+(i==sel?', choisie':g?take?', prise possible':', coup possible':'');if(el.was!=label)el.setAttribute('aria-label',el.was=label);
   });
-  const own=solo()?me():s.turn;
+  const own=versus()?me():s.turn;
   men.forEach((p,id)=>p.el.classList.toggle('mine',!e&&live&&at.includes(id)&&isW(k[id])==(own=='w')));
   $('coords').dataset.f=layer.dataset.f=+flip;
 
@@ -1365,13 +1263,13 @@ function refresh(){
   for(const[id,w]of[['top',flip],['bot',!flip]]){
     const el=$(id),[disc,name,note,,plus]=el.children,lead=w?sum:-sum,ai=solo()&&id=='top',face=(ai?bot().k+game.lvl:'k')+w+set+root.dataset.board;
     if(disc.was!=face){disc.was=face;disc.className='disc'+(w?' w':'')+(ai?' o'+game.lvl:'');disc.innerHTML=portrait(ai?bot().k:'k',w)}
-    swap(name,ai?bot().name:solo()?'Vous':w?'Blancs':'Noirs');
-    swap(note,ai?''+bot().rank:solo()?''+rank.elo:'');
+    swap(name,!versus()?w?'Blancs':'Noirs':id=='top'?foe():'Vous');
+    swap(note,ai?''+bot().rank:solo()?''+rank.elo:online()&&id=='top'?net.note||(!game.peer?'':net.ok?'en ligne':'hors ligne'):'');
     el.classList.toggle('on',!e&&(cur().s.turn=='w')==w);el.classList.toggle('busy',busy&&id=='top');
     swap(plus,lead>0?'+'+lead:'');
   }
   tell();
-  const turn=e?TITLE[e.why]:busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':solo()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
+  const turn=e?TITLE[e.why]:online()&&!game.peer?game.host?'Code '+game.code:net.note||'Connexion…':busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':online()&&cur().s.turn!=me()?'À l’adversaire':versus()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
   swap($('title'),turn,6);swap($('status'),e?verdict(e):turn);
   const n=look??log.length,box=$('moves'),opening=!box.cells;
   if(opening){box.cells=[];box.append(box.none=Object.assign(document.createElement('li'),{className:'none',textContent:'Glissez une pièce, ou touchez-la puis touchez sa case.'}))}
@@ -1385,10 +1283,10 @@ function refresh(){
     if(c.was!=text){c.was=text;c.textContent=x.san;if(seen)c.insertAdjacentHTML('beforeend',medal(seen))}
     if(c.on!=(j==n-1)){c.on=j==n-1;c.className=c.on?'cur':''}});
   if(box.at!=n+'/'+log.length){box.at=n+'/'+log.length;const c=cells[n-1];requestAnimationFrame(()=>box.scrollTo({top:live?1e6:c?c.offsetTop-box.clientHeight/2:0,behavior:opening||calm.matches?'instant':'smooth'}))} // measured with the frame, not in the middle of the changes
-  comment(n);
+  comment(n);scrawl();
   $('prev').disabled=$('back').disabled=!n;$('next').disabled=$('on').disabled=live;
-  root.classList.toggle('over',!!e);$('quit').hidden=!!e;$('sum').hidden=!e;$('quit').disabled=!played();
-  $('undo').disabled=!gone&&!played()&&!old;$('tip').hidden=!solo();$('flip').hidden=solo();$('tip').disabled=!mine;
+  root.classList.toggle('over',!!e);$('quit').hidden=!!e;$('sum').hidden=!e;$('quit').disabled=!played()||online()&&!game.peer;
+  $('undo').disabled=!gone&&!played()&&!old;$('undo').hidden=online()&&!!game.peer;$('tip').hidden=!solo();$('flip').hidden=versus();$('tip').disabled=!mine;
   if(e)unchoose();
 }
 /* looks at the game after n moves; at the last one, the game is back */
@@ -1397,7 +1295,7 @@ function go(n){
   if(drag)letGo();unchoose();look=n;sel=-1;hint=null;arrange();refresh();
 }
 
-const state=()=>({h:log.map(x=>[x.m.f,x.m.t,x.m.p||0]),...game,flip,gone,left:timed()?{w:rest('w'),b:rest('b')}:null});
+const state=()=>({h:log.map(x=>[x.m.f,x.m.t,x.m.p||0]),...game,flip,gone,at:Date.now(),left:timed()?{w:rest('w'),b:rest('b')}:null});
 const snap=()=>{window.claude?.hot?.snapshot?.(state);try{localStorage.setItem('roque-game',JSON.stringify(state()))}catch{}};
 addEventListener('pagehide',()=>{if(ticking())snap()});
 const isPromo=(s,m)=>s.b[m.f].toLowerCase()=='p'&&(m.t>>3)%7==0;
@@ -1407,11 +1305,11 @@ function add(m){ // adds a move to the game: played now, or read back from a sav
   log.push({m,san:san(h.s,m),uci:sqName(m.f)+sqName(m.t)+(p?m.p||'q':''),left});hist.push(after(h,m));
 }
 function play(m,fling=1){
-  const h=cur(),lead=men[h.at[m.f]],cap=h.s.b[m.t];
-  if(human()&&!m.p&&isPromo(h.s,m))return choose(m,lead,fling);
+  const h=cur(),lead=men[h.at[m.f]],cap=h.s.b[m.t],mine=human();
+  if(mine&&!m.p&&isPromo(h.s,m))return choose(m,lead,fling);
   if(timed())bank();look=hint=null;tour=false;add(m);if(cur().at[sel]!=h.at[sel])sel=-1; // a man picked up early stays chosen
   const e=ending(),chk=inCheck(cur().s);$('say').textContent=`${named(h.s.b[m.f])} en ${sqName(m.t)}${cap?`, prend ${named(cap)}`:''}${e?'. '+verdict(e):chk?', échec':''}`;
-  arrange({lead,z:fling});weigh();think();refresh();snap();if(e){over();if(e.why=='mat')gleam(320)}
+  arrange({lead,z:fling});weigh();think();refresh();snap();if(online()&&mine)net.say();if(e){over();if(e.why=='mat')gleam(320)}
 }
 
 /* a pawn that arrives waits on its square until it is told what it becomes */
@@ -1466,7 +1364,7 @@ const plain=(s,d,then)=>{
 async function think(){
   if(brain){brain.terminate();brain=null}
   const id=++job,{s}=cur(),b=bot();fish.stop();
-  busy=!ending()&&!human();if(!busy)return;
+  busy=solo()&&!ending()&&!human();if(!busy)return;
   const t0=performance.now(),still=()=>id==job,reply=m=>setTimeout(()=>{if(still()){busy=false;play(m)}},Math.max(0,560-performance.now()+t0));
   const ms=timed()?Math.min(b.ms,rest(s.turn)/30):b.ms,a=await fish.ask(log.length,b.go||'movetime '+Math.max(30,Math.round(ms)),still,b);
   if(!still())return;
@@ -1484,7 +1382,7 @@ slip:['Imprécision','?!','#f0b429','il y avait un peu mieux'],err:['Erreur','?'
 const SIGN={'*':'<path d="m12 4.500 2.300 4.900 5.300.6-4 3.600 1.100 5.300L12 16.200l-4.700 2.700 1.100-5.300-4-3.600 5.300-.6Z" fill="currentColor"/>',v:'<path d="m6 12.500 4 4 8-9"/>','=':'<path d="M12 7.500C10 6 7.500 5.700 5 6v11c2.500-.3 5 0 7 1.500 2-1.500 4.500-1.800 7-1.500V6c-2.500-.3-5 0-7 1.500Zm0 0v11"/>','>':'<path d="M5.500 12h12M13 7l5 5-5 5"/>',x:'<path d="m7 7 10 10M17 7 7 17"/>'};
 const medal=k=>`<i class="medal${k=='slip'?' ink':''}" style="--k:${KIND[k][2]}" title="${KIND[k][0]}">${SIGN[KIND[k][1]]?`<svg viewBox="0 0 24 24" aria-hidden="true">${SIGN[KIND[k][1]]}</svg>`:KIND[k][1]}</i>`;
 let direct=true;try{direct=localStorage.getItem('roque-live')!='no'}catch{}
-const judged=()=>direct||!!ending();
+const judged=()=>direct&&!online()||!!ending(); // no advice while playing somebody
 /* openings: the moves, then the name. A move is known as long as the game follows one of them */
 const BOOK=`e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8|Partie espagnole
 e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4|Espagnole, défense berlinoise
@@ -1593,7 +1491,7 @@ function comment(n){
       if(!quiet())el.firstChild.animate({transform:['scale(.2)','scale(1.18)','none'],opacity:[0,1,1]},{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})}
   }
   const show=tour&&k&&by&&by!=x.uci&&!'ex ok book top'.includes(k),line=show?by+flip:'';
-  if($('arrow').was!=line){$('arrow').was=line;$('arrow').innerHTML=show?(([a,b,c,d])=>{const u=Math.hypot(c-a,d-b),p=(c-a)/u,q=(d-b)/u,t=[c-p*2.2,d-q*2.2];return`<path d="M${a+p*3} ${b+q*3}L${t}"/><path d="M${c+p*2} ${d+q*2}L${t[0]-q*4-p*1.5} ${t[1]+p*4-q*1.5}L${t[0]+q*4-p*1.5} ${t[1]-p*4-q*1.5}Z"/>`})([0,2].flatMap(o=>{const x='abcdefgh'.indexOf(by[o]),y=8-by[o+1];return[(flip?7-x:x)*12.5+6.25,(flip?7-y:y)*12.5+6.25]})):''}
+  if($('arrow').was!=line){$('arrow').was=line;$('arrow').innerHTML=show?dart(...[0,2].map(o=>'abcdefgh'.indexOf(by[o])+8*(8-by[o+1]))):''}
   if(!tour)return;
   const m=show&&read(hist[n-1].s,by),text=!n?['Position de départ','Avancer pour revoir la partie']:[(k?KIND[k][0]:judged()?'Analyse…':'Coup joué')+' : '+x.san,m?`Mieux : ${san(hist[n-1].s,m)}`:k?KIND[k][3][0].toUpperCase()+KIND[k][3].slice(1):''];
   const face=(k||'')+text;if($('word').was!=face){$('word').was=face;$('word').innerHTML=`${k?medal(k):''}<span><b>${text[0]}</b><small>${text[1]}</small></span>`}
@@ -1626,7 +1524,7 @@ function standings(){
 }
 $('games').onclick=e=>{const g=rank.games.find(g=>g.t==e.target.closest('button')?.dataset.t);if(!g)return; // an old game comes back on the board, to be gone over
   location.hash='#jouer';
-  if(played()||gone)old=[hist,log,gone,game,flip,left];
+  if(online())net.quit();else if(played()||gone)old=[hist,log,gone,game,flip,left];
   game={mode:'ai',lvl:g.b,clock:'0',done:g.t,help:true,past:true};hist=[first()];log=[];gone=look=hint=null;sel=-1;left=full();
   for(const[f,t,p]of g.h){const m=options().find(m=>m.f==f&&m.t==t);if(!m)break;add(p&&'qrbn'.includes(p)?{...m,p}:m)}
   if(!ending())gone=g.r==.5?{why:'vide'}:{win:g.r==1?g.c:other(g.c),why:HOW[g.why]?g.why:'abandon'};
@@ -1634,20 +1532,51 @@ $('games').onclick=e=>{const g=rank.games.find(g=>g.t==e.target.closest('button'
 
 function tally(failed){
   const e=ending();if(!e)return;
-  const evs=hist.map(h=>h.ev),done=evs.findIndex(v=>v==null),known=done<0?evs.length:done,g=record(),mine=me(),foe=other(mine);
+  const evs=hist.map(h=>h.ev),done=evs.findIndex(v=>v==null),known=done<0?evs.length:done,g=record(),mine=me(),rival=other(mine);
   if(done<0&&g&&g.p==null){g.p=precision(mine);g.l=level(mine);store()}
   const side=c=>{const p=precision(c),l=level(c),ai=solo()&&c!=mine;
-    return`<div><span class="disc${c=='w'?' w':''}${ai?' o'+game.lvl:''}">${portrait(ai?bot().k:'k',c=='w')}</span><b>${solo()?ai?bot().name:'Vous':c=='w'?'Blancs':'Noirs'}</b><strong>${p==null?'–':p+' %'}</strong><small>${p==null?failed?'Sans avis':'Analyse…':l?'Niveau ≈ '+l:'Trop court'}</small></div>`};
-  $('result').textContent=!e.win?'Partie nulle':solo()?e.win==mine?'Victoire':'Défaite':`Les ${e.win=='w'?'blancs':'noirs'} gagnent`;
+    return`<div><span class="disc${c=='w'?' w':''}${ai?' o'+game.lvl:''}">${portrait(ai?bot().k:'k',c=='w')}</span><b>${versus()?c==mine?'Vous':foe():c=='w'?'Blancs':'Noirs'}</b><strong>${p==null?'–':p+' %'}</strong><small>${p==null?failed?'Sans avis':'Analyse…':l?'Niveau ≈ '+l:'Trop court'}</small></div>`};
+  $('result').textContent=!e.win?'Partie nulle':versus()?e.win==mine?'Victoire':'Défaite':`Les ${e.win=='w'?'blancs':'noirs'} gagnent`;
   $('why').textContent=(failed?'Bilan impossible sans Stockfish. ':'')+verdict(e)+(opening()?` ${opening()}.`:'');
+  $('again').textContent=!online()||!game.re&&!net.re?'Revanche':game.re?'Demandée…':'Accepter';
   $('gain').innerHTML=!solo()?'':g&&g.d!=null?`<b>${+g.e}</b><small>${sign(+g.d)} Elo</small>`:'<small>Non classée</small>';
-  $('sides').innerHTML=side(mine)+side(foe);
+  $('sides').innerHTML=side(mine)+side(rival);
   const n=(c,k)=>log.filter((x,j)=>x.kind==k&&(j%2?'b':'w')==c).length;
-  $('kinds').innerHTML=Object.keys(KIND).map(k=>[k,n(mine,k),n(foe,k)]).filter(([k,a,b])=>a||b||'top best err bad'.includes(k)).map(([k,a,b])=>`<li><b>${a}</b>${medal(k)}<span>${KIND[k][0]}</span><b>${b}</b></li>`).join('');
+  $('kinds').innerHTML=Object.keys(KIND).map(k=>[k,n(mine,k),n(rival,k)]).filter(([k,a,b])=>a||b||'top best err bad'.includes(k)).map(([k,a,b])=>`<li><b>${a}</b>${medal(k)}<span>${KIND[k][0]}</span><b>${b}</b></li>`).join('');
   const X=n=>evs.length<2?0:n/(evs.length-1)*100;
   $('graph').innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="area" d="M0 100${evs.slice(0,known).map((v,n)=>`L${X(n)} ${100-v}`).join('')}L${X(Math.max(0,known-1))} 100Z"/><path class="mid" d="M0 50H100"/></svg>${log.map((x,j)=>'top great miss err bad'.includes(x.kind||'-')?`<i style="left:${within(X(j+1),2,98)}%;top:${within(100-evs[j+1],11,89)}%;background:${KIND[x.kind][2]}"></i>`:'').join('')}<u style="left:${X(look??log.length)}%"></u>`;
 }
 function over(){count();tally();weigh();const id=job;setTimeout(()=>{if(id==job&&ending()&&!page&&!tour&&!drawer.p.t)unfold($('sum'),false)},ending().why=='mat'?1500:900)}
+
+/* ---------- arrows and marked squares, drawn with the right button, or with a finger once the pencil is chosen. They go with the position they were drawn on ---------- */
+function dart(f,t){ // the knight turns a corner, as it does on the board
+  const at=i=>{const n=flip?63-i:i;return[(n&7)*12.5+6.25,(n>>3)*12.5+6.25]},a=at(f),e=at(t),X=Math.abs(e[0]-a[0]),Y=Math.abs(e[1]-a[1]),leap=Math.min(X,Y)==12.5&&Math.max(X,Y)==25,k=leap?X>Y?[e[0],a[1]]:[a[0],e[1]]:a;
+  const way=(p,q)=>{const u=Math.hypot(q[0]-p[0],q[1]-p[1]);return[(q[0]-p[0])/u,(q[1]-p[1])/u]},[o,v]=way(a,leap?k:e),[p,q]=way(k,e),[c,d]=[e[0]-p*4.4,e[1]-q*4.4];
+  return`<path d="M${a[0]+o*3.4} ${a[1]+v*3.4}${leap?`L${k}`:''}L${c} ${d}"/><path d="M${e[0]+p} ${e[1]+q}L${c-q*3.4-p} ${d+p*3.4-q}L${c+q*3.4-p} ${d-p*3.4-q}Z"/>`}
+const INKS=['#f5a11a','#2fa866','#e5443b','#3b82f6'];let marks=[],line=null; // marks: {f, t, k}, from, to, colour; the same square twice for a marked square
+function scrawl(){
+  if(marks.at!=view()){marks=[];marks.at=view();line=null}
+  const all=line&&line.t>=0?[...marks,line]:marks,key=flip+all.map(m=>[m.f,m.t,m.k]).join();if(scrawl.was==key)return;scrawl.was=key;
+  $('drawn').innerHTML=all.filter(m=>m.f!=m.t).map(m=>`<g style="--k:${INKS[m.k]}">${dart(m.f,m.t)}</g>`).join('');
+  sqs.forEach((el,n)=>{const m=marks.find(m=>m.f==m.t&&m.f==(flip?63-n:n));m?el.style.setProperty('--mark',INKS[m.k]+'d9'):el.style.removeProperty('--mark')});
+}
+const field=document.querySelector('.field'),aim=e=>{const b=layer.getBoundingClientRect(),n=spot((e.clientX-b.left)/b.width*8,(e.clientY-b.top)/b.width*8);return n<0?-1:flip?63-n:n},pen=()=>field.matches('.pen');
+field.addEventListener('contextmenu',e=>e.preventDefault());
+field.addEventListener('pointerdown',e=>{
+  const draws=e.button==2||pen()&&!e.button&&!e.target.closest('#choose');
+  if(!draws){if(!e.button&&marks.length){marks.length=0;scrawl()}return}
+  e.stopPropagation();e.preventDefault();if(line||live.has(pager))return;
+  if(drag){const{p,q}=letGo();p.to(q&7,q>>3,{hop:false});sel=-1;return refresh()} // the right button gives up a held man
+  const f=aim(e);if(f<0)return;line={f,t:f,k:e.shiftKey?1:e.ctrlKey?2:e.altKey?3:0,id:e.pointerId};field.setPointerCapture(e.pointerId);
+},true);
+field.addEventListener('pointermove',e=>{if(line?.id==e.pointerId){const t=aim(e);if(t!=line.t){line.t=t;scrawl()}}});
+field.addEventListener('pointerup',e=>{
+  if(line?.id!=e.pointerId)return;const m=line;line=null;m.t=aim(e);
+  if(m.t>=0){const i=marks.findIndex(q=>q.f==m.f&&q.t==m.t),old=i<0?null:marks.splice(i,1)[0];if(old?.k!=m.k)marks.push(m)} // the same again takes it away
+  scrawl()});
+for(const t of['pointercancel','lostpointercapture'])field.addEventListener(t,e=>{if(line?.id==e.pointerId){line=null;scrawl()}});
+field.addEventListener('click',e=>{if(pen()&&!e.target.closest('#choose'))e.stopPropagation()},true);
+$('pen').onclick=()=>{const on=field.classList.toggle('pen');$('pen').classList.toggle('on',on);$('pen').setAttribute('aria-pressed',on);if(on&&sel>=0){sel=-1;refresh()}};
 
 /* ---------- pointer: the man is the finger while held, physics takes over on release ---------- */
 const soft=v=>{const over=v<-.3?v+.3:v>7.3?v-7.3:0;return v-over+over*4.4/(8+.55*Math.abs(over))};
@@ -1718,8 +1647,9 @@ $('squares').addEventListener('keydown',e=>{
 });
 
 function begin(g,black){
-  if(played()||gone)old=[hist,log,gone,game,flip,left];
-  unchoose();if(drag)letGo();game={mode:g.mode,lvl:g.lvl,clock:g.clock};tour=false;hist=[first()];log=[];gone=look=hint=null;sel=-1;left=full();
+  if(!online()&&(played()||gone))old=[hist,log,gone,game,flip,left];
+  if(online()&&g.net?.code!=game.code)net.quit();
+  unchoose();if(drag)letGo();game={mode:g.mode,lvl:g.lvl,clock:g.clock,...g.net};tour=false;hist=[first()];log=[];gone=look=hint=null;sel=-1;left=full();
   face(black,{wave:(x,y)=>wait((Math.abs(x-3.5)+(y>3.5?7-y:y)*1.6)*.022)()});weigh();think();refresh();snap();gleam(120);
 }
 function face(black,how={}){ // the side at the bottom
@@ -1727,14 +1657,14 @@ function face(black,how={}){ // the side at the bottom
   if(calm.matches){turn.set(turn.t);arrange({snap:true});if(turned)layer.animate({opacity:[0,1]},260)}else{if(turned)wake(spin);arrange(how)}
 }
 $('undo').onclick=()=>{ // back to our last turn; past the start, back to the game that the new one replaced
-  unchoose();if(drag)letGo();look=hint=null;tour=false;if(played())if(game.past)game.done=game.past=0;else if(game.done)uncount();else if(!gone)game.help=true;
+  if(online())net.quit();unchoose();if(drag)letGo();look=hint=null;tour=false;if(played())if(game.past)game.done=game.past=0;else if(game.done)uncount();else if(!gone)game.help=true;
   if(gone)gone=null; // the game goes on where it was given up
   else if(played())do{hist.pop();log.pop()}while(log.length&&!(!solo()||cur().s.turn==me()));
   else{let f;[hist,log,gone,game,f,left]=old;old=null;if(f!=flip)face(f)}
   if(!gone)left=log.length&&log.at(-1).left||full();if(timed()&&!Math.min(left.w,left.b))left=full(); // the clocks go back as well
   since=performance.now();sel=-1;arrange();weigh();think();refresh();snap()};
 $('quit').onclick=()=>{ // no question asked: « Annuler » takes it back
-  bank();gone={win:other(solo()?me():cur().s.turn),why:'abandon'};look=hint=null;sel=-1;if(drag)letGo();arrange();think();refresh();snap();over();
+  bank();gone={win:other(versus()?me():cur().s.turn),why:'abandon'};look=hint=null;sel=-1;if(drag)letGo();arrange();think();refresh();snap();over();if(online())net.say();
   $('say').textContent=`Partie abandonnée. ${verdict(gone)}`;if(keys)$('sum').focus()};
 $('flip').onclick=()=>{sel=-1;face(!flip);refresh();snap()};
 $('tip').onclick=async()=>{ // the best move, shown on its two squares
@@ -1752,11 +1682,12 @@ g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);at(e)};g.onpointermove=e=>{
 
 /* the sheet of a new game: nothing changes before « Commencer » */
 $('bots').innerHTML=BOTS.map((b,i)=>`<label class="bot"><input type="radio" name="lvl" id="lvl-${i}" value="${i}"${i==2?' checked':''}><span class="orb o${i}">${portrait(b.k,true)}</span><b>${b.name}</b><small>${b.elo?'':'≈ '}${b.rank}</small></label>`).join('');
-const about=()=>{const b=BOTS[pick('lvl')],ai=pick('mode')=='ai';$('about').innerHTML=ai?`<b>${b.word}.</b> ${b.text}`:'<b>Sur le même écran.</b> Chacun joue à son tour.';$('bots').disabled=$('side').disabled=!ai};
+const about=()=>{const b=BOTS[pick('lvl')],ai=pick('mode')=='ai',far=pick('mode')=='net',waits=far&&online()&&game.host&&!game.peer;
+  $('room').parentNode.classList.toggle('duel',far);$('bots').inert=far;$('room').inert=!far;$('room').classList.toggle('waits',waits);$('start').textContent=!far?'Commencer':waits?'Créer un autre code':'Créer un code';if(waits)$('ticket').textContent=game.code;$('about').innerHTML=ai?`<b>${b.word}.</b> ${b.text}`:'<b>Sur le même écran.</b> Chacun joue à son tour.';$('bots').disabled=!ai;$('side').disabled=!ai&&!far};
 for(const el of document.querySelectorAll('input[name=mode],input[name=lvl]'))el.onchange=about;
 const recall=()=>{for(const[n,v]of[['mode',game.mode],['lvl',game.lvl],['clock',game.clock]])document.querySelector(`input[name=${n}][value="${v}"]`).checked=true;for(const l of segs)l.set(chosen(l.el));about()};
-$('start').onclick=()=>{const c=pick('side'),g={mode:pick('mode'),lvl:+pick('lvl'),clock:pick('clock')};shut();begin(g,g.mode=='ai'&&(c=='h'?Math.random()<.5:c=='b'))};
-$('again').onclick=()=>{shut();begin(game,solo()&&!flip)}; // the other colour this time
+$('start').onclick=()=>{const c=pick('side'),g={mode:pick('mode'),lvl:+pick('lvl'),clock:pick('clock')};if(g.mode=='net')return net.host(g,c=='h'?Math.random()<.5:c=='b');shut();begin(g,g.mode=='ai'&&(c=='h'?Math.random()<.5:c=='b'))};
+$('again').onclick=()=>{if(online())return net.again();shut();begin(game,solo()&&!flip)}; // the other colour this time
 $('other').onclick=()=>{drawer.off();unfold($('new'))};
 for(const[id,to]of[['ask-full','motion-full'],['ask-less','motion-less']])$(id).onclick=()=>{const el=$(to);if(el.checked)el.onchange();else el.click()};
 // all of them look the same once turned
@@ -1781,7 +1712,7 @@ for(const el of document.querySelectorAll('input[name=board]')){
   };
 }
 // a new set of men: every man on every board changes clothes
-$('men-pick').innerHTML=[['marbre','Marbre'],['classique','Classique'],['goutte','Goutte'],['origami','Origami'],['boussole','Boussole'],['exorcistes','Exorcistes'],['heros','Héros'],['guerriers','Guerriers']].map(([v,t])=>`<label class="bot"><input type="radio" name="men" id="men-${v}" value="${v}"${v==set?' checked':''}><span class="duet">${portrait('n',true,v)}${portrait('q',false,v)}</span><b>${t}</b></label>`).join('');
+$('men-pick').innerHTML=[['marbre','Marbre'],['yokai','Yokai'],['astres','Astres'],['abysses','Abysses'],['classique','Classique'],['goutte','Goutte'],['origami','Origami']].map(([v,t])=>`<label class="bot"><input type="radio" name="men" id="men-${v}" value="${v}"${v==set?' checked':''}><span class="duet">${portrait('n',true,v)}${portrait('q',false,v)}</span><b>${t}</b></label>`).join('');
 for(const el of document.querySelectorAll('input[name=men]'))el.onchange=()=>{
   set=el.value;try{localStorage.setItem('rook-men',set)}catch{}
   dress();develop();refresh();if(!calm.matches)layer.animate({opacity:[.2,1]},{duration:320,easing:'ease-out'});
@@ -2082,6 +2013,89 @@ for(const t of['pointerup','pointercancel'])tabs.el.addEventListener(t,()=>wake(
 above.onchange=()=>fold.to(0);
 addEventListener('scroll',e=>{crest();fold.read(e);drawer.a=null;land(drawer)},{passive:true});
 
+/* ---------- online: two devices, one code. A public broker, the one of PeerJS, only introduces them to each other; the game then goes straight from one to the other.
+   Every message is the whole game: a lost one is made up for by the next, and nothing is believed that the rules do not allow ---------- */
+const net=(()=>{
+const ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ',PROMO='!#$%',name=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>ABC[b&31]).join(''),now=()=>performance.now();
+const WAYS={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}; // the public ones of PeerJS
+let ws=null,pc=null,dc=null,seen=0,called=-1e9,tries=0,hid=0;
+// two signs a move, squares from 0 up, and a third one for what a pawn becomes
+const pack=()=>log.map(({m})=>String.fromCharCode(48+m.f,48+m.t)+(m.p?PROMO['qnrb'.indexOf(m.p)]:'')).join(''),unpack=t=>[...t.matchAll(/([0-o])([0-o])([!#$%]?)/g)].map(([,f,t,p])=>[f.charCodeAt()-48,t.charCodeAt()-48,p&&'qnrb'[PROMO.indexOf(p)]]);
+const note=(t,ok=n.ok)=>{if(n.note==t&&n.ok==ok)return;n.note=t;n.ok=ok;refresh()};
+const say=(ask=0)=>{if(dc?.readyState=='open')dc.send(JSON.stringify({i:game.id,h:+game.host,n:game.no,b:+(game.host?flip:!flip),c:game.clock,m:pack(),l:timed()?[Math.round(rest('w')),Math.round(rest('b'))]:0,g:gone,r:+!!game.re,q:ask}))};
+const tell_=(type,dst,payload)=>{if(ws?.readyState==1)ws.send(JSON.stringify({type,dst,payload}))};
+const hang=()=>{const p=pc;pc=dc=null;p?.close()},line_=()=>{hang();return pc=new RTCPeerConnection(WAYS)};
+const ready=async p=>{await p.setLocalDescription();await new Promise(ok=>{const end=()=>p.iceGatheringState=='complete'&&ok();p.onicegatheringstatechange=end;end();setTimeout(ok,2500)});return p==pc&&p.localDescription.sdp};
+const wire=c=>{c.onopen=()=>{dc=c;seen=now();say(1)};c.onmessage=({data})=>{if(c!=dc)return;seen=now();if(data=='.')return;let d;try{d=JSON.parse(data)}catch{}if(d)hear(d)};c.onclose=()=>{if(c==dc){hang();note(n.note,false);called=-1e9}}};
+async function call(){called=now();const p=line_();wire(p.createDataChannel('g'));const sdp=await ready(p);if(sdp)tell_('OFFER','partie-'+game.code,{sdp:{type:'offer',sdp},type:'data',connectionId:'dc_'+game.id,metadata:{g:game.id},label:'g',reliable:true,serialization:'raw',browser:'chrome'})} // the shape the broker expects
+async function answer(src,p0){
+  if(game.peer&&p0.metadata?.g!=game.peer)return; // a third one gets no answer
+  const p=line_();p.ondatachannel=e=>wire(e.channel);await p.setRemoteDescription({type:'offer',sdp:p0.sdp.sdp});const a=await ready(p);if(a)tell_('ANSWER',src,{sdp:{type:'answer',sdp:a},type:'data',connectionId:p0.connectionId,browser:'chrome'})}
+function meet(){ // the broker
+  const old=ws;ws=null;old?.close();let w;
+  try{w=ws=new WebSocket(`wss://0.peerjs.com/peerjs?key=peerjs&id=${game.host?'partie-'+game.code:'joueur-'+game.id}&token=${game.id}&version=1.5.4`)}catch{return note('en ligne impossible ici')}
+  w.onmessage=({data})=>{
+    if(w!=ws)return;let d;try{d=JSON.parse(data)}catch{return}const p=d.payload||{};
+    if(d.type=='OPEN'){tries=0;note('');if(!game.host&&!dc)call().catch(hang)}
+    else if(d.type=='OFFER'&&game.host&&typeof p.sdp?.sdp=='string')answer(d.src,p).catch(hang);
+    else if(d.type=='ANSWER'&&!game.host&&typeof p.sdp?.sdp=='string'&&!dc)pc?.setRemoteDescription({type:'answer',sdp:p.sdp.sdp}).catch(hang);
+    else if(d.type=='EXPIRE'&&!game.host&&!game.peer)note('Aucune réponse');
+  };
+  w.onclose=()=>{if(w!=ws)return;if(!dc)note(navigator.onLine===false?'pas de réseau':'service injoignable');setTimeout(()=>{if(w==ws)meet()},Math.min(20000,1500*2**tries++))};
+}
+setInterval(()=>{
+  if(ws?.readyState==1)ws.send('{"type":"HEARTBEAT"}');
+  if(dc?.readyState=='open'){if(now()-seen>14000){hang();note(n.note,false)}else return dc.send('.')}
+  if(ws&&!game.host&&now()-called>9000){if(!game.peer)note('Aucune réponse');call().catch(hang)}
+},4000);
+
+function hear(d){
+  if(!online()||typeof d.i!='string'||!/^\w{8}$/.test(d.i)||!!d.h==game.host||!Number.isInteger(d.n)||game.peer&&d.i!=game.peer)return;
+  const first=!game.peer;game.peer=d.i;
+  let fresh=false;
+  if(!game.host&&d.n>game.no&&document.querySelector(`input[name=clock][value="${CSS.escape(String(d.c))}"]`)){fresh=first;begin({mode:'net',lvl:game.lvl,clock:String(d.c),net:{code:game.code,id:game.id,host:false,peer:d.i,no:d.n}},!d.b);if(drawer.p.t)shut()}
+  else if(first){if(drawer.p.t)shut();gleam();since=performance.now()}
+  if(first)$('say').textContent='Adversaire connecté. '+(flip?'Vous avez les noirs.':'Vous avez les blancs.');
+  note('',true);
+  if(d.n==game.no){
+    const mine=pack(),his=typeof d.m=='string'?d.m:'';
+    if(his.length>mine.length&&his.startsWith(mine)&&!ending()){
+      const more=unpack(his.slice(mine.length));
+      more.forEach(([f,t,p],j)=>{
+        const q=!ending()&&(fresh||cur().s.turn!=me())&&options().find(m=>m.f==f&&m.t==t);if(!q||isPromo(cur().s,q)!=!!p)return;
+        const c=cur().s.turn,m=p?{...q,p}:q;if(j==more.length-1&&c!=me())play(m);else{if(timed())bank();add(m)}
+        const v=d.l?.[+(c=='b')];if(timed()&&v>=0){left[c]=Math.min(v,left[c]+1e4);log.at(-1).left=left;tell()} // each side keeps its own clock
+      });
+      if(fresh){if(timed()&&d.l?.[0]>=0&&d.l[1]>=0)left={w:+d.l[0],b:+d.l[1]};arrange({snap:true});refresh();snap();if(ending())over()}
+    }
+    const g=d.g;
+    if(g&&!ending()&&pack()==his&&(g.win==me()&&(g.why=='abandon'||g.why=='temps')||g.why=='temps'&&g.win==other(me())&&timed()&&rest(me())<3000||g.why=='vide'&&timed())){
+      gone={win:g.why=='vide'?undefined:g.win,why:g.why};if(drag)letGo();sel=-1;look=hint=null;arrange();refresh();snap();over()}
+    const re=!!d.r&&!!ending();if(re!=n.re){n.re=re;if(re)$('say').textContent='L’adversaire propose une revanche.';if(ending())tally()}
+    if(game.re&&re&&game.host)return next();
+    if(d.q||his.length<pack().length||g==null&&gone)say();
+  }else if(d.q||d.n<game.no)say();
+  snap();
+}
+function next(){n.re=false;if(drawer.p.t)shut();begin({...game,net:{code:game.code,id:game.id,host:true,peer:game.peer,no:game.no+1}},!flip);say()}
+const n={ok:false,re:false,note:'',say:()=>say(),
+open(){hang();n.ok=false;n.note='';tries=0;called=-1e9;if(!window.RTCPeerConnection){n.note='en ligne impossible ici';return refresh()}refresh();meet()},
+host(g,black){begin({...g,net:{code:name(6),id:name(8),host:true,peer:'',no:1}},black);n.open();about()},
+join(code){begin({mode:'net',lvl:game.lvl,clock:'0',net:{code,id:name(8),host:false,peer:'',no:0}},false);n.open()},
+again(){if(!ws)n.open();game.re=true;snap();if(n.re&&game.host)return next();say();tally()},
+quit(){ // giving up a game that runs, then leaving
+  if(game.peer&&!ending()&&log.length){gone={win:other(me()),why:'abandon'};say()}
+  const w=ws,p=pc;ws=pc=dc=null;w?.close();setTimeout(()=>p?.close(),500);n.ok=n.re=false;n.note=''}};
+addEventListener('pagehide',()=>pc?.close()); // the other one knows at once
+const back=()=>{if(!online()||!ws)return;seen=now();if(dc?.readyState!='open'||ws.readyState!=1)meet()}; // a phone cuts everything while another app is in front
+addEventListener('online',back);addEventListener('pageshow',e=>{if(e.persisted&&online()&&ws)n.open()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=now();else if(now()-hid>4000)back()});
+return n})();
+const codeIn=()=>$('code').value.toUpperCase().replace(/[^2-9A-HJ-NP-Z]/g,'');
+$('join').onclick=()=>{const c=codeIn();if(c.length!=6){$('code').classList.remove('no');void $('code').offsetWidth;$('code').classList.add('no');return $('code').focus()}$('code').blur();$('code').value='';shut();net.join(c)};
+$('code').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('join').click()}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(game.code);$('copy').textContent='Copié'}catch{getSelection().selectAllChildren($('ticket'));$('copy').textContent='Code sélectionné'}setTimeout(()=>$('copy').textContent='Copier le code',1600)};
+
 let shown=false;addEventListener('popstate',e=>shown=!!e.hasUAVisualTransition); // the browser has already slid the pages itself
 const route=now=>show(Math.max(0,PAGES.indexOf(location.hash.slice(1))),0,now===true||shown||quiet());
 addEventListener('hashchange',route);
@@ -2091,14 +2105,16 @@ function start(d){
   if(!d?.h)try{d=JSON.parse(localStorage.getItem('roque-game'))}catch{} // the page was reloaded
   d=d||{};
   if(BOTS[d.lvl]||d.mode){ // the first saves had three levels, 1 to 3, no clock, and the colour that gave up
-    game={mode:d.mode=='2p'?'2p':'ai',lvl:d.clock?+d.lvl||0:[2,0,2,3][d.lvl]??2,clock:document.querySelector(`input[name=clock][value="${d.clock}"]`)?d.clock:'0',done:+d.done||0,past:!!d.past,help:!!d.help||!d.clock&&d.h?.length>0};
+    const far=d.mode=='net'&&/^[2-9A-HJ-NP-Z]{6}$/.test(d.code)&&/^\w{8}$/.test(d.id);
+    game={mode:far?'net':d.mode=='2p'?'2p':'ai',...far?{code:d.code,id:d.id,host:!!d.host,peer:/^\w{8}$/.test(d.peer)?d.peer:'',no:+d.no||0}:{},lvl:d.clock?+d.lvl||0:[2,0,2,3][d.lvl]??2,clock:document.querySelector(`input[name=clock][value="${d.clock}"]`)?d.clock:'0',done:+d.done||0,past:!!d.past,help:!!d.help||!d.clock&&d.h?.length>0};
     if(typeof d.gone=='string')d.gone={win:other(d.gone),why:'abandon'}}
   left=full();since=performance.now();flip=!!d.flip;turn.set(flip?Math.PI:0);
   for(const[f,t,p]of Array.isArray(d.h)?d.h:[]){const m=!ending()&&options().find(m=>m.f==f&&m.t==t);if(!m)break;add(p&&'qrbn'.includes(p)?{...m,p}:m)}
   if(timed()&&d.left?.w>=0&&d.left.b>=0)left={w:d.left.w,b:d.left.b};
+  if(online()&&timed()&&log.length&&d.at)left[cur().s.turn]=Math.max(0,left[cur().s.turn]-Math.max(0,Date.now()-d.at)); // the other one went on waiting
   if(log.length&&TITLE[d.gone?.why])gone=d.gone;
   for(const x of log)x.left=left;
-  recall();dress();think();refresh();arrange({snap:true});wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();weigh();
+  recall();dress();think();refresh();arrange({snap:true});wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();else if(online())net.open();weigh();
   setTimeout(()=>fish.load(),900);setTimeout(develop,1500); // once the page has arrived
   if(calm.matches)return;
   // the page arrives: its rows rise one after the other, then the men are set down. Each film is let go at its end: Chromium keeps it otherwise, and then plays no later transition of the same element by itself

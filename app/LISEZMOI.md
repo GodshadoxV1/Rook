@@ -1,4 +1,4 @@
-Rook en application : le même jeu que le site, sans connexion.
+Rook en application : le même jeu que le site. Seule la partie en ligne à deux demande une connexion.
 
 | Ordinateur | Fichier | Affichage |
 |---|---|---|

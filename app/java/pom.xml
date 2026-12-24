@@ -80,6 +80,9 @@
                     <include>icon-*.png</include>
                     <include>inter*</include>
                     <include>marbre/*</include>
+                    <include>yokai/*</include>
+                    <include>astres/*</include>
+                    <include>abysses/*</include>
                   </includes>
                 </resource>
               </resources>

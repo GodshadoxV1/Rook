@@ -13,4 +13,8 @@ assert.equal(perft(kiwi,1),48);assert.equal(perft(kiwi,2),2039);assert.equal(per
 // mate in one is found from level 2 up (level 1 only counts material)
 const mate=fen('6k1/5ppp/8/8/8/8/5PPP/R5K1','');
 for(const d of[2,3])assert.equal(E.san(mate,E.bestMove(mate,d)),'Ta8#');
+// online, a game is written with two or three signs a move and reads back the same
+const cut=(a,b)=>page.slice(page.indexOf(a),page.indexOf(b,page.indexOf(a))),moves=Array.from({length:64},(_,f)=>({m:{f,t:63-f,p:'qnrb'[f%5]}}));
+const{pack,unpack}=new Function('log',`const PROMO='!#$%';${cut('const pack=()=>','\nconst note=')};return{pack,unpack}`)(moves);
+assert.deepEqual(unpack(pack()).map(([f,t,p])=>[f,t,p||undefined]),moves.map(({m})=>[m.f,m.t,m.p]));
 console.log('ok');

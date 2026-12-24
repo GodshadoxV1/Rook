@@ -17,10 +17,12 @@ fn main() {
     .into_iter()
     .map(String::from)
     .collect::<Vec<_>>();
-    for side in ["w", "b"] {
-        names.extend("pnbrqk".chars().map(|kind| format!("marbre/{side}{kind}.webp")));
+    for set in ["marbre", "yokai", "astres", "abysses"] {
+        for side in ["w", "b"] {
+            names.extend("pnbrqk".chars().map(|kind| format!("{set}/{side}{kind}.webp")));
+        }
+        fs::create_dir_all(pages.join(set)).expect("no folder for the pages");
     }
-    fs::create_dir_all(pages.join("marbre")).expect("no folder for the pages");
     for name in names {
         let from = site.join(&name);
         println!("cargo:rerun-if-changed={}", from.display());
