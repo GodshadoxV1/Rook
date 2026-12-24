@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.godshadoxv1.rook">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <application android:label="Rook" android:icon="@mipmap/icon" android:theme="@style/Game" android:allowBackup="true">
+    <activity android:name=".Rook" android:exported="true"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|keyboard|keyboardHidden|navigation|uiMode|locale|layoutDirection">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

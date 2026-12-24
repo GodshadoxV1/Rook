@@ -1,4 +1,4 @@
-// The game is the web page of this repository, packed into the program and shown by the web engine of the system: nothing is downloaded
+// The game is the web page of this repository, packed into the program and shown by the web engine of the system. Only the whole Stockfish is downloaded, by the page, at the first opening
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use std::process::Command;
 use tauri::{webview::NewWindowResponse, Url, WebviewUrl, WebviewWindowBuilder};

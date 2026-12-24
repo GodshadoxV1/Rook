@@ -1,0 +1,71 @@
+# The two programs for phones, built, then opened and played on an emulated Android and in the simulator of an iPhone.
+# The apk made here is signed with a throwaway key: the one offered on the site is made with app/mobile/android/paquet.sh and the real key
+name: Mobile
+on:
+  push:
+    branches: [main]
+    paths: ['app/mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: app/mobile/android } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: ./paquet.sh out/Rook-essai.apk debug
+      - name: A phone
+        run: |
+          sudo chmod 666 /dev/kvm
+          sdk=$ANDROID_HOME/cmdline-tools/latest/bin image='system-images;android-36;google_apis;x86_64'
+          yes | $sdk/sdkmanager emulator platform-tools "$image" > /dev/null
+          echo no | $sdk/avdmanager create avd -n phone -k "$image" -d pixel_5
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > /tmp/emulator.log 2>&1 &
+          timeout 600 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
+      - name: Opened, played, opened again
+        run: |
+          PATH=$PATH:$ANDROID_HOME/platform-tools; app=io.github.godshadoxv1.rook
+          adb shell settings put global hide_error_dialogs 1
+          adb install -r out/Rook-essai.apk
+          adb shell am start -W -n $app/.Rook; sleep 15
+          mkdir -p vues; adb exec-out screencap -p > vues/ouvert.png
+          adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $app)
+          node essai.mjs 9333 || { adb logcat -d | grep -i 'chromium\|AndroidRuntime' | tail -40; adb exec-out screencap -p > vues/echec.png; exit 1; }
+          sleep 2; adb exec-out screencap -p > vues/joue.png
+          adb shell am force-stop $app; adb shell cmd uimode night yes; adb shell am start -W -n $app/.Rook; sleep 10; adb exec-out screencap -p > vues/revenu.png
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: vues-android, path: app/mobile/android/vues }
+
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    defaults: { run: { working-directory: app/mobile/ios } }
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./paquet.sh out/Rook-iphone.ipa
+      - run: ./paquet.sh out/Essai.app essai
+      - name: Opened, played, opened again
+        run: |
+          app=io.github.godshadoxv1.rook; mkdir -p vues
+          phone=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot $phone; xcrun simctl bootstatus $phone -b > /dev/null
+          xcrun simctl install $phone out/Essai.app
+          (xcrun simctl launch --console $phone $app > vues/dit.txt 2>&1 &)
+          for i in $(seq 120); do grep -q ESSAI vues/dit.txt && break; sleep 2; [ $i = 15 ] && xcrun simctl io $phone screenshot vues/ouvert.png; done
+          cat vues/dit.txt; sleep 2; xcrun simctl io $phone screenshot vues/joue.png
+          grep -q '"ok":true' vues/dit.txt
+          xcrun simctl terminate $phone $app; xcrun simctl ui $phone appearance dark; xcrun simctl launch $phone $app; sleep 12; xcrun simctl io $phone screenshot vues/revenu.png
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: vues-ios, path: app/mobile/ios/vues }
+      - uses: actions/upload-artifact@v4 # only if it has opened and played
+        with: { name: Rook-iphone, path: app/mobile/ios/out/Rook-iphone.ipa, compression-level: 0 }

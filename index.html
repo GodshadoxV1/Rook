@@ -6,6 +6,7 @@
 <title>Rook</title>
 <link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
 <script>{ // before anything is drawn: the board, the wallpaper and the light of last time, and the pictures of the men, asked for at once
 const d=document.documentElement.dataset,get=(k,list,first,gone=first)=>{let v;try{v=localStorage.getItem(k)}catch{}return!v?first:list.split(' ').includes(v)?v:gone};
@@ -707,7 +708,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <script>
 (()=>{ // a function, not a mere block: Safari before 17.4 loses the names declared in a block this long
 const $=i=>document.getElementById(i),root=document.documentElement;
-if(location.protocol=='https:'&&matchMedia('(hover:hover)').matches)for(const p of document.querySelectorAll('.app'))p.hidden=false; // neither in the programs themselves nor on a phone
+if(location.protocol=='https:'&&!window.RookApp&&matchMedia('(hover:hover)').matches)for(const p of document.querySelectorAll('.app'))p.hidden=false; // not in the programs themselves
 
 /* ---------- rules and search. Self-contained: a Web Worker runs the same source ---------- */
 function engine(){
@@ -1361,22 +1362,29 @@ const fish={
     document.head.append(el)}).then(()=>this.tell(),()=>{this.dead=true;this.tell('Stockfish n’a pas pu démarrer ici : un moteur plus simple joue à sa place, sans avis sur les coups.')})},
   tell(t){$('engine').textContent=t||`Adversaires, indices et avis : Stockfish 19${this.big?' complet':''}.`},
   light(){const{js,wasm}=STOCKFISH;return[`const wasm=Uint8Array.from(atob("${wasm}"),c=>c.charCodeAt(0));self.fetch=async()=>new Response(wasm,{headers:{'content-type':'application/wasm'}});`,js]}, // the engine fetches its wasm by itself: it is given the one that came along
-  hire(code,ms){return new Promise((ok,no)=>{setTimeout(no,ms);
-    const w=new Worker(URL.createObjectURL(new Blob(code,{type:'text/javascript'})));w.onerror=no;w.postMessage('uci');
+  hire(code,ms,wasm){return new Promise((ok,no)=>{setTimeout(no,ms);
+    const w=new Worker(URL.createObjectURL(new Blob(code,{type:'text/javascript'})));w.onerror=no;if(wasm)w.postMessage(wasm);w.postMessage('uci');
     w.onmessage=e=>{const l=e.data;if(l=='uciok')ok(w);else if(/^bestmove/.test(l)){this.end?.(l.split(' ')[1]);this.end=null}else if(/ pv /.test(l)&&!/bound/.test(l))this.heard?.(l)}})},
   /* the whole Stockfish, with its large network: 79 MB to fetch once, then kept by the browser. In 27 games against the light one, a fifth of a second per move, it won 11 and lost 2.
      The light one plays until the other is ready, and they change places between two questions */
+  from:'', // the programs do not carry it: they fetch it from the site
+  // a program has no cache for its own pages: a database does the same
+  async box(){
+    if(!this.from)return caches.open('rook-moteur');
+    const db=await new Promise((ok,no)=>{const q=indexedDB.open('rook-moteur',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=no}),
+      ask=(mode,f)=>new Promise((ok,no)=>{const q=f(db.transaction('f',mode).objectStore('f'));q.onsuccess=()=>ok(q.result);q.onerror=no});
+    return{match:async u=>{const b=await ask('readonly',s=>s.get(u));return b&&new Response(b)},put:async(u,a)=>{const b=await a.blob();return ask('readwrite',s=>s.put(b,u))}}},
   async grow(){
     if(this.big||this.growing)return;this.growing=true;
     try{
-      const box=await caches.open('rook-moteur'),parts=[];let got=0;const say=()=>this.tell(`Stockfish complet : ${Math.min(99,Math.round(got/791000))} %. La partie peut continuer.`);say();
-      for(const u of['moteur/fort.0','moteur/fort.1']){
-        let a=await box.match(u);const old=!!a;a??=await fetch(u);if(!a.ok)throw 0;const list=[],from=a.body.getReader();
+      const box=await this.box(),parts=[];let got=0;const say=()=>this.tell(`Stockfish complet : ${Math.min(99,Math.round(got/791000))} %. La partie peut continuer.`);say();
+      for(const u of['moteur/fort.0','moteur/fort.1','moteur/fort.js']){
+        let a=await box.match(u);const old=!!a;a??=await fetch(this.from+u);if(!a.ok)throw 0;const list=[],from=a.body.getReader();
         for(let x;!(x=await from.read()).done;){list.push(x.value);got+=x.value.length;say()}
         const b=new Blob(list);parts.push(b);if(!old)await box.put(u,new Response(b)).catch(()=>{}) // no room to keep it: it will be fetched again
       }
-      const wasm=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).blob(),u=URL.createObjectURL(new Blob([wasm],{type:'application/wasm'})),js=await(await fetch('moteur/fort.js')).text();
-      await this.load();const w=await this.hire([`{const f=self.fetch;self.fetch=()=>f("${u}")}`,js],60000);URL.revokeObjectURL(u);w.postMessage('setoption name Hash value 64');
+      const js=await parts.pop().text(),wasm=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+      await this.load();const w=await this.hire([`{let got;const had=new Promise(ok=>got=ok);addEventListener('message',e=>{if(e.data instanceof Blob){e.stopImmediatePropagation();got(new Response(e.data,{headers:{'content-type':'application/wasm'}}))}});self.fetch=()=>had}`,js],60000,wasm);w.postMessage('setoption name Hash value 64');
       this.growing=false;if(!this.wants)return w.terminate();
       this.change(w,true);
     }catch{this.growing=false;this.tell('Le Stockfish complet n’a pas pu être installé ici : le léger continue.')}
@@ -2226,8 +2234,10 @@ for(const el of every){
     dress();develop();refresh();if(!calm.matches)layer.animate({opacity:[.2,1]},{duration:320,easing:'ease-out'})}}
 for(const el of document.querySelectorAll('input[name=live]')){el.checked=(el.value=='yes')==direct;el.onchange=()=>{direct=el.value=='yes';try{localStorage.setItem('roque-live',el.value)}catch{}weigh();refresh()}}
 const site=!window.claude&&/\.github\.io$|^localhost$/.test(location.hostname); // not a program, nor the page on Claude
-if(site&&!matchMedia('(pointer:coarse)').matches&&window.caches&&window.DecompressionStream){ // a phone would run out of memory
-  $('force').hidden=false;try{fish.wants=localStorage.getItem('rook-moteur')=='oui'}catch{}
+const program=/^(tauri|file):$/.test(location.protocol)||location.hostname=='tauri.localhost'; // on a computer. Those of the phones have window.RookApp
+if(program)fish.from='https://godshadoxv1.github.io/rook/';
+if((site&&window.caches||program)&&!matchMedia('(pointer:coarse)').matches&&window.DecompressionStream){ // a phone would run out of memory
+  $('force').hidden=false;try{const v=localStorage.getItem('rook-moteur');fish.wants=v?v=='oui':program}catch{} // a program takes the strongest by itself
   for(const el of document.querySelectorAll('input[name=force]')){el.checked=(el.value=='oui')==!!fish.wants;el.onchange=()=>{fish.wants=el.value=='oui';keep('rook-moteur',el.value);if(fish.wants)fish.grow();else fish.shrink()}}}
 document.querySelector('.set').onsubmit=e=>e.preventDefault();
 let wide=0;const fit=new ResizeObserver(()=>{if(layer.clientWidth&&layer.clientWidth!=wide){wide=layer.clientWidth;arrange({snap:true});clearTimeout(fit.tm);fit.tm=setTimeout(develop,900)}});
@@ -2763,10 +2773,10 @@ $('unlink').onclick=()=>{bond.off();moved('Cet appareil n’est plus relié. Un 
 $('move-make').onclick=()=>pair.show();
 $('move-join').onclick=()=>{const c=codeIn('move-in');if(c.length!=6)return moved('Un code a six signes.');$('move-in').blur();bridge.open(c,false)};
 $('move-in').onkeydown=e=>{if(e.key=='Enter')$('move-join').click()};
-$('save-file').onclick=async()=>{bond.key();bond.start();const f=new File([written()],'rook-compte.json',{type:'application/json'});
+$('save-file').onclick=async()=>{bond.key();bond.start();if(window.RookApp)return RookApp.save('rook-compte.json',written());const f=new File([written()],'rook-compte.json',{type:'application/json'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name=='AbortError')return} // on a phone: AirDrop and the like
   const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);moved('Fichier enregistré. L’ouvrir ici, sur l’autre appareil.')};
-$('save-file').hidden=!site; // the programs and the page on Claude do not save files: the code does the job there
+$('save-file').hidden=!site&&!window.RookApp; // the programs of the computers and the page on Claude do not save files: the code does the job there
 $('load-file').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let d;try{if(f.size<2e7)d=clean(JSON.parse(await f.text()))}catch{}moved(d?adopt(d):'Ce fichier n’est pas un compte Rook.')};
 $('swap-back').onclick=()=>{let d;try{d=clean(JSON.parse(localStorage.getItem(PREV)))}catch{}if(!d)return;const now=written();acct=d;keep(PREV,now);store();profile();refresh();moved(`Compte ${d.name||'d’avant'} rétabli.`)};
