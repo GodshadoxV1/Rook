@@ -1162,16 +1162,16 @@ function after(h,m){
 }
 /* who one can play against, from the weakest. The first two choose at random among several good moves, the less good the rarer: heat says how much rarer. The next three are held back by Stockfish itself, at the strength given. wild: how often the move is any move at all. The saved games know them by their number here: new ones go at the end */
 const BOTS=[
-{face:'pepin',name:'Pépin',word:'Débutant',rank:400,text:'Environ 400 Elo. Joue vite et laisse souvent une pièce en prise.',go:'depth 1',many:20,heat:330,plan:1},
-{face:'galop',name:'Galop',word:'Facile',rank:800,text:'Environ 800 Elo. Voit les prises simples, rate les pièges.',go:'depth 3',many:14,heat:170,plan:1},
-{face:'biais',name:'Biais',rank:1400,word:'Club',text:'Stockfish réglé à 1 400 Elo. Solide, avec des erreurs.',ms:350,elo:1400,plan:2},
-{face:'donjon',name:'Donjon',rank:1800,word:'Confirmé',text:'Stockfish réglé à 1 800 Elo. Punit les fautes.',ms:500,elo:1800,plan:2},
-{face:'regine',name:'Régine',rank:2300,word:'Expert',text:'Stockfish réglé à 2 300 Elo. Très peu de fautes.',ms:700,elo:2300,plan:3},
-{face:'sire',name:'Sire',rank:3200,word:'Maximum',text:'Stockfish sans frein, plus de 3 000 Elo. Hors de portée d’un humain.',ms:1000,plan:3},
-{face:'poussin',name:'Poussin',word:'Premier pas',rank:100,text:'Découvre les règles. Un coup sur trois est joué au hasard.',go:'depth 1',many:40,heat:330,wild:.34,plan:1},
-{face:'mulot',name:'Mulot',word:'Tout doux',rank:250,text:'Prend ce qui traîne, oublie le reste.',go:'depth 1',many:30,heat:330,wild:.12,plan:1},
-{face:'trotte',name:'Trotte',word:'Amateur',rank:600,text:'Voit un coup à l’avance, se trompe encore souvent.',go:'depth 2',many:16,heat:230,plan:1},
-{face:'crecelle',name:'Crécelle',word:'Régulier',rank:1100,text:'Peu de cadeaux, mais des plans courts.',go:'depth 4',many:10,heat:120,plan:2}];
+{face:'pepin',name:'Pépin',word:'Pressé',rank:400,text:'Joue vite, prend tout ce qui passe et laisse souvent une pièce en prise.',go:'depth 1',many:20,heat:330,plan:1,like:{take:1.3,fwd:.3},pace:260},
+{face:'galop',name:'Galop',word:'Fougueux',rank:800,text:'Cavaliers dehors, droit sur le roi. Rate les pièges.',go:'depth 3',many:14,heat:170,plan:1,like:{n:1,near:.7,check:.8},pace:480},
+{face:'biais',name:'Biais',rank:1400,word:'Rusé',text:'Vit sur les diagonales et cherche la fourchette. Solide, avec des erreurs.',ms:350,elo:1400,plan:2,like:{b:1,fork:1.4,check:.3},pace:640},
+{face:'donjon',name:'Donjon',rank:1800,word:'Patient',text:'Avance pion par pion, échange, punit les fautes.',ms:500,elo:1800,plan:2,like:{castle:1.5,swap:1.2,p:.8},pace:1150},
+{face:'regine',name:'Régine',rank:2300,word:'Chasseuse',text:'Garde ses pièces et traque le roi. Très peu de fautes.',ms:700,elo:2300,plan:3,like:{near:1,check:1,swap:-1},pace:760},
+{face:'sire',name:'Sire',rank:3200,word:'Souverain',text:'Gagne du terrain sans se presser. Imbattable.',ms:1000,plan:3,like:{fwd:.6,swap:-.4,castle:.6},pace:900},
+{face:'poussin',name:'Poussin',word:'Curieux',rank:100,text:'Pousse ses pions pour voir. Un coup sur trois est joué au hasard.',go:'depth 1',many:40,heat:330,wild:.34,plan:1,like:{p:1.1,fwd:.3},pace:700},
+{face:'mulot',name:'Mulot',word:'Craintif',rank:250,text:'Recule volontiers, fuit les échanges, oublie le reste.',go:'depth 1',many:30,heat:330,wild:.12,plan:1,like:{back:1.7,swap:-2,castle:1},pace:900},
+{face:'trotte',name:'Trotte',word:'Fidèle',rank:600,text:'Sort ses pièces, garde son roi, se trompe encore souvent.',go:'depth 2',many:16,heat:230,plan:1,like:{dev:1,castle:1.4},pace:560},
+{face:'crecelle',name:'Crécelle',word:'Bavarde',rank:1100,text:'Sort la dame et crie échec dès qu’elle peut.',go:'depth 4',many:10,heat:120,plan:2,like:{check:1.3,q:.7},pace:420}];
 const RISE=BOTS.map((_,i)=>i).sort((a,b)=>BOTS[a].rank-BOTS[b].rank); // from the weakest
 const other=c=>c=='w'?'b':'w';
 // game: what is being played, chosen when it began. look: how many moves are shown, when an earlier position is looked at. gone: the end that no position shows, giving up or running out of time
@@ -1406,17 +1406,30 @@ const plain=(s,d,then)=>{
     brain.onmessage=e=>then(e.data);brain.postMessage([s,d]);
   }catch{setTimeout(()=>then(bestMove(s,d)),420)}
 };
+/* the taste of a bot for a move, in what the move does. It only ever chooses between moves that are about as good, so it changes the manner and not the level */
+function taste(s,m,like){
+  const n=make(s,m),w=s.turn=='w',k=s.b[m.f].toLowerCase(),got=takes(s,m),king=n.b.indexOf(w?'k':'K'),far=i=>Math.max(Math.abs((i&7)-(king&7)),Math.abs((i>>3)-(king>>3))),up=((m.f>>3)-(m.t>>3))*(w?1:-1),home=i=>(i>>3)==(w?7:0);
+  const does={take:!!got,swap:!!got&&worth(got)==worth(k)&&grab(n,m.t)>0,check:inCheck(n),castle:k=='k'&&Math.abs(m.t-m.f)==2,near:k!='p'&&far(m.t)<far(m.f)&&far(m.t)<4,dev:'nb'.includes(k)&&home(m.f)&&!home(m.t),fwd:up>0,back:up<=0,[k]:true};
+  let v=0;for(const q in like)if(q=='fork'?fork(n,m.t).length>1:does[q])v+=like[q];return v}
+// the best line is the most likely, the others less and less. The taste shares out again the odds of the moves that are about as good, and leaves alone their total: mistakes stay as frequent
+function lean(s,a,b){
+  const w=a.lines.map(l=>Math.exp((l.cp-a.lines[0].cp)/b.heat)),near=a.lines.flatMap((l,i)=>{const m=a.lines[0].cp-l.cp<90&&read(s,l.uci);return m?[[i,w[i],w[i]*Math.exp(3*taste(s,m,b.like))]]:[]}),sum=k=>near.reduce((t,q)=>t+q[k],0),even=sum(1)/sum(2);
+  for(const[i,,v]of near)w[i]=v*even;
+  let x=Math.random()*w.reduce((p,q)=>p+q,0);return a.lines[Math.max(0,w.findIndex(q=>(x-=q)<0))]?.uci}
+// the move of a limited or full Stockfish, or one it finds as good to within a third of a pawn and that suits the bot better
+const suit=(s,a,like)=>{const own=a.lines.find(l=>l.uci==a.best);if(!own||Math.abs(own.cp)>900)return a.best;
+  const of=l=>{const m=read(s,l.uci);return m?taste(s,m,like):-9};let best=own,v=of(own);for(const l of a.lines)if(Math.abs(l.cp-own.cp)<=30){const x=of(l);if(x>v){v=x;best=l}}return best.uci};
 async function think(){
   if(brain){brain.terminate();brain=null}
   const id=++job,{s}=cur(),b=bot();fish.stop();
   busy=solo()&&!ending()&&!human();if(!busy)return;
-  if(b.wild&&Math.random()<b.wild){const l=options();return setTimeout(()=>{if(id==job){busy=false;play(l[Math.random()*l.length|0])}},620)}
-  const t0=performance.now(),still=()=>id==job,reply=m=>setTimeout(()=>{if(still()){busy=false;play(m)}},Math.max(0,560-performance.now()+t0));
-  const ms=timed()?Math.min(b.ms,rest(s.turn)/30):b.ms,a=await fish.ask(log.length,b.go||'movetime '+Math.max(30,Math.round(ms)),still,b);
+  if(b.wild&&Math.random()<b.wild){const l=options();return setTimeout(()=>{if(id==job){busy=false;play(l[Math.random()*l.length|0])}},b.pace)}
+  const t0=performance.now(),still=()=>id==job,reply=m=>setTimeout(()=>{if(still()){busy=false;play(m)}},Math.max(0,(timed()?Math.min(b.pace,560):b.pace)-performance.now()+t0));
+  const ms=timed()?Math.min(b.ms,rest(s.turn)/30):b.ms,a=await fish.ask(log.length,b.go||'movetime '+Math.max(30,Math.round(ms)),still,{many:4,...b});
   if(!still())return;
   let u=a?.best;
-  if(a&&b.heat){ // the best line is the most likely, the others less and less
-    const w=a.lines.map(l=>Math.exp((l.cp-a.lines[0].cp)/b.heat));let x=Math.random()*w.reduce((p,q)=>p+q,0);u=a.lines[Math.max(0,w.findIndex(q=>(x-=q)<0))]?.uci||u}
+  if(a&&b.heat)u=lean(s,a,b)||u;
+  else if(a&&u)u=suit(s,a,b.like);
   const m=u&&read(s,u);if(m)reply(m);else plain(s,b.plan,reply);
 }
 
@@ -2040,66 +2053,66 @@ $('squares').addEventListener('keydown',e=>{
 
 /* ---------- what the bots say: a line with each of their moves. {m} the man they move, {p} the one they take or lose, {c} the square, {o} the opening ---------- */
 const VOICE={
-poussin:{salut:'Piou ! On joue ?|Coucou ! C’est laquelle, la pièce qui fait peur ?',
+poussin:{attend:'Tu dors ?|Je compte jusqu’à dix. Un, deux… euh.',encore:'J’ai gagné, l’autre fois ! Piou !',venge:'Cette fois, j’ai révisé. Un peu.',salut:'Piou ! On joue ?|Coucou ! C’est laquelle, la pièce qui fait peur ?',
 calme:'Je vais en {c}. C’est joli, {c}.|Piou piou.|Hop, {m} !|Je crois que ça se joue comme ça.|Maman dit de sortir ses pièces.|J’ai fermé les yeux et j’ai joué.|C’est encore à moi ? Ah non.|{c}, parce que c’est tout doux.',
 prise:'Miam, {p} !|Oh ! J’ai attrapé {p} !|Je peux garder {p} ?',aie:'Hé ! C’était à moi, {p}…|Piou… rends-moi {p}.|Oh non, {p}, dans la boîte !',
 echange:'Un pour toi, un pour moi.|On échange ? J’aime bien échanger.',echec:'Échec ! C’est bien comme ça qu’on dit ?|Piou, le roi !',pare:'Ouf, mon roi a eu peur.|Vite, vite, on se cache !',
 roque:'Deux pièces d’un coup, on a le droit ?',livre:'{o} ? Je ne connais pas ce mot.',mene:'J’ai plus de pièces ! J’ai compté.|Je gagne ? Pour de vrai ?',perd:'Il ne reste pas grand monde chez moi…|C’est vide, ici. Piou ?',finale:'Où sont passées toutes les pièces ?',
-promo:'Mon pion est devenu grand !',gagne:'J’ai gagné ? J’AI GAGNÉ ! Piou !',perdu:'Encore ! Encore ! On recommence !|Piou… bien joué.',nulle:'Personne ne perd ? J’aime bien ça.',bravo:'Waouh, comment tu fais ça ?',gaffe:'Euh… c’est vraiment ce coup-là ?'},
-mulot:{salut:'Oh, de la visite. On joue, tout doucement ?|Bonjour. Tu n’aurais pas un peu de fromage ?',
+promo:'Mon pion est devenu grand !',gagne:'J’ai gagné ? J’AI GAGNÉ ! Piou !',perdu:'Encore ! Encore ! On recommence !|Piou… bien joué.',nulle:'Personne ne perd ? J’aime bien ça.',bravo:'Waouh, comment tu fais ça ?|Oh la la, trop fort !',gaffe:'Euh… c’est vraiment ce coup-là ?|Moi aussi, je me trompe tout le temps !'},
+mulot:{attend:'Prends ton temps, je grignote.|Je peux rester cachée ici ?',encore:'Pardon pour la dernière fois…',venge:'Encore toi ? Je reste près du mur.',salut:'Oh, de la visite. On joue, tout doucement ?|Bonjour. Tu n’aurais pas un peu de fromage ?',
 calme:'Un petit pas en {c}.|Sans bruit, {m}.|Je préfère rester près du mur.|Je grignote une case.|Doucement, doucement.|{c}, ça sent bon par ici.|Je ne fais que passer.|Ne me regarde pas comme ça.',
 prise:'Je grignote {p}.|{p} traînait. Je range.|Miam. Avec du gruyère, ce serait parfait.',aie:'Aïe, {p}…|Je savais bien que j’oubliais quelque chose.|Tu prends tout, dis donc.',
 echange:'Miette contre miette.|Partageons.',echec:'Oh pardon, échec.|Échec, sans vouloir déranger.',pare:'Au trou, vite !|Le chat ! Ah non, juste un échec.',
 roque:'Le roi rentre dans son trou.',livre:'{o}. J’ai grignoté ce livre.',mene:'J’ai fait des réserves pour l’hiver.|Mon garde-manger est plein.',perd:'Le placard est vide…|Il me reste des miettes.',finale:'C’est calme, tout à coup.',
-promo:'La souris qui devient reine !',gagne:'J’ai gagné ? Je n’ai pas fait exprès.',perdu:'Je retourne dans mon trou. Belle partie.|Tu m’as eu, bien joué.',nulle:'On partage le fromage.',bravo:'Oh, joli. Je n’ai rien vu venir.',gaffe:'Tu as laissé tomber quelque chose, non ?'},
-pepin:{salut:'Vite vite, on joue ! J’ai des noisettes à ranger.|Prêt ? Moi oui. Depuis longtemps !',
+promo:'La souris qui devient reine !',gagne:'J’ai gagné ? Je n’ai pas fait exprès.',perdu:'Je retourne dans mon trou. Belle partie.|Tu m’as eu, bien joué.',nulle:'On partage le fromage.',bravo:'Oh, joli. Je n’ai rien vu venir.|Chut, c’était très bien joué.',gaffe:'Tu as laissé tomber quelque chose, non ?|Tu es sûr ? Je ne veux pas t’ennuyer.'},
+pepin:{attend:'Alors ? Alors ? Alors ?|J’ai eu le temps de ranger dix noisettes !',encore:'Je t’ai déjà battu ! On recommence, vite !',venge:'Cette fois, je vais encore plus vite !',salut:'Vite vite, on joue ! J’ai des noisettes à ranger.|Prêt ? Moi oui. Depuis longtemps !',
 calme:'Hop, {c} !|{m}, saute !|Déjà joué ! À toi !|Je réfléchis après, c’est plus rapide.|Une noisette en {c}.|D’une branche à l’autre !|Oh, une case libre !|Allez, allez, allez !',
 prise:'Et une noisette, une ! {p} !|{p} ? Dans ma réserve !|Attrapé !',aie:'Ma noisette !|{p} ! J’avais oublié de garder ça.|Oups, trop vite.',
 echange:'Noisette contre noisette.|Échange éclair !',echec:'Échec ! Hop !|Le roi, là, là, là !',pare:'Je grimpe à l’abri !|Raté, je suis déjà plus haut.',
 roque:'Le roi dans l’arbre, la tour devant.',livre:'{o}, je la joue les yeux fermés.',mene:'Ma réserve déborde !|J’ai plus de noisettes que toi !',perd:'L’hiver va être long…|Qui a vidé mon arbre ?',finale:'Les feuilles sont tombées. On y voit clair !',
-promo:'Tout en haut de l’arbre !',gagne:'Gagné ! Et vite, en plus !',perdu:'J’ai glissé de la branche. Revanche !|Trop vite, encore trop vite…',nulle:'Moitié-moitié, comme les noisettes.',bravo:'Oh, celle-là était bien cachée !',gaffe:'Tu joues aussi vite que moi !'},
-trotte:{salut:'Un ami ! On joue, on joue ?|Salut ! Je suis content que tu sois là !',
+promo:'Tout en haut de l’arbre !',gagne:'Gagné ! Et vite, en plus !',perdu:'J’ai glissé de la branche. Revanche !|Trop vite, encore trop vite…',nulle:'Moitié-moitié, comme les noisettes.',bravo:'Oh, celle-là était bien cachée !|Waouh, tu grimpes vite !',gaffe:'Tu joues aussi vite que moi !|Trop vite ! Même pour moi !'},
+trotte:{attend:'Je t’attends. Je suis bien, là.|On joue encore, dis ?',encore:'J’ai gagné, mais je t’aime quand même.',venge:'Tu m’as battu ! Trop bien ! Encore !',salut:'Un ami ! On joue, on joue ?|Salut ! Je suis content que tu sois là !',
 calme:'{m} va en {c} ! C’est bien, ça ?|Je garde la maison.|Je renifle un plan par ici.|Je suis la piste.|Ouaf !|Je creuse en {c}.|Assis, {m}. Pas bouger.|Tu joues la balle, je la rapporte.',
 prise:'Je te rapporte {p} !|Attrapé ! C’est à moi, {p} !|Ouaf ! Bonne prise.',aie:'Mon os ! Enfin, {p}…|Ce n’est pas grave, on reste amis.|Oh… {p}.',
 echange:'Donnant, donnant.|On échange les balles !',echec:'Échec ! Ouaf ouaf !|J’ai trouvé ton roi !',pare:'Personne ne touche à mon roi !|Je monte la garde.',
 roque:'Le roi à la niche, bien au chaud.',livre:'{o} ! Mon maître joue ça aussi.',mene:'Je tiens le bon bout du bâton.|C’est moi qui mène la promenade !',perd:'La queue entre les pattes, mais je continue.|Je ne lâche pas le morceau.',finale:'Le parc est presque vide. On joue encore ?',
-promo:'Bon chien ! Un pion devenu grand !',gagne:'Gagné ! Une caresse ?',perdu:'Bravo ! On y retourne ? Dis, on y retourne ?|Plus fort que le facteur !',nulle:'Égalité ! Tout le monde a droit à un biscuit.',bravo:'Oh, le beau tour ! Tu me l’apprends ?',gaffe:'Tu as perdu ta balle, je crois.'},
-galop:{salut:'En selle ! La course commence.|Tu tiens sur un cheval ? On va voir.',
+promo:'Bon chien ! Un pion devenu grand !',gagne:'Gagné ! Une caresse ?',perdu:'Bravo ! On y retourne ? Dis, on y retourne ?|Plus fort que le facteur !',nulle:'Égalité ! Tout le monde a droit à un biscuit.',bravo:'Oh, le beau tour ! Tu me l’apprends ?|Bien ! Bon humain !',gaffe:'Tu as perdu ta balle, je crois.|Oh… Tu veux qu’on fasse une pause ?'},
+galop:{attend:'Je piaffe, moi !|On s’est arrêté au relais ?',encore:'Dernière course : une victoire pour moi.',venge:'Je veux ma revanche. En piste !',salut:'En selle ! La course commence.|Tu tiens sur un cheval ? On va voir.',
 calme:'Au trot jusqu’en {c}.|{m} prend de l’élan.|Je connais ce terrain.|Un coup en ligne droite.|Tout en souplesse.|{c}, belle foulée.|Je garde la corde.|Pas besoin de cravache.',
 prise:'Je saute l’obstacle et je prends {p}.|{p}, au passage.|Au galop, on ramasse tout.',aie:'Un faux pas… {p} est à terre.|Je me relève, je repars.|Tu m’as désarçonné.',
 echange:'Botte à botte.|On change de monture.',echec:'Échec, à bride abattue !|Ton roi est au pas, moi au galop.',pare:'Je me cabre, mais je tiens.|Un écart, et c’est passé.',
 roque:'Le roi rentre à l’écurie.',livre:'{o} : une piste que je connais.',mene:'Une bonne longueur d’avance.|Je vois déjà le poteau.',perd:'Je suis derrière, mais la ligne est loin.|Un bon cheval finit la course.',finale:'Dernière ligne droite !',
-promo:'Premier au poteau !',gagne:'Victoire d’une encolure ! Belle course.',perdu:'Tu passes la ligne avant moi. Chapeau.|Battu au sprint. On recourt ?',nulle:'Photo d’arrivée : égalité.',bravo:'Quelle foulée ! Beau coup.',gaffe:'Refus devant l’obstacle ?'},
-crecelle:{salut:'Bonjour ! Bonjour ! On joue ! On joue !|Qui est là ? Qui est là ? Ah, c’est toi !',
+promo:'Premier au poteau !',gagne:'Victoire d’une encolure ! Belle course.',perdu:'Tu passes la ligne avant moi. Chapeau.|Battu au sprint. On recourt ?',nulle:'Photo d’arrivée : égalité.',bravo:'Quelle foulée ! Beau coup.|Belle allure, continue !',gaffe:'Refus devant l’obstacle ?|Tu as raté le virage.'},
+crecelle:{attend:'Allô ? Allô ? Tu joues ?|Silence… Je déteste le silence !',encore:'Qui a gagné ? Moi ! Qui a gagné ? Moi !',venge:'Revanche ! Revanche ! Revanche !',salut:'Bonjour ! Bonjour ! On joue ! On joue !|Qui est là ? Qui est là ? Ah, c’est toi !',
 calme:'{c} ! {c} !|Joli coup ! Je parle du mien.|Tu as vu ? Tu as vu ?|Je l’ai entendu quelque part, celui-là.|{m} en {c}, je répète : en {c}.|Bavarder, jouer, bavarder.|Chut… non, rien.|À toi ! À toi !',
 prise:'{p} ! {p} ! Pour moi !|Pris ! Pris ! Pris !|Coco veut {p}. Coco a {p}.',aie:'Au voleur ! Au voleur !|{p} ! Rends ! Rends !|J’en perds mes plumes.',
 echange:'Tu prends, je prends ! Tu prends, je prends !|Troc ! Troc !',echec:'Échec ! Échec ! Échec !|Bonjour, le roi !',pare:'Même pas peur ! Même pas peur !|Je m’envole.',
 roque:'Le roi dans la cage, porte fermée.',livre:'{o} ! Je sais le dire ! Je sais le dire !',mene:'Qui gagne ? Crécelle ! Qui gagne ? Crécelle !|J’ai le plus beau plumage.',perd:'On n’en parle pas. On n’en parle pas.|Je change de sujet : il fait beau, non ?',finale:'Ça résonne, ici ! Ça résonne !',
-promo:'Une dame ! Une dame !',gagne:'Gagné ! Gagné ! Je le répéterai partout !',perdu:'Bien joué. Bien joué. Oui, je l’ai dit deux fois.|Ne le répète pas !',nulle:'Ni toi ni moi ! Ni toi ni moi !',bravo:'Oh ! Refais voir ! Refais voir !',gaffe:'Oups ! Oups ! Ce n’est pas moi !'},
-biais:{salut:'Pose tes pièces là, je ne touche à rien. Promis.|Bonsoir. Belle collection que tu as là.',
+promo:'Une dame ! Une dame !',gagne:'Gagné ! Gagné ! Je le répéterai partout !',perdu:'Bien joué. Bien joué. Oui, je l’ai dit deux fois.|Ne le répète pas !',nulle:'Ni toi ni moi ! Ni toi ni moi !',bravo:'Oh ! Refais voir ! Refais voir !|Bravo ! Bravo ! Bravo !',gaffe:'Oups ! Oups ! Ce n’est pas moi !|Aïe aïe aïe ! Aïe aïe aïe !'},
+biais:{attend:'Tu hésites. J’adore ça.|Je fais les poches en attendant.',encore:'Tu reviens ? Il te restait quelque chose ?',venge:'Tu m’as pris un point. Je viens le reprendre.',salut:'Pose tes pièces là, je ne touche à rien. Promis.|Bonsoir. Belle collection que tu as là.',
 calme:'{m} se glisse en {c}. Tu n’as rien vu.|Je passe par la fenêtre.|Toujours de biais, jamais de face.|Je repère les lieux.|{c} : bonne cachette.|Continue, je regarde juste.|Un coup discret.|Les diagonales, c’est ma ruelle.',
 prise:'{p} ? Jamais vu.|Je l’ai trouvé par terre.|Dans le sac.',aie:'Voler un voleur… bien joué.|{p} ! C’est ma spécialité, normalement.|D’accord, on est quittes.',
 echange:'Un marché honnête, pour une fois.|Je prends le mien, tu prends le tien.',echec:'Échec. Les mains en l’air.|J’ai trouvé la porte du roi.',pare:'Jamais pris.|Je connais toutes les sorties.',
 roque:'Le roi se fait oublier dans un coin.',livre:'{o}. Volée à un maître.',mene:'Le butin est bon, ce soir.|Mon sac devient lourd.',perd:'Un coup de filet, on dirait.|J’ai connu des nuits meilleures.',finale:'La ville dort. À nous deux.',
-promo:'Nouvelle identité, nouveau visage.',gagne:'Tout est là. Je file. Merci pour la partie.',perdu:'Pris la main dans le sac. Bravo.|Je plaide coupable. Revanche ?',nulle:'On partage le butin.',bravo:'Tu as des doigts agiles, toi aussi.',gaffe:'Tu devrais fermer à clé.'},
-donjon:{salut:'Bonjour. Prenons notre temps.|Je n’oublie jamais une partie. Commençons.',
+promo:'Nouvelle identité, nouveau visage.',gagne:'Tout est là. Je file. Merci pour la partie.',perdu:'Pris la main dans le sac. Bravo.|Je plaide coupable. Revanche ?',nulle:'On partage le butin.',bravo:'Tu as des doigts agiles, toi aussi.|Propre. Sans une trace.',gaffe:'Tu devrais fermer à clé.|Merci pour la porte ouverte.'},
+donjon:{attend:'Prends ton temps. J’ai toute la vie.|Réfléchir est une bonne habitude.',encore:'Je me souviens de ma victoire. Et toi ?',venge:'Je n’ai pas oublié ma défaite.',salut:'Bonjour. Prenons notre temps.|Je n’oublie jamais une partie. Commençons.',
 calme:'{m} en {c}. Solide.|Un pas, puis un autre.|Rien ne presse.|J’ai déjà vu cette position.|Je consolide.|{c}. Je ne bougerai plus.|La patience est une force.|Je m’en souviendrai.',
 prise:'Je prends {p}. Sans colère.|{p} était sur mon chemin.|Un poids de moins.',aie:'Ma peau est épaisse.|{p}… Je m’en souviendrai.|Une perte. Le mur tient.',
 echange:'Échange équitable.|Simplifions.',echec:'Échec. Doucement, mais sûrement.|J’avance vers le roi.',pare:'Le donjon tient bon.|Il en faut plus pour me déplacer.',
 roque:'Le roi est derrière les murs.',livre:'{o}. Ma grand-mère la jouait déjà.',mene:'Le poids est de mon côté.|J’avance, et rien ne m’arrête.',perd:'Le mur se fissure. Il n’est pas tombé.|J’ai déjà tenu dans des positions pires.',finale:'En finale, la mémoire compte.',
-promo:'Lent, mais arrivé.',gagne:'Une partie de plus à garder en mémoire. Merci.',perdu:'Je n’oublierai pas cette leçon.|Bien joué. Vraiment.',nulle:'Deux murs face à face.',bravo:'Un coup dont je me souviendrai.',gaffe:'Voilà un coup que tu voudras oublier.'},
-regine:{salut:'Vous avez osé venir. J’aime ça.|Installez-vous. Ce ne sera pas long.',
+promo:'Lent, mais arrivé.',gagne:'Une partie de plus à garder en mémoire. Merci.',perdu:'Je n’oublierai pas cette leçon.|Bien joué. Vraiment.',nulle:'Deux murs face à face.',bravo:'Un coup dont je me souviendrai.|Bien pesé.',gaffe:'Voilà un coup que tu voudras oublier.|Trop pressé. Respire.'},
+regine:{attend:'Vous hésitez. Je le sens.|J’attends. Pas longtemps.',encore:'De retour ? La leçon n’a pas suffi.',venge:'Vous m’avez battue. Une seule fois.',salut:'Vous avez osé venir. J’aime ça.|Installez-vous. Ce ne sera pas long.',
 calme:'{c}. Évidemment.|{m} se place. Vous devriez faire de même.|Je vous observe.|Chaque case m’appartient un peu.|Un coup de velours.|Je ne chasse jamais au hasard.|Continuez, c’est intéressant.|Silence. Je guette.',
 prise:'{p} est à moi.|Un coup de griffe.|Vous n’en aviez plus besoin.',aie:'Vous me le paierez.|{p}… Quelle audace.|Une égratignure.',
 echange:'Soit. Échangeons.|Je préfère les positions dégagées.',echec:'Échec. À genoux.|Votre roi tremble.',pare:'On ne m’attrape pas ainsi.|Trop lent.',
 roque:'Le roi se retire. Je m’occupe du reste.',livre:'{o}. Du classique, bien porté.',mene:'La proie faiblit.|Vous sentez mes griffes ?',perd:'Un fauve blessé reste un fauve.|Ne criez pas victoire.',finale:'Plus personne pour vous cacher.',
-promo:'Une reine de plus. Enfin de la compagnie.',gagne:'La chasse est finie. Revenez quand vous voudrez.',perdu:'Vous m’avez vaincue. Savourez, c’est rare.|Impressionnant. Je ne le dirai pas deux fois.',nulle:'Personne ne règne aujourd’hui.',bravo:'Tiens. Vous savez rugir, finalement.',gaffe:'C’était un cadeau ? Je n’en refuse jamais.'},
-sire:{salut:'Approchez. Le trône vous accorde une partie.|On vient encore défier la couronne ? Bien.',
+promo:'Une reine de plus. Enfin de la compagnie.',gagne:'La chasse est finie. Revenez quand vous voudrez.',perdu:'Vous m’avez vaincue. Savourez, c’est rare.|Impressionnant. Je ne le dirai pas deux fois.',nulle:'Personne ne règne aujourd’hui.',bravo:'Tiens. Vous savez rugir, finalement.|Joli. Je me méfie, maintenant.',gaffe:'C’était un cadeau ? Je n’en refuse jamais.|Vous baissez la garde.'},
+sire:{attend:'Le trône est patient.|Pesez bien. Cela ne changera rien.',encore:'Vous revenez vers la couronne. Courageux.',venge:'Vous m’avez fait tomber. Je me suis relevé.',salut:'Approchez. Le trône vous accorde une partie.|On vient encore défier la couronne ? Bien.',
 calme:'{c}. Le royaume s’étend.|{m} obéit.|Tout était écrit.|J’ai vu la fin de cette partie.|Un ordre, une case.|Le royaume est calme.|Vous jouez. Je règne.|Prenez votre temps. J’ai le mien.',
 prise:'{p}, au nom de la couronne.|Un tribut. Merci.|Vos terres rétrécissent.',aie:'{p} ? Peu osent.|Une perte prévue.|Intéressant sacrifice. Le mien, bien sûr.',
 echange:'Un échange entre souverains.|Moins de monde à la cour.',echec:'Échec. Inclinez-vous.|Un roi s’adresse à un roi.',pare:'La couronne n’a pas bougé.|On m’a menacé cent fois.',
 roque:'Le roi gagne son château.',livre:'{o}. Du déjà-vu.',mene:'Le règne suit son cours.|L’issue ne fait plus de doute.',perd:'Les rumeurs disaient vrai.|Ma crinière en frémit.',finale:'Il ne reste que l’essentiel : les rois.',
-promo:'Le peuple aussi peut porter la couronne.',gagne:'La couronne reste où elle est. Vous avez bien combattu.',perdu:'Le roi est tombé. Longue vie à vous.',nulle:'Deux couronnes, une paix.',bravo:'Un coup digne de ma cour.',gaffe:'Un faux pas devant le trône.'}};
+promo:'Le peuple aussi peut porter la couronne.',gagne:'La couronne reste où elle est. Vous avez bien combattu.',perdu:'Le roi est tombé. Longue vie à vous.',nulle:'Deux couronnes, une paix.',bravo:'Un coup digne de ma cour.|Bien joué. Je le note.',gaffe:'Un faux pas devant le trône.|La couronne n’en demandait pas tant.'}};
 const MINE={k:'mon roi',q:'ma dame',r:'ma tour',b:'mon fou',n:'mon cavalier',p:'mon pion'};
 // what there is to say about the move that the bot has just played, the most striking thing first
 function mood(){
@@ -2109,10 +2122,12 @@ function mood(){
   if(what=='livre')chat.book=name;
   return[what,{m:MINE[k],p:what=='aie'?THE[lost.toLowerCase()]:got?THE[got.toLowerCase()]:'',c:sqName(m.t),o:name}]}
 /* the bubble: three dots while the bot thinks, then its line, until the next one. The coach speaks alone in the training */
-const chat={book:'',said:[],text:'',was:'',tm:0,
+const chat={book:'',said:[],text:'',was:'',tm:0,idle:0,
+  hello(wait){const g=acct.games.find(g=>g.m=='ai'&&g.b==game.lvl);this.say(!log.length&&g&&g.r!=.5?g.r?'venge':'encore':'salut',{},wait)}, // it remembers how the last game ended
+  wait(){clearTimeout(this.idle);const n=log.length;this.idle=setTimeout(()=>{if(n==log.length&&n&&human()&&!ending()&&!page&&!tour&&!document.hidden)this.say('attend')},30000)}, // once a move, when the player thinks for long
   say(what,to={},wait=0){
-    clearTimeout(this.tm);if(ex||game.free)return;if(!solo())return this.hush();
-    const all=VOICE[bot().face][what].split('|'),l=all.filter(t=>!this.said.includes(t)),t=(l[0]?l:all)[Math.random()*(l.length||all.length)|0];this.said=[...this.said,t].slice(-9);
+    clearTimeout(this.tm);if(ex||game.free)return;if(!solo())return this.hush();if(what!='attend')this.wait();
+    const V=VOICE[bot().face],fresh=k=>V[k].split('|').filter(t=>!this.said.includes(t)),all=V[what].split('|'),one=fresh(what),l=one[0]||!to.c?one:fresh('calme'),t=(l[0]?l:all)[Math.random()*(l.length||all.length)|0];this.said=[...this.said,t].slice(-9);
     const own=t.replace(/\{(\w)\}/g,(_,k)=>to[k]),show=()=>{this.text=t.startsWith('{c}')?own:big(own);$('say').textContent+=` ${bot().name} : ${this.text}`;this.draw()}; // a square keeps its small letter
     if(wait)this.tm=setTimeout(show,wait);else show()},
   hush(){clearTimeout(this.tm);this.text='';this.draw()},
@@ -2131,7 +2146,7 @@ function begin(g,black){
   if(!online()&&(played()||gone))old=[hist,log,gone,game,flip,left];
   if(online()&&g.net?.code!=game.code)net.quit();
   unchoose();if(drag)letGo();game={mode:g.mode,lvl:g.lvl,clock:g.clock,free:g.mode=='ai'&&!!g.free,fen:g.fen||'',...g.net};tour=false;hist=[first(game.fen?board(game.fen):startState())];log=[];gone=look=hint=null;sel=-1;left=full();
-  face(black,{wave:(x,y)=>wait((Math.abs(x-3.5)+(y>3.5?7-y:y)*1.6)*.022)()});weigh();think();refresh();snap();gleam(120);chat.said=[];chat.book='';chat.say('salut',{},500);
+  face(black,{wave:(x,y)=>wait((Math.abs(x-3.5)+(y>3.5?7-y:y)*1.6)*.022)()});weigh();think();refresh();snap();gleam(120);chat.said=[];chat.book='';chat.hello(500);
   if(page||!game.free!=!tab)location.hash=game.free?'#seance':'#jouer';
 }
 function face(black,how={}){ // the side at the bottom
@@ -2820,7 +2835,7 @@ function revive(d){ // the globals of a game, from what was saved of it
 function start(d){
   if(!d?.h)try{d=JSON.parse(localStorage.getItem('roque-game'))}catch{} // the page was reloaded
   d=d||{};if(d.bench&&!d.bench.free!=!d.free){revive(d.bench);bench=freeze()}revive(d);
-  recall();dress();think();refresh();arrange({snap:true});wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();else if(online())net.open();else chat.say('salut',{},900);weigh();
+  recall();dress();think();refresh();arrange({snap:true});wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();else if(online())net.open();else chat.hello(900);weigh();
   setTimeout(()=>fish.load().then(()=>fish.wants&&fish.grow()),900);setTimeout(develop,1500); // once the page has arrived
   if(calm.matches)return;
   // the page arrives: its rows rise one after the other, then the men are set down. Each film is let go at its end: Chromium keeps it otherwise, and then plays no later transition of the same element by itself
