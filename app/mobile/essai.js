@@ -26,6 +26,6 @@ const root = document.documentElement, slide = async () => { const gaps = []; le
   for (const h of ['regles', 'jouer', 'profil', 'jouer']) { location.hash = h; await wait(1400) }
   on = false; return Math.round(gaps.sort((a, b) => b - a).slice(0, 8).reduce((a, b) => a + b, 0)) };
 await slide(); // once for nothing: everything is drawn for the first time
-if (root.matches('.desk')) { said.slide = [await slide()]; root.classList.remove('desk'); said.slide.push(await slide()); root.classList.add('desk') } else said.slide = [await slide()];
+said.slide = [await slide()]; root.classList.toggle('desk'); await slide(); said.slide.push(await slide()); root.classList.toggle('desk'); said.slide.push(await slide(), root.matches('.desk')); // as it is, the other way, and as it is again
 said.ok = ['engine', 'answer', 'kept', 'save', 'light', 'lines', 'code', 'width', 'fits'].every(k => said[k]) && !said.missing.length;
 return JSON.stringify(said);
