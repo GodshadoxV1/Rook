@@ -70,7 +70,9 @@ jobs:
             for i in $(seq 150); do grep -q ESSAI vues/$1.txt && break; sleep 2; done
             xcrun simctl io $phone screenshot vues/$1.png; sleep 6; xcrun simctl io $phone screenshot vues/$1-couche.png; cat vues/$1.txt
             grep -q '"ok":true' vues/$1.txt
-            xcrun simctl terminate $phone $app; xcrun simctl ui $phone appearance dark; xcrun simctl launch $phone $app; sleep 25; xcrun simctl io $phone screenshot vues/$1-revenu.png
+            xcrun simctl terminate $phone $app; xcrun simctl ui $phone appearance dark; xcrun simctl launch $phone $app; SECONDS=0
+            until xcrun simctl io $phone screenshot vues/$1-revenu.png; [ $(stat -f %z vues/$1-revenu.png) -gt 500000 ]; do [ $SECONDS -lt 180 ]; sleep 5; done # an empty screen weighs under 100 kB, the board over 1 MB
+            echo "$1: back after $SECONDS s"
             xcrun simctl shutdown $phone
           }
           one petit 'iPhone SE'; one encoche 'iPhone 1'; one tablette iPad
