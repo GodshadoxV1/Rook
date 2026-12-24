@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   android:
-    concurrency: { group: 'android-${{ github.ref }}-${{ matrix.gpu }}-${{ matrix.page }}', cancel-in-progress: true }
-    strategy: { fail-fast: false, matrix: { gpu: [swiftshader_indirect, swangle_indirect], page: [''], include: [{ gpu: swiftshader_indirect, page: 51244d7ca259f217b0b5e30d6f6dd5b51a381609 }] } } # the two ways to draw without a graphics card do not fail at the same things
+    concurrency: { group: 'android-${{ github.ref }}-${{ matrix.gpu }}', cancel-in-progress: true }
+    strategy: { fail-fast: false, matrix: { gpu: [swiftshader_indirect, swangle_indirect] } } # the two ways to draw without a graphics card do not fail at the same things
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: { run: { working-directory: app/mobile/android } }
@@ -20,8 +20,6 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
-      - if: matrix.page # an older page, to know what comes from the driver
-        run: git fetch -q --depth 1 origin ${{ matrix.page }} && git show ${{ matrix.page }}:index.html > ../../../index.html
       - run: ./paquet.sh out/Rook-essai.apk debug
       - name: A phone
         run: |
@@ -50,7 +48,7 @@ jobs:
           [ -z "$bad" ]
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: 'vues-android-${{ matrix.gpu }}${{ matrix.page }}', path: app/mobile/android/vues }
+        with: { name: 'vues-android-${{ matrix.gpu }}', path: app/mobile/android/vues }
 
   ios:
     if: "!contains(github.event.head_commit.message, 'Android only')"
