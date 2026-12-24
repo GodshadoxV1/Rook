@@ -1,6 +1,10 @@
 # Rook
 
-Jeu d'échecs dans le navigateur, sans compte.
+Jeu d'échecs dans le navigateur/application, sans compte.
+
+## Navigateur
+
+https://godshadoxv1.github.io/rook/
 
 ## Application
 
