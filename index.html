@@ -11,7 +11,7 @@
 <script>if(window.RookApp||navigator.standalone){ // a program follows the size of its device: a narrow phone shows the page a little smaller, a large one and a tablet larger, where a browser gives every screen the same pixels
 document.documentElement.dataset.app='';const view=document.querySelector('[name=viewport]'),fit=()=>{
   const w=outerWidth||screen.width,s=Math.min(w,screen.width,screen.height),to=s<360?360:s<=390?s:390+(s-390)*.6; // s: the short side, and not the height of the window, which a keyboard changes
-  const n=Math.max(Math.round(w*to/s),w>s&&w>=900?900:0),c=n==w?'width=device-width,initial-scale=1,viewport-fit=cover':`width=${n},initial-scale=${w/n},viewport-fit=cover`; // 900: a tablet lying down keeps its two columns
+  const n=Math.max(Math.round(w*to/s),w>s&&s>=600?900:0),c=n==w?'width=device-width,initial-scale=1,viewport-fit=cover':`width=${n},initial-scale=${w/n},viewport-fit=cover`; // 900: a tablet lying down keeps its two columns
   if(view.content!=c)view.content=c;document.documentElement.style.setProperty('--dot-px',n/w/devicePixelRatio+'px')}; // one dot of the screen: the squares of the board are a whole number of them
 fit();addEventListener('resize',fit)}</script>
 <script>{ // before anything is drawn: the board, the wallpaper and the light of last time, and the pictures of the men, asked for at once
@@ -489,10 +489,11 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .focus .tabs{translate:0 var(--gone,140%);opacity:0;pointer-events:none}
 /* the programs for phones and tablets: everything on one screen, and the moves take what is left, down to a single line */
 @media(max-width:899px) and (min-height:501px){
-:root[data-app]{--chrome:342px}:root[data-app].tutored{--chrome:368px}
+:root[data-app]{--chrome:352px}:root[data-app].tutored{--chrome:378px}
 [data-app] body:not(.focus) .play{box-sizing:border-box;height:100svh;padding-bottom:calc(84px + env(safe-area-inset-bottom));grid-template-rows:auto auto auto minmax(0,1fr)}
-[data-app] .log{container-type:size;min-height:40px;margin-top:4px;padding-block:3px}[data-app] .bar{margin-top:5px}[data-app] #moves{min-height:0;max-height:none}
-@container(max-height:82px){[data-app] .bar{position:absolute;inset:0 0 0 auto;margin:0 6px 0 0}[data-app] .page .bar h2,[data-app] #mane{display:none}[data-app] #moves{margin-right:84px}[data-app] #moves .none{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}}}
+[data-app] .log{container-type:size;min-height:40px;margin-top:4px;padding-block:3px}[data-app] .bar{margin-top:5px}[data-app] #moves{min-height:0;max-height:none}}
+@container(max-height:82px){[data-app] .bar{position:absolute;inset:0 0 0 auto;margin:0 6px 0 0}[data-app] .page .bar h2,[data-app] #mane{display:none}[data-app] #moves{margin-right:84px}[data-app] #moves .none{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}}
+@media(min-width:600px) and (max-height:500px){[data-app] body:not(.focus) .play{grid-template-rows:auto auto minmax(44px,1fr) auto}[data-app] .log{padding-block:4px}}
 @media(max-width:374px){[data-app] body:not(.focus) .dock{grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:8px}}
 @media(max-width:599px) and (min-height:641px) and (max-height:700px){:root[data-app]{--chrome:302px}:root[data-app].tutored{--chrome:328px}[data-app] .tabs{height:54px;bottom:calc(6px + env(safe-area-inset-bottom))}[data-app] .tabs svg{width:22px;height:22px}[data-app] body:not(.focus) .stage{--h:36px}[data-app] .group>.tile,[data-app] .dock>.tile{min-height:46px}[data-app] body:not(.focus) .play{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
 @media(max-width:599px) and (min-height:501px) and (max-height:640px){:root[data-app]{--chrome:290px}:root[data-app].tutored{--chrome:306px}[data-app] body:not(.focus) .play{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}

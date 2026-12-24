@@ -20,6 +20,7 @@ said.width = document.documentElement.scrollWidth <= innerWidth;
 $('pair-x').click(); location.hash = '#jouer'; await wait(1500);
 said.screen = [innerWidth, innerHeight, outerWidth, screen.width, screen.height, devicePixelRatio, getComputedStyle($('p-jouer')).paddingTop];
 const box = q => document.querySelector(q).getBoundingClientRect();
+said.gap = Math.round(box('#tabs').top - box('.log').bottom);
 said.fits = document.documentElement.scrollHeight <= innerHeight + 1 && (innerWidth >= 900 || box('.log').bottom <= box('#tabs').top); // the whole game on one screen, nothing under the tabs
 const root = document.documentElement, slide = async () => { const gaps = []; let last = performance.now(), on = true; // the longest waits between two images while the pages change
   const f = t => { gaps.push(t - last); last = t; if (on) requestAnimationFrame(f) }; requestAnimationFrame(f);
