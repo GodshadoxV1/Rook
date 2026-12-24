@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 if [ "$(uname)" = Darwin ]; then
   app="/Applications/$2.app" data=~/Library/Application\ Support/io.github.godshadoxv1.rook.java
-  rm -rf "$app" "$data"; mkdir "$data"
+  rm -rf "$app" "$data" ~/Library/WebKit/io.github.godshadoxv1.rook; mkdir "$data"
   hdiutil attach -nobrowse -quiet "$1"
   cp -R "/Volumes/$2/$2.app" /Applications/
   hdiutil detach -quiet -force "/Volumes/$2" # still mounted, it would be tried in place of the next one
@@ -14,10 +14,20 @@ if [ "$(uname)" = Darwin ]; then
   open "$app"
 else
   case $1 in *rust*) silent=/S;; *) silent=/qn;; esac
+  rm -rf "$LOCALAPPDATA"/io.github.godshadoxv1.rook*
   MSYS_NO_PATHCONV=1 "./$1" $silent
   cmd //c start "" "$(cygpath -w "$(find "$APPDATA/Microsoft/Windows/Start Menu/Programs" -name "$2.lnk")")"
 fi
 "$EYE" Essai.java "$3" "vues/$4.png"
+# the whole Stockfish, which the page fetches at the first opening and keeps in its database: two parts of 40 MB
+kept=0
+for _ in $(seq 40); do
+  kept=$(find ~/Library/WebKit ~/Library/Application\ Support/io.github.godshadoxv1.rook* "${LOCALAPPDATA:-/none}"/io.github.godshadoxv1.rook* -ipath '*indexeddb*' -size +35M 2>/dev/null | wc -l || true)
+  [ $kept -ge 2 ] && break
+  sleep 3
+done
+echo "$kept parts of the whole Stockfish kept"
+[ $kept -ge 2 ]
 # and closes it: nothing to close means that it did not hold
 if [ "$(uname)" = Darwin ]; then
   pkill -f "$app/Contents/MacOS/"

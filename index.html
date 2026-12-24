@@ -1357,11 +1357,12 @@ addEventListener('keydown',e=>{if(asked&&e.key=='Escape')unchoose(true)},true);
 /* ---------- Stockfish, in a worker: the page never waits for it. One question at a time, the next ones queue ---------- */
 const fish={
   load(){return this.ready??=new Promise((ok,no)=>{
-    const el=document.createElement('script');el.src='stockfish.js';el.onerror=no;setTimeout(no,20000);
-    el.onload=()=>this.hire(this.light(),6000).then(w=>ok(this.w=w),no);
+    const el=document.createElement('script');el.src='stockfish.js';el.onerror=no;const late=setTimeout(no,20000);
+    el.onload=()=>clearTimeout(late)||this.hire(this.light(),30000).then(w=>ok(this.w=w),no);
     document.head.append(el)}).then(()=>this.tell(),()=>{this.dead=true;this.tell('Stockfish n’a pas pu démarrer ici : un moteur plus simple joue à sa place, sans avis sur les coups.')})},
   tell(t){$('engine').textContent=t||`Adversaires, indices et avis : Stockfish 19${this.big?' complet':''}.`},
   light(){const{js,wasm}=STOCKFISH;return[`const wasm=Uint8Array.from(atob("${wasm}"),c=>c.charCodeAt(0));self.fetch=async()=>new Response(wasm,{headers:{'content-type':'application/wasm'}});`,js]}, // the engine fetches its wasm by itself: it is given the one that came along
+  // ms is long: a slow phone may take ten seconds, and one that cannot start it says so at once
   hire(code,ms,wasm){return new Promise((ok,no)=>{setTimeout(no,ms);
     const w=new Worker(URL.createObjectURL(new Blob(code,{type:'text/javascript'})));w.onerror=no;if(wasm)w.postMessage(wasm);w.postMessage('uci');
     w.onmessage=e=>{const l=e.data;if(l=='uciok')ok(w);else if(/^bestmove/.test(l)){this.end?.(l.split(' ')[1]);this.end=null}else if(/ pv /.test(l)&&!/bound/.test(l))this.heard?.(l)}})},
@@ -1390,7 +1391,7 @@ const fish={
     }catch{this.growing=false;this.tell('Le Stockfish complet n’a pas pu être installé ici : le léger continue.')}
   },
   change(w,big){const swap=()=>{this.w?.terminate();this.w=w;this.dead=false;this.big=big;this.tell()};this.tail=(this.tail||Promise.resolve()).then(swap,swap)},
-  async shrink(){if(!this.big)return;this.change(await this.hire(this.light(),6000),false)},
+  async shrink(){if(!this.big)return;this.change(await this.hire(this.light(),30000),false)},
   // n: after how many moves. still(): is the answer still wanted? Gives {best, lines: [{uci, cp}]} seen by the side to move, or nothing
   ask(n,how,still,{many=1,elo=0,brief=false}={}){
     const moves=log.slice(0,n).map(x=>x.uci).join(' ');

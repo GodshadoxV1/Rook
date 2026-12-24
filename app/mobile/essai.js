@@ -4,6 +4,8 @@ const until = async (f, ms) => { for (const end = Date.now() + ms; Date.now() < 
 const tap = square => [...document.querySelectorAll('.sq')].find(e => e.getAttribute('aria-label').startsWith(square)).click();
 const moves = () => document.querySelector('.log').innerText.replace(/\s+/g, ' ');
 said.engine = await until(() => /Stockfish 19/.test($('engine').textContent), 60000);
+said.after = Math.round(performance.now() / 1000);
+said.words = $('engine').textContent;
 tap('e2'); tap('e4');
 said.answer = await until(() => /1\. e4 [^ ?]*[a-h][1-8]/.test(moves()), 40000);
 said.moves = moves().slice(0, 40);
