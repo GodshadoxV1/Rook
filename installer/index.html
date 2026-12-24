@@ -29,13 +29,13 @@ a{color:inherit}nav{text-align:center;margin-top:28px}
 <header><img src="../icon-180.png" alt=""><h1>Installer Rook</h1><p class="soft" id="say">Choisir son ordinateur.</p></header>
 
 <section id="windows">
-<h2>Windows 10 ou 11</h2><p class="soft">3 Mo</p>
+<h2>Windows 10 ou 11</h2><p class="soft">4 Mo</p>
 <a class="get" href="Rook-rust-windows.exe" download>Télécharger pour Windows</a>
 <ol><li>Ouvrir le fichier téléchargé.</li><li>Si un écran bleu s’affiche : « Informations complémentaires », puis « Exécuter quand même ».</li><li>Suivre l’installation, puis lancer Rook.</li></ol>
 </section>
 
 <section id="mac">
-<h2>Mac récent</h2><p class="soft">macOS 13.1 ou plus, puce Apple ou Intel. 9 Mo</p>
+<h2>Mac récent</h2><p class="soft">macOS 13.1 ou plus, puce Apple ou Intel. 10 Mo</p>
 <a class="get" href="Rook-rust-mac.dmg" download>Télécharger pour Mac</a>
 <ol><li>Ouvrir le fichier téléchargé, puis glisser Rook dans Applications.</li><li>Ouvrir Rook, puis fermer le message d’avertissement.</li><li>Dans Réglages Système, Confidentialité et sécurité : « Ouvrir quand même ». Sur macOS 13 et 14 : clic droit sur Rook, puis « Ouvrir ».</li></ol>
 </section>
@@ -56,7 +56,7 @@ if(phone)say.textContent='Ouvrir cette page sur un ordinateur Windows ou Mac.';
 if(mine){var box=document.getElementById(mine);box.parentNode.insertBefore(box,document.querySelector('section'));say.textContent='La version pour cet ordinateur est en premier.'}
 
 // GitHub takes no file over 100 MB: this one is in four parts, put together here
-var button=document.getElementById('join'),label=button.textContent,name='Rook-java-ancien-mac.dmg',size=153114841;
+var button=document.getElementById('join'),label=button.textContent,name='Rook-java-ancien-mac.dmg',size=153660665;
 button.onclick=function(){
   var parts=[],had=0;button.disabled=true;
   function fail(){button.disabled=false;button.textContent='Échec du téléchargement. Réessayer'}
