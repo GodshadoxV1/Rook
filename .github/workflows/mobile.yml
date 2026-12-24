@@ -39,8 +39,8 @@ jobs:
           mkdir -p vues; adb exec-out screencap -p > vues/ouvert.png
           adb forward tcp:9333 localabstract:webview_devtools_remote_$(adb shell pidof $app)
           node essai.mjs 9333 || { adb logcat -d | grep 'I chromium\|AndroidRuntime' | tail -40; adb exec-out screencap -p > vues/echec.png; exit 1; }
-          sleep 2; adb exec-out screencap -p > vues/joue.png
-          adb shell am force-stop $app; adb shell cmd uimode night yes; adb shell am start -W -n $app/.Rook; sleep 10; adb exec-out screencap -p > vues/revenu.png
+          sleep 40; adb exec-out screencap -p > vues/joue.png # with no graphics card, an animation takes a long time there
+          adb shell am force-stop $app; adb shell cmd uimode night yes; adb shell am start -W -n $app/.Rook; sleep 60; adb exec-out screencap -p > vues/revenu.png
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: vues-android, path: app/mobile/android/vues }
