@@ -31,4 +31,9 @@ const many=Array.from({length:200},(_,i)=>g(i/9,1000,i%2)),m=replay(many);assert
 const read=(s,u)=>{const m=E.legal(s).find(m=>E.sqName(m.f)+E.sqName(m.t)==u.slice(0,4));assert.ok(m,u);return u[4]?{...m,p:u[4]}:m};
 const pbs=cut('const PB=`','`.split').slice(10).split('\n');assert.ok(pbs.length>100);
 for(const p of pbs){const[k,f,...us]=p.split('|');let s=board(f+' 0 1');for(const u of us)s=E.make(s,read(s,u));assert.equal(us.length%2,0,p);if(k=='m')assert.ok(!E.legal(s).length&&E.inCheck(s),p)}
+// an account read back: a photo only when it is one, a face that exists, nothing else gets in
+const{clean}=new Function('ID','ENDS','HOW','BOTS',`${cut('const FACES=[','\nconst ENDS=')};return{clean}`)(/^\w{8}$/,[],{mat:1},{6:{rank:100}}),acct=(more)=>clean({id:'abcdefgh',name:'Zoé',face:3,games:[],...more});
+const jpeg='data:image/jpeg;base64,'+'A'.repeat(400);assert.equal(acct({pic:jpeg}).pic,jpeg);
+for(const pic of['data:image/svg+xml;base64,'+'A'.repeat(400),'https://example.com/a.jpg',jpeg+'" onerror="x',jpeg.repeat(200),7])assert.equal(acct({pic}).pic,undefined);
+assert.equal(acct({face:99}).face,0);assert.equal(clean({id:'<b>',games:[]}),null);
 console.log('ok');

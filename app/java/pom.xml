@@ -80,6 +80,8 @@
                     <include>icon-*.png</include>
                     <include>inter*</include>
                     <include>marbre/*</include>
+                    <include>tetes/*</include>
+                    <include>dessins*</include>
                   </includes>
                 </resource>
               </resources>
