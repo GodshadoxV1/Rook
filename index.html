@@ -1138,7 +1138,7 @@ class Man{
     a.t=x;b.t=y;this.s.t=s;a.z=b.z=z;a.r=b.r=this.s.r=r;this.hop=hop;
     this.hold=Math.hypot(a.d,b.d)>.2?null:hold; // already flying: never freeze it in mid-air
     if(!hop)this.l.t=0;
-    this.el.style.zIndex=10;wake(this);
+    this.el.style.zIndex=s<1||this.s.v<.9?0:10;wake(this); // to a tray or from it: under the men that stand in the way, and under the one that takes
   }
   step(dt){
     if(this.hold){if(this.hold(dt))return true;this.hold=null}
@@ -1152,7 +1152,7 @@ class Man{
   place(put){const[c,n]=around(this.turn),x=this.x.v-3.5,y=this.y.v-3.5;put(this.el,{transform:`translate(${(3.5+x*c-y*n)*100}%,${(3.5+x*n+y*c)*100}%) scale(${this.s.v})`})}
   draw(put=paint){
     this.place(put);
-    const{l,r,high}=this,up=`translate(${-r.v*.385}%,${-l.v*(6.2+high*40)}%) scale(${1+l.v*(.1+high*.22)}) rotate(${r.v}deg)`;
+    const{l,r,high}=this,up=`translate(${-r.v*.385}%,${-l.v*(6.2+high*40)}%) scale(${1+l.v*(.1+high*.22)-Math.max(0,r.v)*.0018}) rotate(${r.v}deg)`;
     if(put==paint){if(up==this.up)return;this.up=up}
     put(this.pic,{transform:up});put(this.shade,{transform:`translate(${l.v*8}%,${l.v*14}%) scale(${1+l.v*.22})`,opacity:1-l.v*.4});
   }
@@ -1256,7 +1256,7 @@ $('coords').innerHTML=[0,1].map(f=>Array.from({length:8},(_,n)=>{
 /* sends every man to its place: a square, or the tray of the player who took it */
 function arrange({lead=null,z=1,snap=false,wave=null}={}){
   if(!layer.clientWidth)return;
-  const h=view(),b=layer.getBoundingClientRect(),u=b.width/8,spot={},e=look==null&&ending(),fallen=e&&e.win&&other(e.win);
+  const h=view(),b=layer.getBoundingClientRect(),u=b.width/8,spot={},e=look==null&&!tour&&ending(),fallen=e&&e.win&&other(e.win);
   if(drag&&h.at[drag.q]!=men.indexOf(drag.p))letGo(); // the held man was taken, or a new position came in
   for(const c of[true,false]){
     const r=$(c!=flip?'top':'bot').querySelector('.tray').getBoundingClientRect(),s=Math.min(.5,29/u);
@@ -1339,7 +1339,7 @@ function refresh(){
 function go(n){
   if(ex)return;
   n=within(n,0,log.length);n=n==log.length?null:n;if(n===look&&tour==(n!=null||!!ending()))return;tour=n!=null||!!ending();
-  if(drag)letGo();unchoose();look=n;sel=-1;hint=null;arrange();refresh();
+  const a=look??log.length,m=log[a]?.m;if(drag)letGo();unchoose();look=n;sel=-1;hint=null;arrange(m&&(n??log.length)==a+1?{lead:men[hist[a].at[m.f]]}:{});refresh(); // one move further: played as in the game, what is taken waits for the blow
 }
 
 let was_=null;const state=()=>ex?was_:(was_={bench:bench?.s,h:log.map(x=>[x.m.f,x.m.t,x.m.p||0]),...game,flip,gone,at:Date.now(),left:timed()?{w:rest('w'),b:rest('b')}:null}); // an exercise is not kept: the game under it is
@@ -1379,14 +1379,16 @@ addEventListener('keydown',e=>{if(asked&&e.key=='Escape')unchoose(true)},true);
 const fish={
   load(){return this.ready??=new Promise((ok,no)=>{
     const el=document.createElement('script');el.src='stockfish.js';el.onerror=no;const late=setTimeout(no,20000);
-    el.onload=()=>clearTimeout(late)||this.hire(this.light(),30000).then(w=>ok(this.w=w),no);
+    el.onload=()=>clearTimeout(late)||this.light().then(w=>ok(this.w=w),no);
     document.head.append(el)}).then(()=>this.tell(),()=>{this.dead=true;this.tell('Stockfish n’a pas pu démarrer ici : un moteur plus simple joue à sa place, sans avis sur les coups.')})},
   tell(t){$('engine').textContent=t||`Adversaires, indices et avis : Stockfish 19${this.big?' complet':''}.`},
-  light(){const{js,wasm}=STOCKFISH;return[`const wasm=Uint8Array.from(atob("${wasm}"),c=>c.charCodeAt(0));self.fetch=async()=>new Response(wasm,{headers:{'content-type':'application/wasm'}});`,js]}, // the engine fetches its wasm by itself: it is given the one that came along
+  async light(){const{js,wasm}=STOCKFISH,b=await fetch('data:application/wasm;base64,'+wasm).then(a=>a.blob()).catch(()=>new Blob([Uint8Array.from(atob(wasm),c=>c.charCodeAt(0))]));
+    if(window.RookApp)STOCKFISH.js=STOCKFISH.wasm=''; // a phone never comes back to it: its memory is worth more
+    return this.hire(js,30000,b)},
   // ms is long: a slow phone may take ten seconds, and one that cannot start it says so at once
-  hire(code,ms,wasm){return new Promise((ok,no)=>{
-    const w=new Worker(URL.createObjectURL(new Blob(code,{type:'text/javascript'}))),fail=()=>{w.terminate();no()},late=setTimeout(fail,ms);w.onerror=fail;if(wasm)w.postMessage(wasm);w.postMessage('uci');
-    w.onmessage=e=>{const l=e.data;if(l=='uciok'){clearTimeout(late);w.onerror=null;ok(w)}else if(/^bestmove/.test(l)){this.end?.(l.split(' ')[1]);this.end=null}else if(/ pv /.test(l)&&!/bound/.test(l))this.heard?.(l)}})},
+  hire(js,ms,wasm){return new Promise((ok,no)=>{ // the engine fetches its wasm by itself: it is given the one that comes along
+    const from=URL.createObjectURL(new Blob([`{let got;const had=new Promise(ok=>got=ok);addEventListener('message',e=>{if(e.data instanceof Blob){e.stopImmediatePropagation();got(new Response(e.data,{headers:{'content-type':'application/wasm'}}))}});self.fetch=()=>had}`,js],{type:'text/javascript'})),w=new Worker(from),fail=()=>{w.terminate();no()},late=setTimeout(fail,ms);w.onerror=fail;w.postMessage(wasm);w.postMessage('uci');
+    w.onmessage=e=>{const l=e.data;if(l=='uciok'){clearTimeout(late);w.onerror=null;URL.revokeObjectURL(from);ok(w)}else if(/^bestmove/.test(l)){this.end?.(l.split(' ')[1]);this.end=null}else if(/ pv /.test(l)&&!/bound/.test(l))this.heard?.(l)}})},
   /* the whole Stockfish, with its large network: 79 MB to fetch once, then kept by the browser. In 27 games against the light one, a fifth of a second per move, it won 11 and lost 2.
      The light one plays until the other is ready, and they change places between two questions */
   from:'', // the programs do not carry it: they fetch it from the site
@@ -1425,13 +1427,13 @@ const fish={
         if(box)for(const u of files)await box.delete(u).catch(()=>{}); // what was kept is damaged: without this it would fail at each opening
         if(!old||again)throw e});
       if(!wasm){this.growing=false;return this.grow(true)}
-      what='lancé';await this.load();const w=await this.hire([`{let got;const had=new Promise(ok=>got=ok);addEventListener('message',e=>{if(e.data instanceof Blob){e.stopImmediatePropagation();got(new Response(e.data,{headers:{'content-type':'application/wasm'}}))}});self.fetch=()=>had}`,js],180000,wasm);w.postMessage('setoption name Hash value 64');
+      what='lancé';await this.load();const w=await this.hire(js,180000,wasm);w.postMessage('setoption name Hash value 64');
       this.growing=false;if(!this.wants)return w.terminate();
       this.change(w,true);
     }catch{this.growing=false;this.tell(`Le Stockfish complet n’a pas pu être ${what} : le léger continue. Toucher « Complet » pour réessayer.`)}
   },
   change(w,big){const swap=()=>{this.w?.terminate();this.w=w;this.dead=false;this.big=big;this.tell()};this.tail=(this.tail||Promise.resolve()).then(swap,swap)},
-  async shrink(){if(!this.big)return;this.change(await this.hire(this.light(),30000),false)},
+  async shrink(){if(!this.big)return;this.change(await this.light(),false)},
   // n: after how many moves. still(): is the answer still wanted? Gives {best, lines: [{uci, cp}]} seen by the side to move, or nothing
   ask(n,how,still,{many=1,elo=0,brief=false}={}){
     const moves=log.slice(0,n).map(x=>x.uci).join(' ');
@@ -1577,6 +1579,8 @@ async function weigh(){
     const h=all[n],w=h.s.turn=='w'?1:-1;
     if(!options(h).length){h.cp=inCheck(h.s)?-w*1e4:0;h.ev=chance(h.cp);h.alt=50}
     else{
+      while(live.size)await new Promise(ok=>setTimeout(ok,60)); // a phone has few cores: the engine lets the men land first
+      if(hist[n]!=h)continue;
       const a=await fish.ask(n,'depth 13 movetime 260',()=>hist[n]==h,{many:2,brief:true});
       if(!a?.lines[0]){if(hist[n]!=h)continue;tally(true);break}
       h.cp=a.lines[0].cp*w;h.ev=chance(h.cp);h.best=a.best;h.alt=a.lines[1]?chance(a.lines[1].cp):0;
@@ -2218,7 +2222,7 @@ $('tip').onclick=async()=>{ // the best move, shown on its two squares
   const a=h.best?h:await fish.ask(n,'movetime 500',still),show=m=>{$('tip').classList.remove('wait');if(!m||!still())return;hint=m;sel=-1;refresh();$('say').textContent=`Indice : ${named(h.s.b[m.f])} de ${sqName(m.f)} en ${sqName(m.t)}`};
   if(a||!still())show(a&&read(h.s,a.best));else plain(h.s,3,show)};
 $('prev').onclick=$('back').onclick=()=>go((look??log.length)-1);$('next').onclick=$('on').onclick=()=>go((look??log.length)+1);
-const leave=()=>{tour=false;if(look!=null){look=null;sel=-1;arrange()}refresh()};$('leave').onclick=leave;
+const leave=()=>{tour=false;look=null;sel=-1;arrange();refresh()};$('leave').onclick=leave;
 $('review').onclick=()=>{shut();tour=true;look=null;go(0)};
 $('moves').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.n)};
 addEventListener('keydown',e=>{ // the arrows walk through the game, except where they already have a use
