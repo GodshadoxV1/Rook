@@ -2565,6 +2565,7 @@ $('move-make').onclick=()=>{if(bridge.on&&!$('move-code').hidden){bridge.stop();
 $('move-join').onclick=()=>{const c=codeIn('move-in');if(c.length!=6)return moved('Un code a six signes.');$('move-in').blur();$('move-in').value='';bridge.open(c,false)};
 $('move-in').onkeydown=e=>{if(e.key=='Enter')$('move-join').click()};
 $('save-file').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([written()],{type:'application/json'}));a.href=u;a.download='rook-compte.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000);moved('Fichier enregistré. L’ouvrir ici, sur l’autre appareil.')};
+$('save-file').hidden=!!window.claude||!/\.github\.io$|^localhost$/.test(location.hostname); // the programs and the page on Claude do not save files: the code does the job there
 $('load-file').onclick=()=>$('file').click();
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let d;try{if(f.size<2e7)d=clean(JSON.parse(await f.text()))}catch{}moved(d?adopt(d):'Ce fichier n’est pas un compte Rook.')};
 $('swap-back').onclick=()=>{let d;try{d=clean(JSON.parse(localStorage.getItem(PREV)))}catch{}if(!d)return;const now=written();acct=d;keep(PREV,now);store();profile();refresh();moved(`Compte ${d.name||'d’avant'} rétabli.`)};
