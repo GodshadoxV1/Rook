@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   android:
-    concurrency: { group: 'android-${{ github.ref }}-${{ matrix.look }}', cancel-in-progress: true }
-    strategy: { fail-fast: false, matrix: { look: [whole, rows, size, angle] } } # to find what brings the emulator down
+    concurrency: { group: 'android-${{ github.ref }}-${{ matrix.gpu }}', cancel-in-progress: true }
+    strategy: { fail-fast: false, matrix: { gpu: [swiftshader_indirect, swangle_indirect] } } # the two ways to draw without a graphics card do not fail at the same things
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults: { run: { working-directory: app/mobile/android } }
@@ -20,19 +20,14 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
-      - run: |
-          case ${{ matrix.look }} in
-            rows) sed -i "s/root.classList.toggle('desk',ahead)/root.classList.toggle('desk',false)/" ../../../index.html;;
-            size) sed -i 's/<script>if(window.RookApp||navigator.standalone){/<script>if(false){/' ../../../index.html;;
-          esac; git diff --stat
-          ./paquet.sh out/Rook-essai.apk debug
+      - run: ./paquet.sh out/Rook-essai.apk debug
       - name: A phone
         run: |
           sudo chmod 666 /dev/kvm; export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME # avdmanager and the emulator do not look in the same place
           sdk=$ANDROID_HOME/cmdline-tools/latest/bin image='system-images;android-36;google_apis;x86_64'
           yes | $sdk/sdkmanager emulator platform-tools "$image" > /dev/null
           echo no | $sdk/avdmanager create avd -n phone -k "$image" -d pixel_5
-          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.look == 'angle' && 'swangle_indirect' || 'swiftshader_indirect' }} -memory 4096 -partition-size 4096 > /tmp/emulator.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu ${{ matrix.gpu }} -memory 4096 -partition-size 4096 > /tmp/emulator.log 2>&1 &
           timeout 300 $ANDROID_HOME/platform-tools/adb wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done' || { df -h / | tail -1; cat /tmp/emulator.log; exit 1; }
       - name: Opened, played, opened again
         run: |
@@ -52,7 +47,7 @@ jobs:
           adb shell wm size reset; adb shell wm density reset; adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; show couche
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: 'vues-android-${{ matrix.look }}', path: app/mobile/android/vues }
+        with: { name: 'vues-android-${{ matrix.gpu }}', path: app/mobile/android/vues }
 
   ios:
     concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: true }

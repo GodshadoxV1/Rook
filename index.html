@@ -8,11 +8,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
-<script>if(window.RookApp||navigator.standalone){ // a program follows the size of its device: a narrow phone shows the page a little smaller, a large one and a tablet larger, where a browser gives every screen the same pixels
-document.documentElement.dataset.app='';const view=document.querySelector('[name=viewport]'),fit=()=>{
-  const w=outerWidth||screen.width,s=Math.min(w,screen.width,screen.height),to=s<360?360:s<=390?s:390+(s-390)*.6; // s: the short side, and not the height of the window, which a keyboard changes
-  const n=Math.max(Math.round(w*to/s),w>s&&s>=600?900:0),c=n==w?'width=device-width,initial-scale=1,viewport-fit=cover':`width=${n},initial-scale=${w/n},viewport-fit=cover`; // 900: a tablet lying down keeps its two columns
-  if(view.content!=c)view.content=c;document.documentElement.style.setProperty('--dot-px',n/w/devicePixelRatio+'px')}; // one dot of the screen: the squares of the board are a whole number of them
+<script>if(window.RookApp||navigator.standalone){ // a program follows the size of its device: a very narrow phone shows the page a little smaller and a tablet larger, where a browser gives every screen the same pixels
+document.documentElement.dataset.app='';const view=document.querySelector('[name=viewport]'),dots=devicePixelRatio,fit=()=>{
+  const w=outerWidth||screen.width,s=Math.min(w,screen.width,screen.height); // s: the short side, and not the height of the window, which a keyboard changes
+  let k=s<360?s/360:s<600?1:Math.min(s/(390+(s-390)*.6),w>s?w/900:9); // 900: a tablet lying down keeps its two columns
+  if(k!=1)k=Math.floor(k*dots*4)/4/dots; // a number of dots by pixel that real screens have, 2.25 or 2.5. With 2.52, the emulated Android draws bits of a king around the pawns
+  const c=k==1?'width=device-width,initial-scale=1,viewport-fit=cover':`width=${Math.floor(w/k)},initial-scale=${k},viewport-fit=cover`;
+  if(view.content!=c)view.content=c;document.documentElement.style.setProperty('--dot-px',1/k/dots+'px')}; // one dot of the screen: the squares of the board are a whole number of them
 fit();addEventListener('resize',fit)}</script>
 <script>{ // before anything is drawn: the board, the wallpaper and the light of last time, and the pictures of the men, asked for at once
 const d=document.documentElement.dataset,get=(k,list,first,gone=first)=>{let v;try{v=localStorage.getItem(k)}catch{}return!v?first:list.split(' ').includes(v)?v:gone};
