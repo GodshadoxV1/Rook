@@ -52,7 +52,8 @@ jobs:
 
   ios:
     if: "!contains(github.event.head_commit.message, 'Android only')"
-    concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: false }
+    concurrency: { group: 'ios-${{ github.ref }}-${{ matrix.name }}', cancel-in-progress: false }
+    strategy: { fail-fast: false, matrix: { include: [{ name: petit, device: iPhone SE }, { name: encoche, device: iPhone 1 }, { name: tablette, device: iPad }] } }
     runs-on: macos-15-intel
     timeout-minutes: 45
     defaults: { run: { working-directory: app/mobile/ios } }
@@ -63,21 +64,19 @@ jobs:
       - name: Opened, played, opened again
         run: |
           app=io.github.godshadoxv1.rook; mkdir -p vues; xcrun simctl list devices available | grep 'iPhone\|iPad'
-          one() { # <picture> <start of the name of the device>: plays, then again in the dark
-            phone=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('$2')][-1])")
-            xcrun simctl boot $phone; xcrun simctl bootstatus $phone -b > /dev/null; xcrun simctl install $phone out/Essai.app
+          phone=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print([d['udid'] for r,l in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for d in l if d['name'].startswith('$DEVICE')][-1])")
+          play() { # <picture>: opens the program, which plays by itself and says how it went. A picture alone proves nothing: it may show the simulator before the program is there
             (xcrun simctl launch --console $phone $app > vues/$1.txt 2>&1 &)
-            for i in $(seq 150); do grep -q ESSAI vues/$1.txt && break; sleep 2; done
-            xcrun simctl io $phone screenshot vues/$1.png; sleep 6; xcrun simctl io $phone screenshot vues/$1-couche.png; cat vues/$1.txt
+            for i in $(seq 200); do grep -q ESSAI vues/$1.txt && break; sleep 2; done
+            xcrun simctl io $phone screenshot vues/$1.png; cat vues/$1.txt
             grep -q '"ok":true' vues/$1.txt
-            xcrun simctl terminate $phone $app; xcrun simctl ui $phone appearance dark; xcrun simctl launch $phone $app; SECONDS=0
-            until xcrun simctl io $phone screenshot vues/$1-revenu.png; [ $(stat -f %z vues/$1-revenu.png) -gt 500000 ]; do [ $SECONDS -lt 180 ]; sleep 5; done # an empty screen weighs under 100 kB, the board over 1 MB
-            echo "$1: back after $SECONDS s"
-            xcrun simctl shutdown $phone
           }
-          one petit 'iPhone SE'; one encoche 'iPhone 1'; one tablette iPad
+          xcrun simctl boot $phone; xcrun simctl bootstatus $phone -b > /dev/null; xcrun simctl install $phone out/Essai.app
+          play $NAME; sleep 6; xcrun simctl io $phone screenshot vues/$NAME-couche.png; cat vues/$NAME.txt
+          xcrun simctl terminate $phone $app; xcrun simctl ui $phone appearance dark; play $NAME-revenu
+        env: { NAME: '${{ matrix.name }}', DEVICE: '${{ matrix.device }}' }
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: vues-ios, path: app/mobile/ios/vues }
-      - uses: actions/upload-artifact@v4 # only if it has opened and played
-        with: { name: Rook-iphone, path: app/mobile/ios/out/Rook-iphone.ipa, compression-level: 0 }
+        with: { name: 'vues-ios-${{ matrix.name }}', path: app/mobile/ios/vues }
+      - uses: actions/upload-artifact@v4 # only if it has opened and played, twice
+        with: { name: 'Rook-iphone-${{ matrix.name }}', path: app/mobile/ios/out/Rook-iphone.ipa, compression-level: 0 }
