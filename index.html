@@ -865,7 +865,7 @@ if(shelf_.on.length)try{
     addEventListener('pagehide',()=>alive&&localStorage.removeItem(MARK))}}catch{}
 const settled=()=>{alive=true;setTimeout(()=>{try{localStorage.removeItem(MARK)}catch{}},1500)};
 const active=[...MODS,...shelf_.own].filter(m=>shelf_.on.includes(m.id)),plays=m=>!m.look&&!m.css; // plays: it may change the game itself
-const altered=active.some(plays),signed_=active.filter(plays).map(m=>m.id).join(' '),SLOT=altered?'rook-partie-mods':'roque-game',WHOLE='rook-partie-entiere'; // the usual game waits in its own place. WHOLE: see recover()
+const altered=active.some(plays),signed_=active.filter(plays).map(m=>m.id).join(' '),SLOT=altered?'rook-partie-mods':'roque-game',WHOLE='rook-partie-entiere '+signed_; // the usual game waits in its own place. WHOLE: see recover()
 const rules=[],handlers={},kinds={},skins={},broken={};
 const fire=(what,...a)=>{for(const f of handlers[what]||[])try{f(...a)}catch(e){console.error('mod',what,e)}};
 /* what a mod is given. The page Mods explains it to whoever writes one */
@@ -3204,8 +3204,8 @@ function resume(d){bench=null;if(d.bench&&!d.bench.free!=!d.free){revive(d.bench
 function recover(d){
   const whole=d=>{resume(d);return log.length>=(d.h?.length||0)&&(!d.fen||d.fen==(game.fen||fen(startState())))};
   let kept=null;if(altered)try{kept=JSON.parse(localStorage.getItem(WHOLE))}catch{}
-  if(kept?.mods!=signed_)kept=null;
   if(kept&&whole(kept))return localStorage.removeItem(WHOLE);
+  if(kept&&!d.h)d=kept; // other mods have been played since
   if(whole(d)&&!kept||!altered)return;
   if(!kept)try{localStorage.setItem(WHOLE,JSON.stringify(d));history.replaceState(null,'','#mods');history.scrollRestoration='manual'}catch{return} // the note is at the top
   $('mods-note').textContent='Le mod modifié ne permet plus tous les coups de la partie : elle reprend au dernier coup permis. Pour la retrouver entière, remettre l’ancien code avant de jouer un coup.';$('mods-note').hidden=false;

@@ -77,5 +77,5 @@ let h=first(board('rn2kb1r/1pp1p2p/p2q1pp1/3P4/2P3b1/4PN2/PP3PPP/R2QKB1R b KQkq 
 {const box={},say={},open=(bans,save)=>new Function('localStorage','history','$','bans','save',`const altered=true,signed_='m1',WHOLE='w';let log,game;const resume=d=>{const n=(d.h||[]).findIndex(m=>bans.includes(m));log=n<0?d.h||[]:d.h.slice(0,n);game={fen:''}},startState=()=>'x',fen=s=>s;${cut('function recover(','\n// end of recover')};recover(save);return log.join('')`)
 ({getItem:k=>box[k]??null,setItem:(k,v)=>{box[k]=v},removeItem:k=>{delete box[k]}},{replaceState(){}},()=>say,bans,save);
 const g=h=>({h:[...h],fen:'x',mods:'m1'});assert.equal(open('',g('abcd')),'abcd');assert.ok(!box.w);assert.equal(open('c',g('abcd')),'ab');assert.equal(say.hidden,false);
-assert.equal(open('c',g('abz')),'abz');assert.equal(open('b',g('abz')),'a');assert.equal(open('',g('a')),'abcd');assert.ok(!box.w);open('',{...g('a'),fen:'y'});assert.ok(box.w);assert.equal(open('',{}),'')}
+assert.equal(open('c',g('abz')),'abz');assert.equal(open('b',g('abz')),'a');assert.equal(open('',g('a')),'abcd');assert.ok(!box.w);open('',{...g('a'),fen:'y'});assert.ok(box.w);assert.equal(open('',{}),'a');assert.ok(box.w)}
 console.log('ok');
