@@ -8,7 +8,7 @@ https://godshadoxv1.github.io/rook/
 
 ## Application
 
-**[Installer Rook](https://godshadoxv1.github.io/rook/installer/)** : Windows 10 ou 11, Mac à partir de macOS 13.1, anciens Mac Intel à partir de macOS 10.13. La page donne la marche à suivre.
+**[Installer Rook](https://godshadoxv1.github.io/rook/installer/)** : Windows 10 ou 11, Mac à partir de macOS 13.1, anciens Mac Intel sous macOS 12. La page donne la marche à suivre.
 
 ## Licences
 

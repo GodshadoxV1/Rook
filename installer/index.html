@@ -41,9 +41,10 @@ a{color:inherit}nav{text-align:center;margin-top:28px}
 </section>
 
 <section id="ancien">
-<h2>Ancien Mac</h2><p class="soft">Mac Intel, à partir de macOS 10.13. 154 Mo</p>
+<h2>Ancien Mac</h2><p class="soft">Mac Intel, macOS 12. 114 Mo</p>
 <button class="get" type="button" id="join">Télécharger pour ancien Mac</button>
-<ol><li>Garder cette page ouverte jusqu’à la fin du téléchargement.</li><li>Ouvrir le fichier, puis glisser Rook Java dans Applications.</li><li>Clic droit sur Rook Java, puis « Ouvrir », deux fois si besoin.</li></ol>
+<ol><li>Garder cette page ouverte jusqu’à la fin du téléchargement.</li><li>Ouvrir le fichier, puis glisser Rook dans Applications.</li><li>Clic droit sur Rook, puis « Ouvrir », deux fois si besoin.</li></ol>
+<p class="soft" style="margin-top:14px">Remplace Rook Java et reprend ses comptes. Une fois Rook ouvert, Rook Java peut aller à la corbeille.</p>
 </section>
 
 <section id="android">
@@ -66,16 +67,17 @@ a{color:inherit}nav{text-align:center;margin-top:28px}
 <script>
 (function(){
 var ua=navigator.userAgent,say=document.getElementById('say'),safari=/Version\/(\d+)/.exec(ua),ios=/iPhone|iPad/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
-var mine=ios?'iphone':/Android/.test(ua)?'android':/Windows/.test(ua)?'windows':/Mac OS X/.test(ua)?(/OS X 10[_.]1[1-4]/.test(ua)||(safari&&safari[1]<16)?'ancien':'mac'):'';
+var old=/OS X 10[_.](\d|1[0-4])[_.;)]/.test(ua),mine=ios?'iphone':/Android/.test(ua)?'android':/Windows/.test(ua)?'windows':/Mac OS X/.test(ua)?(old?'':safari&&safari[1]<18?'ancien':'mac'):'';
 if(mine){var box=document.getElementById(mine);box.parentNode.insertBefore(box,document.querySelector('section'));say.textContent='La version pour cet appareil est en premier.'}
+if(old)say.textContent='Ce Mac est trop ancien pour l’application, qui demande macOS 12. Le site reste jouable dans un navigateur récent.';
 
-// GitHub takes no file over 100 MB: this one is in four parts, put together here
-var button=document.getElementById('join'),label=button.textContent,name='Rook-java-ancien-mac.dmg',size=154015731;
+// GitHub takes no file over 100 MB: this one is in three parts, put together here
+var button=document.getElementById('join'),label=button.textContent,name='Rook-ancien-mac.dmg',size=113829154;
 button.onclick=function(){
   var parts=[],had=0;button.disabled=true;
   function fail(){button.disabled=false;button.textContent='Échec du téléchargement. Réessayer'}
   function next(){
-    if(parts.length==4){
+    if(parts.length==3){
       var all=new Blob(parts,{type:'application/octet-stream'});if(all.size!=size)return fail();
       var a=document.createElement('a'),url=URL.createObjectURL(all);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
       setTimeout(function(){URL.revokeObjectURL(url)},60000);button.disabled=false;button.textContent=label;return}

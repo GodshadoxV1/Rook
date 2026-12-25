@@ -29,7 +29,11 @@ echo "$kept parts of the whole Stockfish kept"
 [ $kept -ge 2 ]
 # and closes it: nothing to close means that it did not hold
 if [ "$(uname)" = Darwin ]; then
-  pkill -f "$app/Contents/MacOS/"
+  open "$app"; sleep 3; screencapture -x "vues/$4-menus.png"
+  pgrep -f "$app/Contents/MacOS/"
+  perl -e 'alarm 30; exec @ARGV' osascript -e "quit app \"$app\"" # as ⌘Q does: it must let the program end, and not only ask for it
+  for _ in $(seq 10); do pgrep -f "$app/Contents/MacOS/" >/dev/null || break; sleep 1; done
+  if pgrep -f "$app/Contents/MacOS/"; then echo "still open after a request to quit"; exit 1; fi
   # "Rook Helper (GPU)" and its like are left out: otool takes brackets for a member of an archive, and they are copies of "Rook Helper"
   needed=$(find "$app" -type f \( -name '*.dylib' -o -perm +111 \) ! -name '*(*' -exec otool -arch all -l {} \; |
     awk '/^\// { f = $0 } $1 == "cmd" { c = $2 } c == "LC_BUILD_VERSION" && $1 == "minos" || c == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2, f }' | sort -V | tail -1)
