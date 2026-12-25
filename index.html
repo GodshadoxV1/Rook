@@ -1180,7 +1180,7 @@ class Man{
   place(put){const[c,n]=around(this.turn),x=this.x.v-3.5,y=this.y.v-3.5;put(this.el,{transform:`translate(${(3.5+x*c-y*n)*100}%,${(3.5+x*n+y*c)*100}%) scale(${this.s.v})`})}
   draw(put=paint){
     this.place(put);
-    const{l,r,high}=this,up=`translate(${-r.v*.385}%,${-l.v*(6.2+high*40)}%) scale(${1+l.v*(.1+high*.22)-Math.max(0,r.v)*.0018}) rotate(${r.v}deg)`;
+    const{l,r,high}=this,up=`translate(${l.v*high*8.5-r.v*.385}%,${-l.v*(6.2+high*62)}%) scale(${1+l.v*(.1+high*.55)-Math.max(0,r.v)*.0018}) rotate(${r.v}deg)`;
     if(put==paint){if(up==this.up)return;this.up=up}
     put(this.pic,{transform:up});put(this.shade,{transform:`translate(${l.v*8}%,${l.v*14}%) scale(${1+l.v*.22})`,opacity:1-l.v*.4});
   }
@@ -2072,7 +2072,7 @@ function follow(){ // places the held man under the pointer, whatever the angle 
   p.x.set(3.5+(vx*c+vy*n)/f);p.y.set(3.5+(vy*c-vx*n)/f);p.draw();
 }
 layer.addEventListener('pointerdown',e=>{
-  const el=e.target.closest('.mine');if(!el||e.button||drag||live.has(pager))return;
+  const el=e.target.closest('.mine');if(!el||e.button||!e.isPrimary||drag||live.has(pager))return; // a second finger, or the palm, moves nothing
   const p=men.find(m=>m.el==el);land(p,caught());land(spin);
   const b=layer.getBoundingClientRect(),u=b.width/8,q=cur().at.indexOf(men.indexOf(p)),[c,n]=around(turn),x=p.x.v-3.5,y=p.y.v-3.5;
   const px=(e.clientX-b.left)/u-4,py=(e.clientY-b.top)/u-4,n0=spot(px+4,py+4),m=goals.find(m=>m.t==(flip?63-n0:n0));
@@ -2085,10 +2085,13 @@ layer.addEventListener('pointerdown',e=>{
 });
 layer.addEventListener('pointermove',e=>{
   const d=drag;if(!d||e.pointerId!=d.id)return;
-  if(!d.on&&Math.hypot(e.pageX-d.x0,e.pageY-d.y0)>=(d.touch?9:4)){ // from here on it is a drag, no longer a tap
+  if(!d.on&&Math.hypot(e.pageX-d.x0,e.pageY-d.y0)>=(d.touch?10:4)){ // from here on it is a drag, no longer a tap
+    if(d.touch){d.ox=(e.pageX-d.L)/d.u-4-d.vx;d.oy=(e.pageY-d.T)/d.u-4-d.vy} // it sets off from where it stands
     d.on=true;d.p.l.t=1;d.p.high=d.touch?1:0;$('squares').classList.toggle('touch',d.touch);wake(d.p);
   }
+  if(d.touch&&!d.on)return; // a finger that trembles while it taps moves nothing
   const X=(e.pageX-d.L)/d.u-4,Y=(e.pageY-d.T)/d.u-4;
+  if(d.touch){d.ox*=.8;d.oy*=.8;d.far=Math.max(d.far||0,Math.hypot(e.pageX-d.x0,e.pageY-d.y0)/d.u)} // and slips above the middle of the finger
   d.vx=soft(X-d.ox+3.5)-3.5;d.vy=soft(Y-d.oy+3.5)-3.5;follow();
   trace(d.trail,e,d.p.x.v,d.p.y.v);
   // a finger hides the man, so aim with the finger; with a mouse, aim with the man itself
@@ -2101,12 +2104,8 @@ layer.addEventListener('pointerup',e=>{
   const d=letGo(),{p,q}=d,home=[q&7,q>>3];
   if(!d.on){[p.x.t,p.y.t]=home;p.l.t=0;wake(p);if(d.again){sel=-1;refresh()}return}
   const vx=speed(d.trail,e),vy=speed(d.trail,e,2);
-  let m=goals.find(m=>m.t==(flip?63-d.over:d.over));
-  if(!m&&Math.hypot(vx,vy)>5){ // thrown: of the places it would pass over (home included), take the one nearest to where it would stop
-    const wx=vx*.2,wy=vy*.2,way=(t,k)=>Math.hypot((t&7)-p.x.v-k*wx,(t>>3)-p.y.v-k*wy);
-    const past=t=>way(t,Math.min(1,Math.max(0,(((t&7)-p.x.v)*wx+((t>>3)-p.y.v)*wy)/(wx*wx+wy*wy))));
-    m=[...goals,{t:q}].filter(g=>past(g.t)<.6).sort((g,k)=>way(g.t,1)-way(k.t,1))[0];if(m?.t==q)m=null;
-  }
+  // the man goes to the square lit under the finger, never further: a throw played moves that nobody wanted. Nor on a slip from the edge of its square to the next
+  const m=d.touch&&d.far<.45?null:goals.find(m=>m.t==(flip?63-d.over:d.over));
   p.x.d=vx;p.y.d=vy;
   if(m)play(m,.78);
   else{p.to(...home,{z:.74,r:.32,hop:false});nope(q,flip?63-d.over:d.over)}
