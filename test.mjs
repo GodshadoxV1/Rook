@@ -3,7 +3,7 @@ import{readFileSync}from'node:fs';
 import{createHash}from'node:crypto';
 import assert from'node:assert/strict';
 const page=readFileSync(new URL('index.html',import.meta.url),'utf8');
-const src=page.slice(page.indexOf('function engine(){'),page.indexOf('\nconst{startState,make'));
+const src=page.slice(page.indexOf('function engine('),page.indexOf('\nconst{startState,make'));
 const E=new Function(src+';return engine()')();
 const perft=(s,d)=>d?E.legal(s).reduce((n,m)=>n+perft(E.make(s,m),d-1),0):1;
 const fen=(rows,cr,ep=-1)=>({b:[...rows.replaceAll('/','').replace(/\d/g,n=>'.'.repeat(n))].map(c=>c=='.'?'':c),turn:'w',cr,ep});
@@ -62,4 +62,15 @@ assert.equal(frame(900,600,{z:2,x:0,y:0}).left,300);
 const{SETS,bare,own,solid}=new Function(`${cut('const SETS=','\nlet set=')}
 ;return{SETS,bare,own,solid}`)();
 for(const v of SETS.flatMap(([,l])=>l.split(' ')).map(bare))if(own(v))for(const c of'wb')for(const k of'pnbrqk')readFileSync(new URL(`${v=='marbre'?v:'pieces/'+v}/${c+k}.${solid(v)?'webp':'svg'}`,import.meta.url));
+// the mods: their rules are read from their own text, as the worker does. The numbers are those of python-chess, without the promotions to anything but a queen
+const make_=new Function(src+';return engine')(),MODS=new Function(`${cut('const MODS=[','\n// end of the mods')};return MODS`)();
+const under=id=>{const rules=[];MODS.find(m=>m.id==id).run({css(){},on(){},piece(){},burst(){},rules:f=>rules.push((0,eval)(`(${f})`))});return make_(rules)};
+const count=(X,s,d)=>X.over(s)?+!d:d?X.legal(s).reduce((n,m)=>n+count(X,X.make(s,m),d-1),0):1;
+for(const[id,f,d,n]of[['atomique','rn2kb1r/1pp1p2p/p2q1pp1/3P4/2P3b1/4PN2/PP3PPP/R2QKB1R b KQkq -',3,45237],['atomique','8/3k4/3K4/3r4/8/2B5/8/8 w - -',4,62187],['atomique','r3k2r/8/3K4/8/8/8/8/R7 b kq -',3,11880],
+['quiperd','rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - -',3,8067],['colline','r3k2r/8/8/8/2K5/8/8/8 w kq -',3,933],['troisechecs','4k3/8/8/8/8/8/3Q4/4K3 w - -',5,307856]])assert.equal(count(under(id),board(f),d),n,id+' '+f);
+for(let i=0;i<50;i++){const s=under('melange').startState(),row=s.b.slice(0,8);assert.equal([...row].sort().join(''),'bbknnqrr');assert.equal((row.indexOf('b')+row.lastIndexOf('b'))%2,1);assert.deepEqual(s.b.slice(56),row.map(p=>p.toUpperCase()))}
+{const X=under('amazones'),s=board('4k3/8/8/8/3Q4/8/8/4K3 w - -');assert.equal(X.legal(s).filter(m=>m.f==35).length,27+8);assert.ok(X.inCheck(board('4k3/8/3Q4/8/8/8/8/4K3 b - -')))}
+// what a move takes away or moves aside is followed man by man, an explosion too
+{const X=under('atomique'),{first,after}=new Function('startState','make','same','isW','rules',`${cut('const first=','\n// a position in one line')};${cut('function after(','\n/* who one can')};return{first,after}`)(X.startState,X.make,()=>'',X.isW,[1]);
+let h=first(board('rn2kb1r/1pp1p2p/p2q1pp1/3P4/2P3b1/4PN2/PP3PPP/R2QKB1R b KQkq -'));for(let i=0;i<40&&!X.over(h.s);i++){const l=X.legal(h.s);if(!l.length)break;h=after(h,l.find(m=>h.s.b[m.t])||l[i*7%l.length]);h.at.forEach((v,q)=>assert.equal(v<0?'':h.k[v],h.s.b[q]));const on=h.at.filter(v=>v>=0);assert.equal(new Set(on).size,on.length)}}
 console.log('ok');

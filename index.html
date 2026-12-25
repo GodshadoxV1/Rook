@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#24272e" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
+<meta name="claude:search" content="Rook est un jeu d’échecs original en cinq pages : Jouer, S’entraîner, Profil, Règles, et Mods sur ordinateur. Dix mods prêts (atomique, qui perd gagne, roi de la colline, trois échecs, brouillard…) et un éditeur pour écrire les siens. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
 <script>if(window.RookApp||navigator.standalone){ // a program follows the size of its device: a very narrow phone shows the page a little smaller and an iPad larger, where a browser gives every screen the same pixels
 document.documentElement.dataset.app='';const view=document.querySelector('[name=viewport]'),dots=devicePixelRatio,fit=()=>{
   const w=outerWidth||screen.width,s=Math.min(w,screen.width,screen.height); // s: the short side, and not the height of the window, which a keyboard changes
@@ -513,6 +513,15 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .stage{width:clamp(220px,100svh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom),54vw)}}
 @media(min-width:540px) and (max-height:500px){fieldset{grid-template-columns:88px 1fr;align-items:center}.sheet{width:min(100% - 16px,560px)}.sheet header{margin-bottom:4px}.set{gap:8px}#bots{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}#bots .bot{font-size:11px;letter-spacing:-.03em}.orb{width:44px;height:44px}[data-for=new]{grid-template-columns:1fr 1fr}[data-for=new]>:is(.solo,.wide){grid-column:1/-1}.set .it{font-size:15px}#side,#side+fieldset{grid-template-columns:1fr;gap:4px}#bots .bot{padding-block:5px 4px}.orb{width:38px!important;height:38px!important}.orb .pc{width:32px!important;height:32px!important}#about{min-height:0}.end p{min-height:0}.graph{height:70px}[data-for=sum]{grid-template-columns:1fr 1fr;gap:8px 14px}[data-for=sum]>:is(.end,.pair){grid-column:1/-1}.end p{min-height:0}.graph{grid-column:1;height:60px}.sides{grid-column:1}.kinds{grid-column:2;grid-row:2/4;height:122px}.wide{min-height:44px}}
 
+/* ---------- Mods ---------- */
+#mods-own{display:grid;gap:14px;cursor:auto}#mods-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}#mods-list:empty,#mods-said:empty{display:none}
+#mods-list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:26px;background:var(--track)}#mods-list b{flex:1 1 180px;overflow-wrap:anywhere}#mods-list small{display:block;font-size:14px;font-weight:450}
+#mods-edit{display:grid;gap:8px}#mods-code{padding:14px 18px;border-radius:22px;font:400 14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;overflow:auto;tab-size:2;resize:vertical}
+#mods-bar{--r:99px;position:sticky;z-index:6;bottom:calc(88px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;padding:6px 6px 6px 22px;background:var(--glow),linear-gradient(var(--p3),var(--p5));font-weight:600}#mods-bar .wide{padding:0 24px}
+.tabs:has([href="#mods"]){--full:min(100vw - 24px,430px)}
+@media(min-width:900px) and (min-height:501px){.tabs:has([href="#mods"]){--full:640px}#mods-bar{bottom:20px}}
+@media(min-width:540px) and (max-height:500px){.tabs:has([href="#mods"]){--full:min(480px,58vw - 24px)}.tabs:has([href="#mods"]) .it{font-size:13px}.tabs:has([href="#mods"]) svg{display:none}#mods-bar{bottom:10px}}
+
 @property --b{syntax:'*';inherits:false} /* nothing below reads it: it must not have everything below worked out again */
 /* ---------- focus: the game alone. The buttons for what comes next only show once it is over ---------- */
 .tabs{transition:translate .5s var(--spring),opacity .3s}
@@ -602,11 +611,12 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <div class="edge" id="edge" aria-hidden="true"><div><svg viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice"><use href="#wall"/></svg></div><span id="here">Rook</span></div>
 
 <div class="thumb" id="thumb" aria-hidden="true"></div>
-<nav class="tabs lens glass" id="tabs" aria-label="Pages" style="--n:4"><div class="row">
+<nav class="tabs lens glass" id="tabs" aria-label="Pages" style="--n:5"><div class="row">
 <a class="it" href="#jouer" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7.800 3h8.400A4.800 4.800 0 0 1 21 7.800v8.400a4.800 4.800 0 0 1-4.800 4.800H7.800A4.800 4.800 0 0 1 3 16.200V7.800A4.800 4.800 0 0 1 7.800 3ZM12 4.900H7.800A2.900 2.900 0 0 0 4.900 7.800V12H12V19.100h4.200a2.900 2.900 0 0 0 2.900-2.900V12H12Z"/></svg><span>Jouer</span></a>
 <a class="it" href="#entrainement"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm0 2.200a6.800 6.800 0 1 0 0 13.600 6.800 6.800 0 0 0 0-13.600Zm0 2.600a4.200 4.200 0 1 1 0 8.400 4.200 4.200 0 0 1 0-8.400Zm0 2.200a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg><span>S’entraîner</span></a>
 <a class="it" href="#profil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.200a4.600 4.600 0 1 1 0 9.200 4.600 4.600 0 0 1 0-9.200ZM12 14.200c4.700 0 8.200 2.300 8.200 5.200 0 .9-.7 1.500-1.600 1.500H5.400c-.9 0-1.600-.6-1.600-1.500 0-2.900 3.500-5.200 8.200-5.200Z"/></svg><span>Profil</span></a>
 <a class="it" href="#regles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.100 6.100C9 4.600 6.300 4.100 3.500 4.400c-.6.100-1 .5-1 1.100v11.700c0 .7.600 1.200 1.300 1.100 2.600-.2 5.100.3 7.300 1.700ZM12.900 6.100C15 4.600 17.700 4.100 20.500 4.400c.6.100 1 .5 1 1.100v11.700c0 .7-.6 1.200-1.300 1.100-2.600-.2-5.100.3-7.300 1.700Z"/></svg><span>Règles</span></a>
+<a class="it" href="#mods"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.300 4.600a2.700 2.700 0 0 1 5.400 0V6h3.100c.9 0 1.600.7 1.600 1.600v3h-1.300a2.600 2.600 0 0 0 0 5.200h1.300v3.100c0 .9-.7 1.600-1.600 1.600h-3.200v-1.200a2.600 2.600 0 0 0-5.200 0v1.200H6.200c-.9 0-1.600-.7-1.600-1.600v-3.300h-.4a2.600 2.600 0 0 1 0-5.200h.4V7.600c0-.9.7-1.600 1.600-1.600h3.100Z"/></svg><span>Mods</span></a>
 </div></nav>
 
 <main>
@@ -753,6 +763,25 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <p class="fine app" hidden><a href="https://godshadoxv1.github.io/Rook/installer/" target="_blank" rel="noopener">Installer l’application</a> sur Windows, Mac, Android ou iPhone.</p>
 <p class="fine">Les adversaires, les indices et le bilan utilisent <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish 19</a>, un moteur d’échecs libre sous <a href="stockfish-licence.txt" target="_blank">licence GPL v3</a>. Pièces et portraits : <a href="dessins-licences.txt" target="_blank">auteurs et licences</a>.</p>
 </section>
+
+<section class="page" id="p-mods" aria-label="Mods" hidden>
+<h1>Mods</h1>
+<p class="lead">Changer les règles, le décor, ou tout le jeu. Un mod qui touche au jeu met l’Elo et la partie en ligne de côté ; la partie habituelle attend qu’il soit coupé.</p>
+<p class="lead" id="mods-note" role="status" hidden></p>
+<h2>Règles</h2>
+<div class="six gym" id="mods-rules"></div>
+<h2>Décor</h2>
+<div class="six gym" id="mods-look"></div>
+<h2>Mes mods</h2>
+<div class="card glass" id="mods-own"><p>Un mod est un petit programme : il a accès à tout Rook, compte compris. N’ouvrir que ceux de personnes de confiance.</p>
+<ul id="mods-list"></ul>
+<div class="chips"><button type="button" class="glass gel" id="mods-new">Écrire un mod</button><button type="button" class="glass gel" id="mods-open">Ouvrir un fichier .js ou .css</button></div><input type="file" id="mods-file" accept=".js,.css" hidden>
+<div id="mods-edit" hidden><label class="cap" for="mods-name">Nom</label><input type="text" id="mods-name" class="entry" maxlength="40" autocomplete="off" spellcheck="false">
+<label class="cap" for="mods-code">Code</label><textarea id="mods-code" class="entry" rows="22" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+<div class="pair"><button type="button" class="wide glass gel" id="mods-no">Annuler</button><button type="button" class="wide glass gel main" id="mods-save">Enregistrer</button></div></div>
+<p id="mods-said" role="status"></p></div>
+<div id="mods-bar" class="glass" hidden><p role="status"></p><button type="button" class="wide glass gel main" id="mods-go">Appliquer et jouer</button></div>
+</section>
 </main>
 
 <div class="scrim" id="scrim"></div>
@@ -762,27 +791,129 @@ if(!CSS.supports('color','light-dark(red,red)')){
 const $=i=>document.getElementById(i),root=document.documentElement;
 if(location.protocol=='https:'&&!window.RookApp&&!navigator.standalone)for(const p of document.querySelectorAll('.app'))p.hidden=false; // not in the programs themselves
 
+/* ---------- mods: they change the rules, the look, or anything else, on a computer only. They run once, before the game is there; choosing others loads the page again ---------- */
+/* goal: changes how a game is won, one at a time. look: the rules stay the same for everybody, so the game counts as usual. The order matters: how men move and stand first, then the goals */
+const MODS=[
+{id:'melange',name:'Rangées mélangées',text:'Les pièces du fond sont placées au hasard, les mêmes pour les deux camps. Pas de roque.',run(rook){rook.rules(R=>({
+  startState(){
+    const s=R.startState();let row=s.b.slice(0,8);const b=p=>[...row.keys()].filter(i=>row[i]==p);
+    do row=row.map(p=>[Math.random(),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);while(b('b').length==2&&(b('b')[0]+b('b')[1])%2==0); // two bishops, one for each colour
+    return{...s,b:[...row,...s.b.slice(8,56),...row.map(p=>p.toUpperCase())],cr:''}}}))}},
+{id:'amazones',name:'Amazones',text:'La dame saute aussi comme un cavalier. Le roi n’est plus à l’abri nulle part.',run(rook){
+  rook.piece('q',{worth:12});rook.rules(R=>{R.GO.q={...R.GO.q,hop:R.KN};R.VAL.q=1200})}},
+{id:'brouillard',name:'Brouillard',text:'On ne voit que les cases où ses propres pièces peuvent aller. Le reste est dans la brume.',run(rook){
+  rook.css('.sq.fog{z-index:2;background:linear-gradient(135deg,#8d97a6,#6d7686)!important}.sq.fog::before,.sq.fog::after{opacity:0!important}.man.fogged{visibility:hidden}.foggy :is(#medal,.talk){display:none!important}#moves .fogged{color:#0000;background:linear-gradient(135deg,#8d97a6,#6d7686);opacity:.5}#moves .fogged *{visibility:hidden}');
+  rook.on('draw',()=>{
+    const g=rook.game,h=g.view(),w=g.me()=='w',seen=new Set;
+    h.s.b.forEach((p,i)=>{if(p&&g.isW(p)==w)seen.add(i)});
+    for(const m of g.pseudo({...h.s,turn:w?'w':'b',ep:-1}))seen.add(m.t);
+    const all=!!g.ending();document.documentElement.classList.toggle('foggy',!all);
+    document.querySelectorAll('#moves button').forEach((el,j)=>{const dark=!all&&(j%2==0)!=w;el.classList.toggle('fogged',dark);dark?el.setAttribute('aria-label','Coup caché'):el.removeAttribute('aria-label')}); // the list would tell it all
+    for(let i=0;i<64;i++){const el=g.square(i),dark=!all&&!seen.has(i);el.classList.toggle('fog',dark);g.men[h.at[i]]?.el.classList.toggle('fogged',dark);
+      if(dark){el.was='';el.setAttribute('aria-label',g.sqName(i)+', dans le brouillard')}}
+    g.men.forEach((p,id)=>{if(!h.at.includes(id))p.el.classList.remove('fogged')})})}},
+{id:'atomique',goal:true,name:'Échecs atomiques',text:'Chaque prise explose : les pièces autour disparaissent, sauf les pions. Faire sauter le roi adverse suffit pour gagner.',run(rook){
+  rook.rules(R=>{
+    const touch=(a,b)=>Math.max(Math.abs((a>>3)-(b>>3)),Math.abs((a&7)-(b&7)))<2,takes=(s,m)=>!!s.b[m.t]||s.b[m.f].toLowerCase()=='p'&&m.t===s.ep;
+    const attacked=(b,k,byW)=>{const o=R.kingSq(b,byW);return k>=0&&!(o>=0&&touch(k,o))&&R.attacked(b,k,byW)},danger=(b,w)=>attacked(b,R.kingSq(b,w),!w); // beside the other king: nobody can take there, both would blow up
+    const make=(s,m)=>{const n=R.make(s,m);if(!takes(s,m))return n;
+      const b=n.b.map((p,i)=>i==m.t||p&&p.toLowerCase()!='p'&&touch(i,m.t)?'':p),home={K:[60,63],Q:[60,56],k:[4,7],q:[4,0]};
+      return{...n,b,cr:[...n.cr].filter(c=>home[c].every(i=>b[i])).join('')}};
+    return{make,attacked,inCheck:s=>danger(s.b,s.turn=='w'),
+      legal:s=>{const w=s.turn=='w';return R.pseudo(s).filter(m=>{
+        if('kK'.includes(s.b[m.f])&&takes(s,m))return false;
+        const{b}=make(s,m);return R.kingSq(b,w)>=0&&(R.kingSq(b,!w)<0||!danger(b,w))})},
+      over:s=>{const lost=[true,false].find(w=>R.kingSq(s.b,w)<0);return lost==null?R.over(s):{win:lost?'b':'w',title:'Le roi a sauté',how:' en faisant sauter le roi'}}}});
+  rook.on('move',m=>{if(m.taken)rook.burst(m.to,{many:34,size:3,colors:['#ffd76a','#ff8a2b','#e5443b','#5b5b5b']})})}},
+{id:'quiperd',goal:true,name:'Qui perd gagne',text:'Prendre est obligatoire, le roi est une pièce comme une autre. Le premier qui n’a plus rien à jouer gagne.',run(rook){rook.rules(R=>({
+  startState:()=>({...R.startState(),cr:''}),inCheck:()=>false,evalB:b=>-R.evalB(b),
+  legal(s){const all=R.pseudo(s),l=all.filter(m=>s.b[m.t]||s.b[m.f].toLowerCase()=='p'&&m.t===s.ep);return l.length?l:all},
+  over:s=>R.pseudo(s).length?R.over(s):{win:s.turn,title:'Plus rien à jouer',how:' en n’ayant plus rien à jouer'}}))}},
+{id:'colline',goal:true,name:'Roi de la colline',text:'Le mat gagne toujours, mais amener son roi sur une des quatre cases du centre aussi.',run(rook){
+  rook.css('.sq:is(:nth-child(28),:nth-child(29),:nth-child(36),:nth-child(37)){box-shadow:inset 0 0 0 max(3px,.6cqw) #f5a11a}');
+  rook.rules(R=>({
+    over(s){for(const w of[true,false])if([27,28,35,36].includes(R.kingSq(s.b,w)))return{win:w?'w':'b',title:'Au sommet',how:' en amenant le roi au centre'};return R.over(s)},
+    evalB(b){const near=w=>{const k=R.kingSq(b,w);return Math.max(Math.abs(3.5-(k>>3)),Math.abs(3.5-(k&7)))};return R.evalB(b)+(near(false)-near(true))*30}}))}},
+{id:'troisechecs',goal:true,name:'Trois échecs',text:'Le mat gagne toujours, mais donner échec trois fois dans la partie aussi.',run(rook){
+  rook.rules(R=>({
+    make(s,m){const n=R.make(s,m),had=s.given||{w:0,b:0},w=n.turn=='w';return{...n,given:R.attacked(n.b,R.kingSq(n.b,w),!w)?{...had,[s.turn]:had[s.turn]+1}:had}},
+    over:s=>{const win=s.given&&['w','b'].find(c=>s.given[c]>2);return win?{win,title:'Troisième échec',how:' au troisième échec'}:R.over(s)}}));
+  rook.css('.given{font-size:14px;font-weight:600;white-space:nowrap}');
+  rook.on('ready',()=>{for(const id of['top','bot'])document.querySelector(`#${id} time`).insertAdjacentHTML('beforebegin','<span class="given"></span>')});
+  rook.on('draw',()=>{const{given}=rook.game.view().s,black=rook.game.black();for(const[id,c]of[['top',black?'w':'b'],['bot',black?'b':'w']]){const el=document.querySelector(`#${id} .given`);if(el)el.textContent=`Échecs ${given?.[c]||0}/3`}})}},
+{id:'neon',look:true,name:'Néon',text:'Nuit violette, plateau électrique et pièces qui luisent.',run(rook){rook.css(`
+:root:root{color-scheme:dark;--p1:#170b33;--p2:#05020d;--p3:#2a1160;--p4:#0d0620;--p5:#3b1580;--p6:#12082e;--p7:#4a1a8c;--p8:#160a36;--p9:#2b1469;--p10:#0a0418;--p11:#ff2bd6;--crest:#00e5ff66;--sheen:#ff2bd638;
+--ink:#f4eeff;--tint:#6ff3ff;--fill:#ff4fdc;--onfill:#24001d;--bar:#12062bd9;--track:#0000004d;--hi:#6ff3ffb3;--hi2:#ff4fdc80;
+--lt:#6b4fd0;--dk:#2a1a73;--onlt:#fff;--ondk:#6ff3ff;--dot:#00e5b0;--last:#ff4fdc;--under:none;--tex:none;--frame:linear-gradient(135deg,#ff2bd6,#7a2bff 45%,#00e5ff)}
+.board{box-shadow:0 0 38px -4px #ff2bd699,0 0 70px -10px #00e5ff80}
+.men .man img{filter:drop-shadow(0 0 5px #6ff3ffb3)}h1,h2{text-shadow:0 0 16px #ff4fdc99}`)}},
+{id:'film',look:true,name:'Vieux film',text:'Tout en noir et blanc jauni, avec un peu de grain, comme au cinéma d’avant.',run(rook){rook.css(`
+body::after{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;-webkit-backdrop-filter:grayscale(1) sepia(.42) contrast(1.08);backdrop-filter:grayscale(1) sepia(.42) contrast(1.08);
+background:radial-gradient(#0000 55%,#1a0f0099),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .07 0 0 0 0 .03 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}`)}},
+{id:'etincelles',look:true,name:'Étincelles',text:'Chaque prise fait jaillir une gerbe d’étincelles sur le plateau.',run(rook){rook.on('move',m=>{if(m.taken)rook.burst(m.to)})}}];
+// end of the mods
+const computer=!window.RookApp&&!navigator.standalone&&!matchMedia('(pointer:coarse)').matches;
+const shelf_={on:[],own:[],note:''}; // on: the mods chosen, own: the ones written or opened here, {id, name, css, code}. They stay on this device: an account that is linked never brings any
+const write=()=>{try{localStorage.setItem('rook-mods',JSON.stringify(shelf_));return true}catch{return false}};
+if(computer)try{const v=JSON.parse(localStorage.getItem('rook-mods'));shelf_.own=v.own.filter(m=>/^m\w+$/.test(m.id)&&typeof m.code=='string');shelf_.on=v.on.filter(id=>[...MODS,...shelf_.own].some(m=>m.id==id));shelf_.note=String(v.note||'')}catch{}
+/* A mod can stop the page from opening. A mark is left while it opens: found again the next time, all mods are put away */
+const MARK='rook-mods-essai',safe=why=>{shelf_.on=[];shelf_.note=why;write();try{localStorage.removeItem(MARK)}catch{}};let alive=false;
+if(shelf_.on.length)try{
+  if(localStorage.getItem(MARK)){safe('Rook ne s’est pas ouvert avec les derniers mods choisis : ils sont coupés.');history.replaceState(null,'','#mods')}
+  else{localStorage.setItem(MARK,1);
+    addEventListener('error',e=>{if(!alive){safe(`Un mod empêchait Rook de s’ouvrir (${e.message}) : ils sont coupés.`);history.replaceState(null,'','#mods');location.reload()}});
+    addEventListener('pagehide',()=>alive&&localStorage.removeItem(MARK))}}catch{}
+const settled=()=>{alive=true;setTimeout(()=>{try{localStorage.removeItem(MARK)}catch{}},1500)};
+const active=[...MODS,...shelf_.own].filter(m=>shelf_.on.includes(m.id)),plays=m=>!m.look&&!m.css; // plays: it may change the game itself
+const altered=active.some(plays),signed_=active.filter(plays).map(m=>m.id).join(' '),SLOT=altered?'rook-partie-mods':'roque-game'; // the usual game waits in its own place
+const rules=[],handlers={},kinds={},skins={},broken={};
+const fire=(what,...a)=>{for(const f of handlers[what]||[])try{f(...a)}catch(e){console.error('mod',what,e)}};
+/* what a mod is given. The page Mods explains it to whoever writes one */
+const rook={
+  game:{}, // filled in once everything is there, see « ready »
+  css(t){document.head.append(Object.assign(document.createElement('style'),{textContent:t}))},
+  on(what,f){(handlers[what]??=[]).push(f)}, // bots, ready, draw, move
+  rules(f){ // f is played by a worker as well: it is read again from its own text, alone, and tried on one move before it is taken
+    const g=(0,eval)(`(${f})`),E=engine([...rules,g]),s=E.startState();
+    if(s.b.length!=64)throw Error('le plateau doit garder 64 cases');if(!E.legal(s).length)throw Error('aucun coup possible au départ');
+    const m=E.bestMove(s,1);E.san(s,m);E.over(E.make(s,m));rules.push(g)},
+  piece(k,{white,black,...more}){ // k: a small letter, one of the game or a new one
+    if(!/^[a-z]$/.test(k))throw Error('une pièce est une lettre minuscule');if(!'kqrbnp'.includes(k)&&!(white&&black&&more.name))throw Error('une pièce nouvelle a un nom et deux dessins');
+    const drawn=t=>{const el=new DOMParser().parseFromString(t,'image/svg+xml').documentElement;if(el.localName!='svg'||!el.hasAttribute('viewBox'))throw Error('un dessin de pièce est un SVG avec un viewBox');
+      for(const a of['x','y','width','height'])el.removeAttribute(a);return new XMLSerializer().serializeToString(el).replace(' xmlns="http://www.w3.org/2000/svg"','')};
+    if(white)skins['w'+k]=drawn(white);if(black)skins['b'+k]=drawn(black);kinds[k]={...kinds[k],...more}},
+  burst(i,{many=18,size=1.6,colors=['#fff','#ffe08a','#ffb02e','#ff7a3c']}={}){ // sparks on a square
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const at=rook.game.square(i),box=at.offsetParent;
+    for(let n=many;n--;){const a=Math.random()*7,far=(.5+Math.random()*1.3)*at.offsetWidth,s=(.5+Math.random())*size,el=box.appendChild(document.createElement('i'));
+      el.style.cssText=`position:absolute;z-index:15;pointer-events:none;width:${s}%;height:${s}%;border-radius:50%;left:${at.offsetLeft+at.offsetWidth/2}px;top:${at.offsetTop+at.offsetHeight/2}px;background:${colors[n%colors.length]}`;
+      el.animate({transform:['translate(-50%,-50%)',`translate(${Math.cos(a)*far}px,${Math.sin(a)*far}px) scale(.2)`],opacity:[1,0]},{duration:480+Math.random()*320,delay:230,easing:'cubic-bezier(.1,.7,.4,1)',fill:'both'}).onfinish=()=>el.remove()}}
+};
+for(const m of active)try{if(m.run)m.run(rook);else if(m.css)rook.css(m.code);else new Function('rook',m.code)(rook)}catch(e){broken[m.id]=e.message;console.error('mod',m.name,e)}
+
 /* ---------- rules and search. Self-contained: a Web Worker runs the same source ---------- */
-function engine(){
+function engine(rules=[]){ // rules: what the mods change, see rook.rules
 const FR={k:'R',q:'D',r:'T',b:'F',n:'C',p:''};
 const VAL={p:100,n:320,b:330,r:500,q:900,k:0};
 const KN=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
 const KG=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 const DI=[[-1,-1],[-1,1],[1,-1],[1,1]],OR=[[-1,0],[1,0],[0,-1],[0,1]];
+const GO={n:{hop:KN},b:{run:DI},r:{run:OR},q:{run:DI.concat(OR)},k:{hop:KG}}; // how each kind moves. hop: one jump, run: as far as the way is clear. What pawns do, and castling, is apart
+let hops,runs; // the same, by direction, seen from the square that is attacked: [row, column, the kinds that come from there]
+const chart=()=>[hops,runs]=['hop','run'].map(how=>{const by=new Map;for(const t in GO)for(const[r,c]of GO[t][how]||[]){const q=by.get(r+','+c)||[-r,-c,''];q[2]+=t;by.set(r+','+c,q)}return[...by.values()]});chart();
 const isW=p=>!!p&&p<'a';
 const at=(b,r,c)=>r>=0&&r<8&&c>=0&&c<8?b[r*8+c]:null;
 const sqName=i=>'abcdefgh'[i&7]+(8-(i>>3));
 
-const startState=()=>({b:[...'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR'].map(c=>c=='.'?'':c),turn:'w',cr:'KQkq',ep:-1});
+let startState=()=>({b:[...'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR'].map(c=>c=='.'?'':c),turn:'w',cr:'KQkq',ep:-1});
 
 function attacked(b,sq,byW){
   const r=sq>>3,c=sq&7,f=byW?(x=>x.toUpperCase()):(x=>x);
   const pr=byW?r+1:r-1;
   if(at(b,pr,c-1)===f('p')||at(b,pr,c+1)===f('p'))return true;
-  for(const[dr,dc]of KN)if(at(b,r+dr,c+dc)===f('n'))return true;
-  for(const[dr,dc]of KG)if(at(b,r+dr,c+dc)===f('k'))return true;
-  for(const[ds,a,q]of[[DI,f('b'),f('q')],[OR,f('r'),f('q')]])
-    for(const[dr,dc]of ds){let rr=r+dr,cc=c+dc,p;while((p=at(b,rr,cc))===''){rr+=dr;cc+=dc}if(p===a||p===q)return true}
+  const by=(p,who)=>p&&isW(p)==byW&&who.includes(p.toLowerCase());
+  for(const[dr,dc,who]of hops)if(by(at(b,r+dr,c+dc),who))return true;
+  for(const[dr,dc,who]of runs){let rr=r+dr,cc=c+dc,p;while((p=at(b,rr,cc))===''){rr+=dr;cc+=dc}if(by(p,who))return true}
   return false;
 }
 
@@ -796,15 +927,16 @@ function pseudo(s){
       const d=w?-1:1;
       if(at(b,r+d,c)===''){out.push({f:i,t:(r+d)*8+c});if(r==(w?6:1)&&at(b,r+2*d,c)==='')out.push({f:i,t:(r+2*d)*8+c})}
       for(const dc of[-1,1]){const q=at(b,r+d,c+dc),to=(r+d)*8+c+dc;if(q===null)continue;if((q&&isW(q)!=w)||to===s.ep)out.push({f:i,t:to})}
-    }else if(t=='n')KN.forEach(([dr,dc])=>add(r+dr,c+dc));
-    else if(t=='k'){
-      KG.forEach(([dr,dc])=>add(r+dr,c+dc));
+    }
+    for(const[dr,dc]of GO[t]?.hop||[])add(r+dr,c+dc);
+    for(const[dr,dc]of GO[t]?.run||[]){let rr=r+dr,cc=c+dc;while(add(rr,cc)){rr+=dr;cc+=dc}}
+    if(t=='k'){
       const e=w?60:4,cr=s.cr;
       if(i==e&&!attacked(b,e,!w)){
         if(cr.includes(w?'K':'k')&&!b[e+1]&&!b[e+2]&&!attacked(b,e+1,!w)&&!attacked(b,e+2,!w))out.push({f:e,t:e+2});
         if(cr.includes(w?'Q':'q')&&!b[e-1]&&!b[e-2]&&!b[e-3]&&!attacked(b,e-1,!w)&&!attacked(b,e-2,!w))out.push({f:e,t:e-2});
       }
-    }else for(const[dr,dc]of t=='b'?DI:t=='r'?OR:DI.concat(OR)){let rr=r+dr,cc=c+dc;while(add(rr,cc)){rr+=dr;cc+=dc}}
+    }
   }
   return out;
 }
@@ -820,8 +952,9 @@ function make(s,m){
   return{b,turn:w?'b':'w',cr,ep:t=='p'&&Math.abs(m.t-m.f)==16?(m.f+m.t)/2:-1};
 }
 const kingSq=(b,w)=>b.indexOf(w?'K':'k');
-const inCheck=s=>attacked(s.b,kingSq(s.b,s.turn=='w'),s.turn!='w');
-const legal=s=>pseudo(s).filter(m=>{const n=make(s,m);return!attacked(n.b,kingSq(n.b,s.turn=='w'),s.turn!='w')});
+let inCheck=s=>attacked(s.b,kingSq(s.b,s.turn=='w'),s.turn!='w');
+let legal=s=>pseudo(s).filter(m=>{const n=make(s,m);return!attacked(n.b,kingSq(n.b,s.turn=='w'),s.turn!='w')});
+let over=()=>null; // a mod can end the game its own way: {win: 'w', 'b' or nothing, title, how}
 
 function evalB(b){
   let v=0;
@@ -832,6 +965,7 @@ function evalB(b){
   return v;
 }
 function search(s,d,a,bt,ply){
+  const e=over(s);if(e)return e.win?(e.win==s.turn?1e5-ply:ply-1e5):0;
   if(d==0)return(s.turn=='w'?1:-1)*evalB(s.b);
   const ms=legal(s);
   if(!ms.length)return inCheck(s)?-1e5+ply:0;
@@ -842,7 +976,7 @@ function search(s,d,a,bt,ply){
 function bestMove(s,d){
   // a move worse than best - luck cannot win even with the random bonus, so its search may stop early
   let best=null,bv=-Infinity;const luck=d==1?60:8;
-  for(const m of legal(s)){const v=-search(make(s,m),d-1,-Infinity,luck-bv,1)+Math.random()*luck;if(v>bv){bv=v;best=m}}
+  for(const m of legal(s)){const v=-search(make(s,m),d-1,-Infinity,luck-bv,1)+Math.random()*luck;if(!best||v>bv){bv=v;best=m}}
   return best;
 }
 
@@ -857,9 +991,12 @@ function san(s,m){
   if(inCheck(n))x+=legal(n).length?'+':'#';
   return x;
 }
-return{startState,make,legal,pseudo,inCheck,kingSq,bestMove,san,isW,sqName};
+// each one is given what the ones before it left, and gives back what it replaces
+for(const rule of rules){
+  ({startState=startState,make=make,legal=legal,pseudo=pseudo,attacked=attacked,inCheck=inCheck,over=over,evalB=evalB}=rule({startState,make,legal,pseudo,attacked,inCheck,over,evalB,kingSq,isW,at,sqName,GO,KN,KG,DI,OR,VAL,FR})||{});chart()}
+return{startState,make,legal,pseudo,inCheck,over,kingSq,bestMove,san,isW,sqName};
 }
-const{startState,make,legal,pseudo,inCheck,kingSq,bestMove,san,isW,sqName}=engine();
+const{startState,make,legal,pseudo,inCheck,over:won,kingSq,bestMove,san,isW,sqName}=engine(rules);
 
 /* ---------- the men. Drawn by people, under free licences: who and which, in dessins-licences.txt ---------- */
 const MEN={
@@ -884,10 +1021,10 @@ let set='celtique';try{const v=localStorage.getItem('rook-men');if(v&&SETS.some(
 const films=new Map,shots=new Map; // the drawings, then the bitmaps made from them, by man, set and board
 const ident=(k,from=set)=>k+' '+from;
 const file=(id,wide)=>{ // wide: with a margin around, for a board
-  const[k,from]=id.split(' '),c=isW(k)?'w':'b',key=id+(wide?' wide':'');
-  if(own(from))return`${from=='marbre'?from:'pieces/'+from}/${c+k.toLowerCase()}.${solid(from)?'webp':'svg'}`; // always wide
+  const[k,from]=id.split(' '),c=isW(k)?'w':'b',skin=skins[c+k.toLowerCase()];if(skin&&own(from))wide=true;const key=id+(wide?' wide':'');
+  if(own(from)&&!skin)return`${from=='marbre'?from:'pieces/'+from}/${c+k.toLowerCase()}.${solid(from)?'webp':'svg'}`; // always wide
   if(films.has(key))return films.get(key);
-  const svg=MEN[from][c+k.toLowerCase()],url='data:image/svg+xml,'+encodeURIComponent(wide?`<svg xmlns="http://www.w3.org/2000/svg" width="130" height="130" viewBox="0 0 130 130">${svg.replace('<svg','<svg x="19.5" y="30.6" width="91" height="91"')}</svg>`:svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"'));
+  const svg=skin||MEN[from][c+k.toLowerCase()],url='data:image/svg+xml,'+encodeURIComponent(wide?`<svg xmlns="http://www.w3.org/2000/svg" width="130" height="130" viewBox="0 0 130 130">${svg.replace('<svg','<svg x="19.5" y="30.6" width="91" height="91"')}</svg>`:svg.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"'));
   films.set(key,url);return url};
 const portrait=(k,w,from)=>`<img class="pc${own(from||set)?' far':''}" data-k="${w?k.toUpperCase():k}"${from?` data-from="${from}"`:''} src="${file(ident(w?k.toUpperCase():k,from||set))}" alt="">`;
 const dress=()=>{root.classList.toggle('flat',!solid(set));for(const p of everyone)p.face(p.k);for(const v of document.querySelectorAll('img[data-k]')){const from=v.dataset.from||set;v.src=file(ident(v.dataset.k,from));v.classList.toggle('far',own(from))}}; // new clothes
@@ -1200,7 +1337,7 @@ const same=s=>s.b.map(p=>p||'.').join('')+s.turn+s.cr+(s.ep>=0&&legal(s).some(m=
 // a position remembers which man stands on which square, so every man keeps its identity through captures and undo
 // what a set-up position lacks counts as taken, and a second queen was a pawn
 const first=(s=startState())=>{
-  const k=startState().b.filter(Boolean),free=new Set(k.keys()),take=(p,as)=>{const i=[...free].find(i=>k[i]==as);if(i==null)return-2;free.delete(i);k[i]=p;return i};
+  const k=(rules.length?s:startState()).b.filter(Boolean),free=new Set(k.keys()),take=(p,as)=>{const i=[...free].find(i=>k[i]==as);if(i==null)return-2;free.delete(i);k[i]=p;return i};
   const at=s.b.map(p=>p?take(p,p):-1);at.forEach((v,i)=>{if(v==-2)at[i]=take(s.b[i],isW(s.b[i])?'P':'p')});
   return{s,at,k,key:same(s),quiet:0}};
 // a position in one line, the usual way, and back
@@ -1210,10 +1347,11 @@ const board=f=>{const[a,turn,cr,ep]=f.split(' ');return{b:[...a.replaceAll('/','
 const PROMO='!#$%',pack=()=>log.map(({m})=>String.fromCharCode(48+m.f,48+m.t)+(m.p?PROMO['qnrb'.indexOf(m.p)]:'')).join(''),unpack=t=>[...t.matchAll(/([0-o])([0-o])([!#$%]?)/g)].map(([,f,t,p])=>[f.charCodeAt()-48,t.charCodeAt()-48,p&&'qnrb'[PROMO.indexOf(p)]]);
 const token=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[b&31]).join(''),ID=/^[2-9A-HJ-NP-Z]{8}$/;
 function after(h,m){
-  const s=make(h.s,m),at=h.at.slice(),k=h.k.slice(),id=at[m.f];
-  at[m.t]=id;at[m.f]=-1;k[id]=s.b[m.t];
-  const gone=at.findIndex((v,i)=>v>=0&&!s.b[i]),hole=at.findIndex((v,i)=>v<0&&s.b[i]); // en passant victim, or the castling rook
-  if(gone>=0){if(hole>=0)at[hole]=at[gone];at[gone]=-1}
+  const s=make(h.s,m),at=h.at.slice(),k=h.k.slice(),off=[];
+  at[m.t]=at[m.f];at[m.f]=-1;
+  // whatever else the move did: the victim of en passant, the castling rook, and all that a mod can think of
+  at.forEach((v,i)=>{if(v>=0&&!s.b[i]){off.push(v);at[i]=-1}});
+  s.b.forEach((p,i)=>{if(!p)return;if(at[i]<0){const j=off.findIndex(v=>k[v]==p);at[i]=j<0?k.findIndex((q,v)=>q==p&&!at.includes(v)):off.splice(j,1)[0]}if(at[i]>=0)k[at[i]]=p});
   return{s,at,k,key:same(s),quiet:h.s.b[m.t]||h.s.b[m.f].toLowerCase()=='p'?0:h.quiet+1};
 }
 /* who one can play against, from the weakest. The first two choose at random among several good moves, the less good the rarer: heat says how much rarer. The next three are held back by Stockfish itself, at the strength given. wild: how often the move is any move at all. The saved games know them by their number here: new ones go at the end */
@@ -1228,6 +1366,7 @@ const BOTS=[
 {face:'mulot',name:'Mulot',word:'Craintif',rank:250,text:'Recule volontiers, fuit les échanges, oublie le reste.',go:'depth 1',many:30,heat:330,wild:.12,plan:1,like:{back:1.7,swap:-2,castle:1},pace:900},
 {face:'trotte',name:'Trotte',word:'Fidèle',rank:600,text:'Sort ses pièces, garde son roi, se trompe encore souvent.',go:'depth 2',many:16,heat:230,plan:1,like:{dev:1,castle:1.4},pace:560},
 {face:'crecelle',name:'Crécelle',word:'Bavarde',rank:1100,text:'Sort la dame et crie échec dès qu’elle peut.',go:'depth 4',many:10,heat:120,plan:2,like:{check:1.3,q:.7},pace:420}];
+fire('bots',BOTS);
 const RISE=BOTS.map((_,i)=>i).sort((a,b)=>BOTS[a].rank-BOTS[b].rank); // from the weakest
 const other=c=>c=='w'?'b':'w';
 // game: what is being played, chosen when it began. look: how many moves are shown, when an earlier position is looked at. gone: the end that no position shows, giving up or running out of time
@@ -1271,13 +1410,14 @@ function ending(){
   if(gone)return gone;
   const h=cur();
   return h.end??=(()=>{
+    const o=won(h.s);if(o)return{why:'mod',...o};
     if(!options(h).length)return inCheck(h.s)?{win:other(h.s.turn),why:'mat'}:{why:'pat'};
     if(hist.filter(q=>q.key==h.key).length>2)return{why:'fois'};
-    return h.quiet>=100?{why:'cent'}:poor(h.s.b)?{why:'peu'}:0})();
+    return h.quiet>=100?{why:'cent'}:!rules.length&&poor(h.s.b)?{why:'peu'}:0})();
 }
 const TITLE={mat:'Échec et mat',pat:'Pat',fois:'Partie nulle',cent:'Partie nulle',peu:'Partie nulle',vide:'Partie nulle',abandon:'Abandon',temps:'Temps écoulé'};
 const HOW={mat:' par échec et mat',abandon:' par abandon',temps:' au temps',pat:'aucun coup possible',fois:'trois fois la même position',cent:'50 coups sans prise ni coup de pion',peu:'plus assez de pièces pour mater',vide:'temps écoulé, mais plus de quoi mater'};
-const verdict=e=>(!e.win?'Partie nulle : ':versus()?e.win==me()?'Vous gagnez':foe()+' gagne':`Les ${e.win=='w'?'blancs':'noirs'} gagnent`)+HOW[e.why]+'.';
+const verdict=e=>(!e.win?'Partie nulle : ':versus()?e.win==me()?'Vous gagnez':foe()+' gagne':`Les ${e.win=='w'?'blancs':'noirs'} gagnent`)+(e.how||HOW[e.why]||'')+'.';
 
 /* clocks: what each side had left at the start of the turn, in ms. Nothing runs before the first move */
 const timed=()=>game.clock!='0',full=()=>{const t=parseFloat(game.clock)*6e4;return{w:t,b:t}},bonus=()=>(game.clock.split('+')[1]||0)*1000;
@@ -1324,7 +1464,7 @@ function arrange({lead=null,z=1,snap=false,wave=null}={}){
     if(k!=p.k&&!snap&&'pP'.includes(p.k)&&Math.hypot(x-p.x.v,y-p.y.v)>.3)p.next=k;else p.face(k);
     const tip=fallen&&k==(fallen=='w'?'K':'k')?82:0;
     if(snap){if(tip)p.rest=12;p.set(x,y,s);p.r.set(tip);p.draw();return}
-    if(p==lead)p.to(x,y,{z,r:.42,hop:z==1});
+    if(p==lead)p.to(x,y,{s,z,r:.42,hop:z==1});
     else if(x!=p.x.t||y!=p.y.t||s!=p.s.t)p.to(x,y,{s,r:wave?.56:.46,hold:wave?wave(x,y):q<0&&lead?()=>live.has(lead)&&lead.far()>.6:null});
     if(tip)p.rest=12;
     if(tip!=p.r.t){p.r.t=tip;if(calm.matches){p.r.set(tip);p.draw()}else{p.hold=tip&&lead?()=>live.has(lead)&&lead.far()>.1:null;wake(p)}}
@@ -1369,7 +1509,7 @@ function refresh(){
     swap(plus,lead>0?'+'+lead:'');
   }
   tell();
-  const turn=ex?ex.title:e?TITLE[e.why]:online()&&!game.peer?game.host?'Code '+game.code:net.note||'Connexion…':busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':online()&&cur().s.turn!=me()?'À l’adversaire':versus()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
+  const turn=ex?ex.title:e?e.title||TITLE[e.why]||'Partie finie':online()&&!game.peer?game.host?'Code '+game.code:net.note||'Connexion…':busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':online()&&cur().s.turn!=me()?'À l’adversaire':versus()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
   swap($('title'),turn,6);swap($('status'),e?verdict(e):turn);
   const n=look??log.length,box=$('moves'),opening=!box.cells;
   if(opening){box.cells=[];box.append(box.none=Object.assign(document.createElement('li'),{className:'none',textContent:'Glissez une pièce, ou touchez-la puis touchez sa case. Pendant que l’adversaire réfléchit, le coup suivant se prépare de la même façon.'}))}
@@ -1388,6 +1528,7 @@ function refresh(){
   root.classList.toggle('over',!!e);$('quit').hidden=!!e||!!ex;$('sum').hidden=!e||!!ex;$('quit').disabled=!played()||online()&&!game.peer;
   $('zen').hidden=!!ex;$('undo').disabled=!gone&&!played()&&!old;$('undo').hidden=online()&&!!game.peer;$('tip').hidden=!solo();$('flip').hidden=versus();$('tip').disabled=!mine;
   if(e)unchoose();
+  fire('draw');
 }
 /* looks at the game after n moves; at the last one, the game is back */
 function go(n){
@@ -1396,8 +1537,8 @@ function go(n){
   const a=look??log.length,m=log[a]?.m;if(drag)letGo();unchoose();look=n;sel=-1;hint=null;arrange(m&&(n??log.length)==a+1?{lead:men[hist[a].at[m.f]]}:{});refresh(); // one move further: played as in the game, what is taken waits for the blow
 }
 
-let was_=null;const state=()=>ex?was_:(was_={bench:bench?.s,h:log.map(x=>[x.m.f,x.m.t,x.m.p||0]),...game,flip,gone,at:Date.now(),left:timed()?{w:rest('w'),b:rest('b')}:null}); // an exercise is not kept: the game under it is
-const snap=()=>{if(ex)return;window.claude?.hot?.snapshot?.(state);try{localStorage.setItem('roque-game',JSON.stringify(state()))}catch{}};
+let was_=null;const state=()=>ex?was_:(was_={bench:bench?.s,h:log.map(x=>[x.m.f,x.m.t,x.m.p||0]),...game,flip,gone,mods:signed_,at:Date.now(),left:timed()?{w:rest('w'),b:rest('b')}:null}); // an exercise is not kept: the game under it is
+const snap=()=>{if(ex)return;window.claude?.hot?.snapshot?.(state);try{localStorage.setItem(SLOT,JSON.stringify(state()))}catch{}};
 addEventListener('pagehide',()=>{if(ticking())snap()});
 const isPromo=(s,m)=>s.b[m.f].toLowerCase()=='p'&&(m.t>>3)%7==0;
 function add(m){ // adds a move to the game: played now, or read back from a save
@@ -1411,6 +1552,7 @@ function play(m,fling=1){
   if(timed())bank();look=hint=null;tour=false;add(m);if(l.length){plans=[...l];plans.at=cur()}if(seen_().at[sel]!=was.at[sel])sel=-1; // a man picked up early stays chosen
   const e=ending(),chk=inCheck(cur().s);$('say').textContent=`${named(h.s.b[m.f])} en ${sqName(m.t)}${cap?`, prend ${named(cap)}`:''}${e?'. '+verdict(e):chk?', échec':''}`;
   arrange({lead,z:fling});weigh();think();refresh();snap();if(online()&&mine)net.say();if(ex){if(mine)tried()}else if(e){over();if(e.why=='mat')gleam(320)}else if(solo()&&!mine)chat.say(...mood());
+  fire('move',{from:m.f,to:m.t,piece:h.s.b[m.f],taken:cap,mine});
   if(plans.length&&!mine)queueMicrotask(strike); // once whoever called has finished with this move
 }
 
@@ -1504,11 +1646,12 @@ const fish={
   },
   stop(){if(!this.brief)this.w?.postMessage('stop')}
 };
+if(rules.length){fish.dead=true;fish.ready=Promise.resolve();fish.tell('Stockfish ne connaît pas les règles des mods actifs : un moteur plus simple joue à sa place, sans avis sur les coups.')}
 const read=(s,u)=>{const m=legal(s).find(m=>sqName(m.f)+sqName(m.t)==u.slice(0,4));return m&&(u[4]?{...m,p:u[4]}:m)};
 /* the search of the page itself, should Stockfish not start */
 const plain=(s,d,then)=>{
   try{
-    brain??=new Worker(URL.createObjectURL(new Blob([`const E=(${engine})();onmessage=e=>postMessage(E.bestMove(...e.data))`],{type:'text/javascript'})));
+    brain??=new Worker(URL.createObjectURL(new Blob([`const E=(${engine})([${rules}]);onmessage=e=>postMessage(E.bestMove(...e.data))`],{type:'text/javascript'})));
     brain.onmessage=e=>then(e.data);brain.postMessage([s,d]);
   }catch{setTimeout(()=>then(bestMove(s,d)),420)}
 };
@@ -1536,7 +1679,7 @@ async function think(){
   let u=a?.best;
   if(a&&b.heat)u=lean(s,a,b)||u;
   else if(a&&u)u=suit(s,a,b.like);
-  const m=u&&read(s,u);if(m)reply(m);else plain(s,b.plan,reply);
+  const m=u&&read(s,u);if(m)reply(m);else plain(s,b.plan+(rules.length>0&&b.plan>2),reply); // alone in front of new rules, the best ones look one move further
 }
 
 /* ---------- what a move is worth. Every position is weighed once, as the game goes or after it, and the move is judged by the chances of winning it lets go ---------- */
@@ -1547,7 +1690,7 @@ slip:['Imprécision','?!','#f0b429','il y avait un peu mieux'],err:['Erreur','?'
 const SIGN={'*':'<path d="m12 4.500 2.300 4.900 5.300.6-4 3.600 1.100 5.300L12 16.200l-4.700 2.700 1.100-5.300-4-3.600 5.300-.6Z" fill="currentColor"/>',v:'<path d="m6 12.500 4 4 8-9"/>','=':'<path d="M12 7.500C10 6 7.500 5.700 5 6v11c2.500-.3 5 0 7 1.500 2-1.500 4.500-1.800 7-1.500V6c-2.500-.3-5 0-7 1.500Zm0 0v11"/>','>':'<path d="M5.500 12h12M13 7l5 5-5 5"/>',x:'<path d="m7 7 10 10M17 7 7 17"/>'};
 const medal=k=>`<i class="medal${k=='slip'?' ink':''}" style="--k:${KIND[k][2]}" title="${KIND[k][0]}">${SIGN[KIND[k][1]]?`<svg viewBox="0 0 24 24" aria-hidden="true">${SIGN[KIND[k][1]]}</svg>`:KIND[k][1]}</i>`;
 let direct=true;try{direct=localStorage.getItem('roque-live')!='no'}catch{}
-const judged=()=>!ex&&(!!game.free||direct&&!online()||!!ending()); // no advice while playing somebody
+const judged=()=>!ex&&!rules.length&&(!!game.free||direct&&!online()||!!ending()); // no advice while playing somebody
 /* openings: the moves, then the name. A move is known as long as the game follows one of them */
 const BOOK=`e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8|Partie espagnole
 e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4|Espagnole, défense berlinoise
@@ -1724,11 +1867,11 @@ const elo=()=>Math.round(mark.r),record=()=>game.done&&acct.games.find(g=>g.t==g
 // what is said of us online: during a game, the rating it began with
 const myself=()=>{const g=record();return{id:acct.id,name:acct.name||'Joueur',face:acct.face,pic:acct.pic,elo:g&&g.e!=null?g.e-g.d:elo()}};
 function count(){ // the game has just ended
-  const e=ending();if(game.done||log.length<2)return;
+  const e=ending();if(rules.length||game.done||log.length<2)return; // by other rules, the moves could not be read back
   const c=versus()?me():'w',g={t:Date.now(),m:game.mode,c,r:!e.win?.5:+(e.win==c),why:e.why,h:pack()};
   if(solo()){g.b=game.lvl;g.q=bot().rank}
   if(online()){const{pic,...them}=game.o||{id:game.peer,name:'Adversaire',face:0,elo:LOW};g.o=them;g.q=g.o.elo;if(!game.o||g.o.id==acct.id)g.u=1} // an unknown player, or one's own other device
-  if(game.free||game.help||game.mode=='2p')g.u=1;if(game.fen)g.f=game.fen;
+  if(altered||game.free||game.help||game.mode=='2p')g.u=1;if(game.fen)g.f=game.fen;
   game.done=g.t;acct.games.unshift(g);store();snap();
 }
 function uncount(){const g=record();if(g){acct.games.splice(acct.games.indexOf(g),1);acct.off.push(g.t);store()}game.done=0;game.help=true}
@@ -1766,6 +1909,7 @@ function shelve(){
 for(const el of document.querySelectorAll('input[name=shelf]'))el.onchange=()=>{shelf=el.value;room_=20;shelve()};
 $('more').onclick=()=>{room_+=40;shelve()};
 $('games').onclick=e=>{const g=acct.games.find(g=>g.t==e.target.closest('button')?.dataset.t);if(!g)return; // an old game comes back on the board, to be gone over
+  if(rules.length)return $('sumup').textContent='Cette partie suit les règles habituelles : couper les mods de règles pour la revoir.';
   if(online()&&!ending()&&!game.past)return $('sumup').textContent='Une partie en ligne est en cours : la finir avant d’en revoir une autre.';
   ours();if(online())net.quit();else if(played()||gone)old=[hist,log,gone,game,flip,left];
   game={mode:g.m=='2p'?'2p':'ai',lvl:g.b??RISE.reduce((a,b)=>Math.abs(BOTS[b].rank-g.q)<Math.abs(BOTS[a].rank-g.q)?b:a),clock:'0',done:g.t,help:true,past:true,o:g.o,fen:g.f};lay_down();
@@ -1775,14 +1919,14 @@ $('games').onclick=e=>{const g=acct.games.find(g=>g.t==e.target.closest('button'
 const lay_down=()=>{unchoose();if(drag)letGo();hist=[game.fen?first(board(game.fen)):first()];log=[];gone=look=hint=null;tour=false;sel=-1;left=full()};
 
 function tally(failed){
-  const e=ending();if(!e)return;
+  const e=ending();if(!e)return;failed||=rules.length>0;for(const id of['graph','sides','kinds'])$(id).hidden=rules.length>0;
   const evs=hist.map(h=>h.ev),done=evs.findIndex(v=>v==null),known=done<0?evs.length:done,g=record(),mine=me(),foes=other(mine);
   if(done<0&&g&&g.m!='2p'&&!(g.x&&g.p!=null)){g.p=precision(mine);g.l=level(mine);g.x=log.flatMap((x,j)=>(j%2?'b':'w')==mine&&'err bad miss'.includes(x.kind)&&hist[j].best?[[j,hist[j].best]]:[]).slice(0,30);store()}
   $('advice').parentNode.hidden=failed;$('advice').lastElementChild.textContent=done<0?versus()?advice(mine):'Partie analysée. On la reprend ensemble, coup par coup ?':'J’analyse la partie…';
   const side=c=>{const p=precision(c),l=level(c),ai=solo()&&c!=mine;
     return`<div><span class="disc${ai&&!game.o?' o'+game.lvl:versus()?' you':c=='w'?' w':''}">${game.o&&c!=mine?avatar(game.o):versus()&&c==mine?avatar(acct):ai?head(bot().face):portrait('k',c=='w')}</span><b>${versus()?c==mine?'Vous':esc(foe()):c=='w'?'Blancs':'Noirs'}</b><strong>${p==null?'–':p+' %'}</strong><small>${p==null?failed?'Sans avis':'Analyse…':l?'Niveau ≈ '+l:'Trop court'}</small></div>`};
   $('result').textContent=!e.win?'Partie nulle':versus()?e.win==mine?'Victoire':'Défaite':`Les ${e.win=='w'?'blancs':'noirs'} gagnent`;
-  $('why').textContent=(failed?'Bilan impossible sans Stockfish. ':'')+verdict(e)+(opening()?` ${opening()}.`:'');
+  $('why').textContent=(failed&&!rules.length?'Bilan impossible sans Stockfish. ':'')+verdict(e)+(opening()?` ${opening()}.`:'');
   $('again').textContent=!online()||!game.re&&!net.re?'Revanche':game.re?'Demandée…':'Accepter';
   $('gain').innerHTML=!versus()?'':g&&g.d!=null?`<b>${+g.e}</b><small>${tier(g.e).i>tier(g.e-g.d).i?`Palier ${tier(g.e).name} !`:sign(+g.d)+' Elo'}</small>`:'<small>Non classée</small>';
   $('sides').innerHTML=side(mine)+side(foes);
@@ -2002,7 +2146,9 @@ m|r2r2nk/p1p2pp1/1pqb3P/4p3/P3P3/1bP2NQP/1B1N1P2/R3K1R1 b Q -|g7g5|g3g5|c6e4|d2e
 m|5k2/R7/6pp/8/1p2RP2/3P1KP1/2r5/8 b - -|c2b2|e4c4|b2c2|c4c2|b4b3|c2c8
 m|r4k1r/pb3pp1/1p3b2/n6p/3p2nP/P4NP1/BB1NqPK1/RQ1R4 w - -|g2h1|b7f3|d2f3|e2f3|h1g1|f3f2|g1h1|f2h2`.split('\n').map((l,i)=>{const[k,f,last,...sol]=l.split('|');return{k,f:f+' 0 1',last,sol,id:'p'+i}}); // known by their number: new ones go at the end
 let streak=0;
+const strict=()=>rules.length&&(note_gym('L’entraînement suit les règles habituelles : couper les mods de règles pour y revenir.'),true);
 function pose(t){ // f position, last the move that leads to it, sol the answer, free: any good move will do, next: the one after
+  if(strict())return;
   if(online()&&!ending()&&!game.past)return note_gym('Une partie en ligne est en cours : la finir d’abord.');
   if(online())net.quit();
   if(!ex){bank();state();kept={v:[hist,log,gone,game,flip,left,old],look,tour,page}}
@@ -2054,7 +2200,7 @@ function gym(){
   $('err-note').textContent=e?`${many(e,'position')} de vos parties où il y avait bien mieux à jouer.`:'Rien pour l’instant. Les fautes des parties finies et analysées viennent se ranger ici.';$('go-err').disabled=!e}
 for(const el of document.querySelectorAll('input[name=theme-pb]'))el.onchange=gym;
 $('go-pb').onclick=()=>pb();$('go-err').onclick=()=>wrong();
-const training=(lvl,black,f='')=>{if(online()&&!ending()&&!game.past)return note_gym('Une partie en ligne est en cours : la finir d’abord.');begin({mode:'ai',lvl,clock:'0',free:1,fen:f},black)};
+const training=(lvl,black,f='')=>{if(strict())return;if(online()&&!ending()&&!game.past)return note_gym('Une partie en ligne est en cours : la finir d’abord.');begin({mode:'ai',lvl,clock:'0',free:1,fen:f},black)};
 $('go-on').onclick=()=>location.hash='#seance';
 $('go-free').onclick=()=>{const near=RISE.reduce((a,i,n)=>Math.abs(BOTS[i].rank-elo())<Math.abs(BOTS[RISE[a]].rank-elo())?n:a,0);training(RISE[within(near+pick('step')*2-2,0,RISE.length-1)],!!game.free&&!flip)};
 $('ends-pick').innerHTML=ENDS.map(([t],i)=>`<button type="button" class="glass gel" data-i="${i}">${t}</button>`).join('');
@@ -2254,7 +2400,7 @@ function begin(g,black){
   leaveEx();if(!g.free!=!game.free){if(online()){net.quit();thaw(unused())}trade()}
   if(!online()&&(played()||gone))old=[hist,log,gone,game,flip,left];
   if(online()&&g.net?.code!=game.code)net.quit();
-  unchoose();if(drag)letGo();game={mode:g.mode,lvl:g.lvl,clock:g.clock,free:g.mode=='ai'&&!!g.free,fen:g.fen||'',...g.net};tour=false;hist=[first(game.fen?board(game.fen):startState())];log=[];gone=look=hint=null;sel=-1;left=full();
+  unchoose();if(drag)letGo();game={mode:g.mode,lvl:g.lvl,clock:g.clock,free:g.mode=='ai'&&!!g.free,fen:rules.length?fen(startState()):g.fen||'',...g.net};tour=false;hist=[first(game.fen?board(game.fen):startState())];log=[];gone=look=hint=null;sel=-1;left=full();
   face(black,{wave:(x,y)=>wait((Math.abs(x-3.5)+(y>3.5?7-y:y)*1.6)*.022)()});weigh();think();refresh();snap();gleam(120);chat.said=[];chat.book='';chat.hello(500);
   if(page||!game.free!=!tab)location.hash=game.free?'#seance':'#jouer';
 }
@@ -2293,16 +2439,17 @@ const bid=q=>{const[up,even,down]=[1,.5,0].map(s=>sign(Math.round(rerate(mark,q,
 const about=()=>{const b=BOTS[pick('lvl')],far=!tab&&pick('mode')=='net',two=!tab&&pick('mode')=='2p',waits=far&&online()&&game.host&&!game.peer;
   $('vs').hidden=!!tab;$('foes').hidden=$('side').hidden=two; // two people round one screen: nobody to choose, nor any colour
   $('foes').classList.toggle('duel',far);$('bots').inert=far;$('room').inert=!far;$('room').classList.toggle('waits',waits);$('start').textContent=!far?'Commencer':waits?'Créer un autre code':'Créer un code';if(waits)$('ticket').textContent=game.code;
-  $('about').innerHTML=`${orb(pick('lvl'))}<span><b>${b.word}.</b> ${b.text} ${tab?'Sans effet sur l’Elo, avec la coach.':bid(b.rank)}</span>`;
+  $('about').innerHTML=`${orb(pick('lvl'))}<span><b>${b.word}.</b> ${b.text} ${tab?'Sans effet sur l’Elo, avec la coach.':altered?'Sans effet sur l’Elo : des mods sont actifs.':bid(b.rank)}</span>`;
   if(drawer.p.t){lay();drawer.a=drawer.b=null;land(drawer)}};
 for(const el of document.querySelectorAll('input[name=mode],input[name=lvl]'))el.onchange=about;
 const recall=()=>{const g=ex?kept.v[3]:game;for(const[n,v]of[['mode',g.mode],['lvl',g.lvl],['clock',g.clock]])document.querySelector(`input[name=${n}][value="${v}"]`).checked=true;for(const l of segs)l.set(chosen(l.el));about()};
 $('start').onclick=()=>{const c=pick('side'),g={mode:tab?'ai':pick('mode'),lvl:+pick('lvl'),clock:pick('clock'),free:!!tab};if(g.mode=='net')return net.host(g,c=='h'?Math.random()<.5:c=='b');shut();begin(g,g.mode=='ai'&&(c=='h'?Math.random()<.5:c=='b'))};
-$('again').onclick=()=>{if(online())return net.again();shut();begin(game,solo()&&!flip&&!game.fen)}; // the other colour this time
+$('again').onclick=()=>{if(online())return net.again();shut();begin(game,solo()&&!flip&&(rules.length>0||!game.fen))}; // the other colour this time
 $('other').onclick=()=>{drawer.off();unfold($('new'))};
 for(const[id,to]of[['ask-full','motion-full'],['ask-less','motion-less']])$(id).onclick=()=>{const el=$(to);if(el.checked)el.onchange();else el.click()};
 // all of them look the same once turned
 for(const[id,deg]of[['undo',-360],['flip',180],['tip',360]])$(id).addEventListener('click',()=>twirl($(id).firstElementChild,deg,deg<0?.9:.55));
+if(altered){const l=$('mode-net').parentNode;l.closest('.seg').style.setProperty('--n',2);l.remove()} // online, both sides must play the same game
 const chosen=seg=>[...seg.querySelectorAll('input')].findIndex(e=>e.checked);
 const segs=[...document.querySelectorAll('.seg')].map(seg=>{const l=new Lens(seg,i=>{seg.querySelectorAll('input')[i].click();l.set(chosen(seg))},[.09,.3]);seg.addEventListener('change',()=>l.set(chosen(seg)));return l});
 for(const el of document.querySelectorAll('input[name=motion]')){
@@ -2340,7 +2487,7 @@ for(const el of document.querySelectorAll('input[name=live]')){el.checked=(el.va
 const site=!window.claude&&/\.github\.io$|^localhost$/.test(location.hostname); // not a program, nor the page on Claude
 const program=/^(tauri|file):$/.test(location.protocol)||location.hostname=='tauri.localhost'; // on a computer. Those of the phones have window.RookApp
 if(program)fish.from='https://godshadoxv1.github.io/Rook/';
-if((site&&window.caches||program)&&!matchMedia('(pointer:coarse)').matches&&window.DecompressionStream){ // a phone would run out of memory
+if(!rules.length&&(site&&window.caches||program)&&!matchMedia('(pointer:coarse)').matches&&window.DecompressionStream){ // a phone would run out of memory
   $('force').hidden=false;try{const v=localStorage.getItem('rook-moteur');fish.wants=v?v=='oui':program}catch{} // a program takes the strongest by itself
   for(const el of document.querySelectorAll('input[name=force]')){el.checked=(el.value=='oui')==!!fish.wants;el.onchange=()=>{fish.wants=el.value=='oui';keep('rook-moteur',el.value);if(fish.wants)fish.grow();else fish.shrink()};if(el.value=='oui')el.addEventListener('click',()=>fish.wants&&fish.grow())} // again, after a failure
   addEventListener('online',()=>fish.wants&&fish.grow())}
@@ -2515,9 +2662,88 @@ for(const t of['pointerup','pointercancel','lostpointercapture'])sheet.addEventL
 });
 beside.onchange=()=>drawer.off();
 
-/* ---------- three pages, one address each, side by side like their tabs ---------- */
-const PAGES=['jouer','entrainement','profil','regles'],els=PAGES.map(p=>$('p-'+p)),scrolls=[0,0,0,0],pos=new Spring(0);
-let page=0,at=[0],depth=[0,0,0,0],span=0,swipe=null; // at: the place of every page on show; depth: how far down it is held, each being read at its own height; span: from one place to the next, in px; pos: the place in front of us
+/* the mod one starts from: it works as it is, and says what can be done */
+const SAMPLE=`// Un exemple qui marche : le garder, puis l'activer.
+
+// 1. Le décor : n'importe quel CSS.
+rook.css(\`
+  :root:root { --lt: #ffe9c7; --dk: #c0563f; }
+\`);
+
+// 2. Les règles. Cette fonction ne voit que R, pas le reste du mod.
+rook.rules(R => {
+  // R.GO dit comment chaque pièce avance, en [rangées, colonnes].
+  //   hop : un seul saut.   run : tout droit, tant que c'est libre.
+  // k roi, q dame, r tour, b fou, n cavalier, p pion
+  R.GO.n.hop = [...R.KN, ...R.KG];   // le cavalier peut aussi faire un pas
+
+  // Pour aller plus loin, rendre ce qui remplace le jeu normal :
+  //   startState()   la position de départ {b: 64 cases, turn, cr, ep}
+  //   pseudo(s)      les coups [{f: départ, t: arrivée}], sans penser au roi
+  //   legal(s)       les coups permis
+  //   make(s, m)     la position après un coup, sans changer s
+  //   over(s)        null, ou {win: 'w' | 'b', title, how} pour finir la partie
+  //   evalB(b)       qui est mieux, pour l'ordinateur (+ pour les blancs)
+  // R.make, R.legal... sont ceux d'avant. Case 0 = a8, case 63 = h1.
+  // Majuscules : pièces blanches. Minuscules : noires. '' : case vide.
+  return {};
+});
+
+// 3. Les pièces : valeur, nom, dessin (un SVG avec un viewBox).
+//    Une lettre nouvelle crée une pièce ; la poser avec startState,
+//    la faire avancer avec R.GO, et lui donner R.VAL et R.FR.
+rook.piece('n', { worth: 4 });
+// rook.piece('d', { name: 'dragon', worth: 6, white: '<svg…>', black: '<svg…>' });
+
+// 4. Ce qui se passe pendant la partie.
+rook.on('bots', bots => { bots[0].name = 'Pépin le Grand'; });
+rook.on('move', m => { if (m.taken) rook.burst(m.to); });
+rook.on('draw', () => { /* le plateau vient d'être redessiné */ });
+rook.on('ready', game => { /* game : men, play, view, square(i)... */ });
+`;
+/* ---------- the page of the mods. Nothing changes before « Appliquer », which loads the page again ---------- */
+if(!computer){$('p-mods').remove();$('tabs').querySelector('[href="#mods"]').remove();$('tabs').style.setProperty('--n',4)}
+else{
+  const want=new Set(shelf_.on),all=()=>[...MODS,...shelf_.own],said=t=>{$('mods-said').textContent=t};let edited=false,open=null; // edited: a mod in use has another text now. open: the one in the editor
+  const switch_=m=>{const on=want.has(m.id);return`<button type="button" class="wide glass gel${on?' main':''}" data-mod="${m.id}" aria-pressed="${on}" aria-label="${esc(m.name)}">${on?'Activé':'Activer'}</button>`};
+  const card=m=>`<div><article class="card glass"><h3>${m.name}</h3><p>${m.text}${broken[m.id]?` <b>En panne : ${esc(broken[m.id])}</b>`:''}</p>${switch_(m)}</article></div>`;
+  $('mods-rules').innerHTML=MODS.filter(m=>!m.look).map(card).join('');$('mods-look').innerHTML=MODS.filter(m=>m.look).map(card).join('');
+  const list=()=>{$('mods-list').innerHTML=shelf_.own.map(m=>`<li data-id="${m.id}"><b>${esc(m.name)}<small>${broken[m.id]?'En panne : '+esc(broken[m.id]):m.css?'Décor':'Programme'}</small></b><span class="chips">${switch_(m).replace('wide ','')}<button type="button" class="glass gel" data-do="edit">Modifier</button><button type="button" class="glass gel" data-do="drop">Supprimer</button></span></li>`).join('')};
+  const show_=()=>{
+    for(const el of $('p-mods').querySelectorAll('[data-mod]')){const on=want.has(el.dataset.mod);if(el.ariaPressed!=on+''){el.ariaPressed=on;el.classList.toggle('main',on);el.firstChild.data=on?'Activé':'Activer'}}
+    const n=want.size,same=!edited&&n==active.length&&active.every(m=>want.has(m.id));$('mods-bar').hidden=same;$('mods-bar').firstElementChild.textContent=n?`${many(n,'mod')} ${n>1?'choisis':'choisi'}`:'Aucun mod'};
+  $('p-mods').addEventListener('click',e=>{
+    const b=e.target.closest('button'),id=b?.dataset.mod,li=b?.closest('li');if(!b)return;
+    if(id){const m=all().find(m=>m.id==id);if(!want.delete(id)){if(m.goal)for(const q of MODS)if(q.goal)want.delete(q.id);want.add(id)}return show_()}
+    const m=li&&shelf_.own.find(m=>m.id==li.dataset.id);if(!m)return;
+    if(b.dataset.do=='edit')return edit(m);
+    if(!b.dataset.sure){b.dataset.sure=1;b.firstChild.data='Supprimer pour de bon';return}
+    shelf_.own=shelf_.own.filter(q=>q!=m);shelf_.on=shelf_.on.filter(q=>q!=m.id);want.delete(m.id);write();if(open==m)shut_();list();show_();said(`« ${m.name} » est supprimé.`)});
+  const edit=m=>{open=m;$('mods-name').value=m.name;$('mods-code').value=m.code;$('mods-edit').hidden=false;said('');$('mods-name').focus()},shut_=()=>{open=null;$('mods-edit').hidden=true};
+  const keep_=m=>{ // false: nothing was kept, and the page says why
+    if(m.code.length>5e5)return said('Ce mod est trop long : 500 000 signes au plus.');
+    if(!m.css)try{new Function('rook',m.code)}catch(e){return said(`Ce code ne se lit pas : ${e.message}`)}
+    const was=shelf_.own,i=was.findIndex(q=>q.id==m.id);shelf_.own=i<0?[...was,m]:was.with?was.with(i,m):was.map(q=>q.id==m.id?m:q);
+    if(!write()){shelf_.own=was;return said('La mémoire du navigateur est pleine : ce mod n’est pas gardé.')}
+    if(i>=0&&active.some(q=>q.id==m.id))edited=true;
+    list();show_();return true};
+  const born=()=>'m'+Date.now().toString(36);
+  $('mods-new').onclick=()=>edit({id:born(),name:'Mon mod',css:false,code:SAMPLE});
+  $('mods-no').onclick=()=>{shut_();said('')};
+  $('mods-save').onclick=()=>{const m={...open,name:$('mods-name').value.trim()||'Sans nom',code:$('mods-code').value};if(keep_(m)){shut_();said(`« ${m.name} » est enregistré.`)}};
+  $('mods-open').onclick=()=>$('mods-file').click();
+  $('mods-file').onchange=async()=>{const f=$('mods-file').files[0];$('mods-file').value='';if(!f)return;const css=/\.css$/i.test(f.name),name=f.name.replace(/\.\w+$/,'').slice(0,40)||'Sans nom';if(keep_({id:born(),name,css,code:await f.text()}))said(`« ${name} » est ajouté. Reste à l’activer.`)};
+  $('mods-go').onclick=()=>{
+    if(online()&&!ending()&&!game.past)return $('mods-bar').firstElementChild.textContent='Une partie en ligne est en cours : la finir d’abord.';
+    snap();shelf_.on=all().filter(m=>want.has(m.id)).map(m=>m.id);shelf_.note='';if(!write())return said('La mémoire du navigateur est pleine : ce choix n’est pas gardé.');
+    history.replaceState(null,'','#jouer');location.reload()};
+  if(shelf_.note){$('mods-note').textContent=shelf_.note;$('mods-note').hidden=false}
+  list();show_();
+}
+
+/* ---------- the pages, one address each, side by side like their tabs ---------- */
+const PAGES=['jouer','entrainement','profil','regles',...computer?['mods']:[]],els=PAGES.map(p=>$('p-'+p)),scrolls=PAGES.map(()=>0),pos=new Spring(0);
+let page=0,at=[0],depth=PAGES.map(()=>0),span=0,swipe=null; // at: the place of every page on show; depth: how far down it is held, each being read at its own height; span: from one place to the next, in px; pos: the place in front of us
 /* every row of a page hangs on a spring of its own: the further down it is, the later it sets off and lands. They all go with pos while a finger holds the page */
 const rows=els.map(el=>[...el.querySelectorAll(':scope>:not(.six,.three,.sheet),:scope>:is(.six,.three)>*')]),tail=Array.from({length:7},(_,j)=>{const q=new Spring(0);q.r=.52+j*.035;q.z=.88;return q});
 let lines=[]; // the rows in sight of every page on show
@@ -2558,8 +2784,9 @@ const pager={all:[pos,...tail],was:0,
 /* in a quiet moment the other pages are made ready, then the sheet. A change that would have them all worked out again puts them to sleep first */
 let warming=0,across=innerWidth;const warm=(n=0)=>{clearTimeout(warming);warming=setTimeout(()=>{
   if(live.size)return warm(n);
-  if(n<4){if(n!=page&&at[n]==null){const el=els[n];el.hidden=false;el.classList.remove('away');el.classList.add('near');aside(el,true)}}
-  else if(sheet.matches('.live'))return;else if(n<6)$('sheet').querySelector(`[data-for=${n<5?'tune':'new'}]`).firstElementChild.offsetHeight;else return;
+  const last=PAGES.length;
+  if(n<last){if(n!=page&&at[n]==null){const el=els[n];el.hidden=false;el.classList.remove('away');el.classList.add('near');aside(el,true)}}
+  else if(sheet.matches('.live'))return;else if(n<last+2)$('sheet').querySelector(`[data-for=${n<last+1?'tune':'new'}]`).firstElementChild.offsetHeight;else return;
   warm(n+1)},250)},chill=()=>{for(const el of els)if(el.matches('.near'))el.classList.add('away');warm()};
 addEventListener('resize',()=>{if(innerWidth!=across){across=innerWidth;chill()}}); // not when the bars of a phone come and go
 const tabs=new Lens($('tabs'),i=>{if(i==page&&i==tab)scrollTo({top:0,behavior:quiet()?'instant':'smooth'});else{show(i);location.hash=PAGES[i]}},[.12,.34]);
@@ -2576,7 +2803,7 @@ const crest=()=>$('edge').classList.toggle('on',scrollY>44);
 function show(i,v=0,now=quiet(),t=i){ // v: the speed the finger gave, in pages per second. t: the tab, when it is not the one of the page
   if(!i&&!t)ours();
   if(t!=tab){tab=t;els.forEach((_,n)=>{const a=tabs.row.children[n];if(n==t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-    $('here').textContent=['Rook','S’entraîner','Profil','Règles'][t];if(i==page){if(sheet.matches('.live'))drawer.off();tabs.set(t);if(!quiet())$('p-jouer').querySelector('.stage').animate({opacity:[.25,1]},{duration:300,easing:'ease-out'})}recall()}
+    $('here').textContent=['Rook','S’entraîner','Profil','Règles','Mods'][t];if(i==page){if(sheet.matches('.live'))drawer.off();tabs.set(t);if(!quiet())$('p-jouer').querySelector('.stage').animate({opacity:[.25,1]},{duration:300,easing:'ease-out'})}recall()}
   if(i==1)gym();if(i==page)return;
   zen(false,true);if(sheet.matches('.live'))drawer.off();seen.disconnect();
   const steps=Math.abs(i-page);scrolls[page]=scrollY;pager.open(i,at[page]+Math.sign(i-page));page=i;
@@ -2633,7 +2860,7 @@ tabs.el.addEventListener('pointerdown',e=>{if(fold.m.t){e.stopImmediatePropagati
 tabs.el.addEventListener('focusin',()=>fold.to(0));
 /* the page of a tab is made ready while the finger is still on it, so that it leaves with the finger */
 tabs.el.addEventListener('pointerdown',e=>{
-  const n=Math.round(within(tabs.at(e),0,3));if(n==page||e.button)return;
+  const n=Math.round(within(tabs.at(e),0,PAGES.length-1));if(n==page||e.button)return;
   if(!n&&at[0]==null)ours();pager.open(n,at[page]+Math.sign(n-page));for(const row of[els[page],...lines[page]])row.style.willChange='transform';
 });
 for(const t of['pointerup','pointercancel'])tabs.el.addEventListener(t,()=>wake(pager));
@@ -2961,8 +3188,9 @@ function revive(d){ // the globals of a game, from what was saved of it
   hist=[first()];log=[];gone=null;
   if(BOTS[d.lvl]||d.mode){ // the first saves had three levels, 1 to 3, no clock, and the colour that gave up
     const far=d.mode=='net'&&/^[2-9A-HJ-NP-Z]{6}$/.test(d.code)&&/^\w{8}$/.test(d.id);
-    game={mode:far?'net':d.mode=='2p'?'2p':'ai',...far?{code:d.code,id:d.id,host:!!d.host,peer:/^\w{8}$/.test(d.peer)?d.peer:'',no:+d.no||0}:{},o:person(d.o),free:!!d.free,fen:ENDS.some(e=>e[1]==d.fen)?d.fen:'',lvl:d.clock?BOTS[d.lvl]?+d.lvl:6:[2,0,2,3][d.lvl]??2,clock:document.querySelector(`input[name=clock][value="${d.clock}"]`)?d.clock:'0',done:+d.done||0,past:!!d.past,help:!!d.help||!d.clock&&d.h?.length>0};
+    game={mode:far?'net':d.mode=='2p'?'2p':'ai',...far?{code:d.code,id:d.id,host:!!d.host,peer:/^\w{8}$/.test(d.peer)?d.peer:'',no:+d.no||0}:{},o:person(d.o),free:!!d.free,fen:rules.length?d.fen:ENDS.some(e=>e[1]==d.fen)?d.fen:'',lvl:d.clock?BOTS[d.lvl]?+d.lvl:6:[2,0,2,3][d.lvl]??2,clock:document.querySelector(`input[name=clock][value="${d.clock}"]`)?d.clock:'0',done:+d.done||0,past:!!d.past,help:!!d.help||!d.clock&&d.h?.length>0};
     if(typeof d.gone=='string')d.gone={win:other(d.gone),why:'abandon'}}
+  if(rules.length)game.fen||=fen(startState()); // it may be drawn at random: this one is kept
   if(game.fen)hist=[first(board(game.fen))];left=full();since=performance.now();flip=!!d.flip;turn.set(flip?Math.PI:0);
   for(const[f,t,p]of Array.isArray(d.h)?d.h:[]){const m=!ending()&&options().find(m=>m.f==f&&m.t==t);if(!m)break;add(p&&'qrbn'.includes(p)?{...m,p}:m)}
   if(timed()&&d.left?.w>=0&&d.left.b>=0)left={w:d.left.w,b:d.left.b};
@@ -2971,10 +3199,15 @@ function revive(d){ // the globals of a game, from what was saved of it
   for(const x of log)x.left=left;
 }
 function resume(d){bench=null;if(d.bench&&!d.bench.free!=!d.free){revive(d.bench);bench=freeze()}revive(d)}
+/* what a mod can reach once everything is there */
+for(const k in kinds){const{name,the='le '+name,mine='mon '+name,worth}=kinds[k];if(name){NAME[k]=name;THE[k]=the;MINE[k]=mine}if(worth!=null)WORTH[k]=worth}
+Object.assign(rook.game,{BOTS,VOICE,NAME,WORTH,men,play,begin,cur,view,options,ending,pseudo,isW,sqName,refresh,arrange,me:()=>versus()?me():cur().s.turn,black:()=>flip,square:i=>sqs[flip?63-i:i]});
+fire('ready',rook.game);
 function start(d){
-  if(!d?.h)try{d=JSON.parse(localStorage.getItem('roque-game'))}catch{} // the page was reloaded
+  if(!d?.h)try{d=JSON.parse(localStorage.getItem(SLOT))}catch{} // the page was reloaded
+  if((d?.mods||'')!=signed_)d={}; // played by other rules
   resume(d||{});
-  recall();dress();think();refresh();arrange({snap:true});wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();else if(online())net.open();else chat.hello(900);weigh();
+  recall();dress();think();refresh();arrange({snap:true});settled();wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();else if(online())net.open();else chat.hello(900);weigh();
   setTimeout(()=>fish.load().then(()=>fish.wants&&fish.grow()),900);setTimeout(develop,1500); // once the page has arrived
   if(calm.matches)return;
   // the page arrives: its rows rise one after the other, then the men are set down. Each film is let go at its end: Chromium keeps it otherwise, and then plays no later transition of the same element by itself
