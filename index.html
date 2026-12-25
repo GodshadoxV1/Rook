@@ -865,7 +865,7 @@ if(shelf_.on.length)try{
     addEventListener('pagehide',()=>alive&&localStorage.removeItem(MARK))}}catch{}
 const settled=()=>{alive=true;setTimeout(()=>{try{localStorage.removeItem(MARK)}catch{}},1500)};
 const active=[...MODS,...shelf_.own].filter(m=>shelf_.on.includes(m.id)),plays=m=>!m.look&&!m.css; // plays: it may change the game itself
-const altered=active.some(plays),signed_=active.filter(plays).map(m=>m.id).join(' '),SLOT=altered?'rook-partie-mods':'roque-game'; // the usual game waits in its own place
+const altered=active.some(plays),signed_=active.filter(plays).map(m=>m.id).join(' '),SLOT=altered?'rook-partie-mods':'roque-game',WHOLE='rook-partie-entiere'; // the usual game waits in its own place. WHOLE: see recover()
 const rules=[],handlers={},kinds={},skins={},broken={};
 const fire=(what,...a)=>{for(const f of handlers[what]||[])try{f(...a)}catch(e){console.error('mod',what,e)}};
 /* what a mod is given. The page Mods explains it to whoever writes one */
@@ -1551,6 +1551,7 @@ function play(m,fling=1){
   if(mine&&!m.p&&isPromo(h.s,m))return choose(m,lead,fling);
   if(timed())bank();look=hint=null;tour=false;add(m);if(l.length){plans=[...l];plans.at=cur()}if(seen_().at[sel]!=was.at[sel])sel=-1; // a man picked up early stays chosen
   const e=ending(),chk=inCheck(cur().s);$('say').textContent=`${named(h.s.b[m.f])} en ${sqName(m.t)}${cap?`, prend ${named(cap)}`:''}${e?'. '+verdict(e):chk?', échec':''}`;
+  if(mine&&altered&&!ex){$('mods-note').hidden=true;try{localStorage.removeItem(WHOLE)}catch{}} // the game goes another way: what recover() kept is given up
   arrange({lead,z:fling});weigh();think();refresh();snap();if(online()&&mine)net.say();if(ex){if(mine)tried()}else if(e){over();if(e.why=='mat')gleam(320)}else if(solo()&&!mine)chat.say(...mood());
   fire('move',{from:m.f,to:m.t,piece:h.s.b[m.f],taken:cap,mine});
   if(plans.length&&!mine)queueMicrotask(strike); // once whoever called has finished with this move
@@ -3199,6 +3200,17 @@ function revive(d){ // the globals of a game, from what was saved of it
   for(const x of log)x.left=left;
 }
 function resume(d){bench=null;if(d.bench&&!d.bench.free!=!d.free){revive(d.bench);bench=freeze()}revive(d)}
+/* a mod whose text was changed may no longer allow the moves of the saved game: the game is then kept whole, apart, and comes back once they all can be played again */
+function recover(d){
+  const whole=d=>{resume(d);return log.length>=(d.h?.length||0)&&(!d.fen||d.fen==(game.fen||fen(startState())))};
+  let kept=null;if(altered)try{kept=JSON.parse(localStorage.getItem(WHOLE))}catch{}
+  if(kept?.mods!=signed_)kept=null;
+  if(kept&&whole(kept))return localStorage.removeItem(WHOLE);
+  if(whole(d)&&!kept||!altered)return;
+  if(!kept)try{localStorage.setItem(WHOLE,JSON.stringify(d));history.replaceState(null,'','#mods');history.scrollRestoration='manual'}catch{return} // the note is at the top
+  $('mods-note').textContent='Le mod modifié ne permet plus tous les coups de la partie : elle reprend au dernier coup permis. Pour la retrouver entière, remettre l’ancien code avant de jouer un coup.';$('mods-note').hidden=false;
+}
+// end of recover
 /* what a mod can reach once everything is there */
 for(const k in kinds){const{name,the='le '+name,mine='mon '+name,worth}=kinds[k];if(name){NAME[k]=name;THE[k]=the;MINE[k]=mine}if(worth!=null)WORTH[k]=worth}
 Object.assign(rook.game,{BOTS,VOICE,NAME,WORTH,men,play,begin,cur,view,options,ending,pseudo,isW,sqName,refresh,arrange,me:()=>versus()?me():cur().s.turn,black:()=>flip,square:i=>sqs[flip?63-i:i]});
@@ -3206,7 +3218,7 @@ fire('ready',rook.game);
 function start(d){
   if(!d?.h)try{d=JSON.parse(localStorage.getItem(SLOT))}catch{} // the page was reloaded
   if((d?.mods||'')!=signed_)d={}; // played by other rules
-  resume(d||{});
+  recover(d||{});
   recall();dress();think();refresh();arrange({snap:true});settled();wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();else if(online())net.open();else chat.hello(900);weigh();
   setTimeout(()=>fish.load().then(()=>fish.wants&&fish.grow()),900);setTimeout(develop,1500); // once the page has arrived
   if(calm.matches)return;
