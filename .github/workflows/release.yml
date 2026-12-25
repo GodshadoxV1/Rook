@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
       - run: |
-          for system in Mac-Intel Mac-Apple Windows; do
+          for system in Mac-Intel Mac-ancien Windows; do
             read -r id sha < <(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Rook-$system&per_page=1" --jq '.artifacts[0] | "\(.id) \(.workflow_run.head_sha)"')
             # it must hold the tagged pages. If not, a tag essai… builds them
             if [ "$id" = null ] || ! git diff --exit-code --stat "$sha" -- . ':!*.md' ':!.github' ':!app/essai.sh'; then echo "::warning::$system: not built yet"; continue; fi

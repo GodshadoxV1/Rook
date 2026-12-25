@@ -1,0 +1,27 @@
+[package]
+name = "rook-ancien"
+version = "1.0.0"
+edition = "2024"
+publish = false
+default-run = "rook"
+
+[[bin]]
+name = "rook"
+path = "src/main.rs"
+
+[[bin]]
+name = "rook-aide"
+path = "src/bin/aide.rs"
+
+# 150 is the last Chromium that starts on macOS 12
+[dependencies]
+cef = { version = "=150.2.1", default-features = false, features = ["sandbox"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6.3"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSEvent", "NSMenu", "NSMenuItem", "NSResponder"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSString", "NSThread"] }
+
+[profile.release]
+strip = true
+lto = true

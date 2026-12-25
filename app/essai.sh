@@ -5,17 +5,16 @@ set -euo pipefail
 : "${CI:?for the machines that build: it replaces the installed program and erases its files}"
 cd "$(dirname "$0")"
 if [ "$(uname)" = Darwin ]; then
-  app="/Applications/$2.app" data=~/Library/Application\ Support/io.github.godshadoxv1.rook.java
-  rm -rf "$app" "$data" ~/Library/WebKit/io.github.godshadoxv1.rook; mkdir "$data"
+  app="/Applications/$2.app"
+  rm -rf "$app" ~/Library/Application\ Support/io.github.godshadoxv1.rook* ~/Library/WebKit/io.github.godshadoxv1.rook
   hdiutil attach -nobrowse -quiet "$1"
   cp -R "/Volumes/$2/$2.app" /Applications/
   hdiutil detach -quiet -force "/Volumes/$2" # still mounted, it would be tried in place of the next one
   codesign --verify --deep --strict "$app"
   open "$app"
 else
-  case $1 in *rust*) silent=/S;; *) silent=/qn;; esac
   rm -rf "$LOCALAPPDATA"/io.github.godshadoxv1.rook*
-  MSYS_NO_PATHCONV=1 "./$1" $silent
+  MSYS_NO_PATHCONV=1 "./$1" /S
   cmd //c start "" "$(cygpath -w "$(find "$APPDATA/Microsoft/Windows/Start Menu/Programs" -name "$2.lnk")")"
 fi
 "$EYE" Essai.java "$3" "vues/$4.png"
@@ -31,8 +30,8 @@ echo "$kept parts of the whole Stockfish kept"
 # and closes it: nothing to close means that it did not hold
 if [ "$(uname)" = Darwin ]; then
   pkill -f "$app/Contents/MacOS/"
-  # "jcef Helper (GPU)" and its like are left out: otool takes brackets for a member of an archive, and they are copies of "jcef Helper"
-  needed=$(find "$app" "$data" -type f \( -name '*.dylib' -o -perm +111 \) ! -name '*(*' -exec otool -arch all -l {} \; |
+  # "Rook Helper (GPU)" and its like are left out: otool takes brackets for a member of an archive, and they are copies of "Rook Helper"
+  needed=$(find "$app" -type f \( -name '*.dylib' -o -perm +111 \) ! -name '*(*' -exec otool -arch all -l {} \; |
     awk '/^\// { f = $0 } $1 == "cmd" { c = $2 } c == "LC_BUILD_VERSION" && $1 == "minos" || c == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2, f }' | sort -V | tail -1)
   echo "macOS $needed needed, $5 announced"
   [ "$(printf '%s\n' "${needed%% *}" "$5" | sort -V | tail -1)" = "$5" ]

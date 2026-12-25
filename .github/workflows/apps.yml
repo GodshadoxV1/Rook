@@ -1,4 +1,4 @@
-# The two programs, built and opened where they run.
+# The programs for computers, built and opened where they run.
 # A tag essai… builds a commit again. The release is made by release.yml, from what this has built
 name: Applications
 on:
@@ -22,11 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # GitHub has few Macs with an Apple chip, and drops a job that has waited for one for a quarter of an hour: only what cannot be made elsewhere asks for one.
-          # Old Macs: the Java of Liberica still starts on macOS 10.12, most others want 11
-          - { system: Mac-Intel, os: macos-15-intel, rust: Rook-rust-mac.dmg, target: universal-apple-darwin, made: 'dmg/*.dmg', java: Rook-java-ancien-mac.dmg, maven: -Pancien, jdk: 17, from: liberica, macos: '10.13', wait: 150 }
-          - { system: Mac-Apple, os: macos-15, java: Rook-java-mac.dmg, maven: -Dsystem=macosx-arm64, jdk: 21, from: temurin, macos: '13.1', wait: 60 }
-          - { system: Windows, os: windows-latest, rust: Rook-rust-windows.exe, target: x86_64-pc-windows-msvc, made: 'nsis/*.exe', java: Rook-java-windows.exe, maven: -Dsystem=windows-amd64, jdk: 21, from: temurin, wait: 60 }
+          - { system: Mac-Intel, os: macos-15-intel, file: Rook-rust-mac.dmg, target: universal-apple-darwin, made: 'dmg/*.dmg' }
+          # Old Macs. GitHub has no Mac left with macOS 12: essai.sh reads in the program which macOS it asks for
+          - { system: Mac-ancien, os: macos-15-intel, file: Rook-ancien-mac.dmg }
+          - { system: Windows, os: windows-latest, file: Rook-rust-windows.exe, target: x86_64-pc-windows-msvc, made: 'nsis/*.exe' }
     defaults: { run: { shell: bash, working-directory: app } }
     steps:
       - uses: actions/checkout@v5
@@ -36,31 +35,21 @@ jobs:
         run: sudo safaridriver --enable && node moteur.mjs
       - if: matrix.system == 'Mac-Intel'
         run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
-      - if: matrix.rust
-        uses: actions/cache@v4
+      - uses: actions/cache@v4
         with:
           path: |
             ~/.cargo/registry
-            app/rust/target
-          key: rust-${{ matrix.system }}-${{ hashFiles('app/rust/Cargo.lock') }}
-      - name: Rust
-        if: matrix.rust
+            app/rust*/target
+          key: rust-${{ matrix.system }}-${{ hashFiles('app/rust*/Cargo.lock') }}
+      - if: matrix.target
         working-directory: app/rust
         run: |
           cargo test --locked
           npx --yes @tauri-apps/cli@2.13.1 build --target ${{ matrix.target }} --ci -- --locked
-          cp target/${{ matrix.target }}/release/bundle/${{ matrix.made }} ../out/${{ matrix.rust }}
-      - if: matrix.rust
-        run: ./essai.sh out/${{ matrix.rust }} Rook 15 rust 13.1
-
-      # whatever has failed, the other program is tried as well
-      - if: ${{ !cancelled() }}
-        uses: actions/setup-java@v5
-        with: { distribution: '${{ matrix.from }}', java-version: '${{ matrix.jdk }}', cache: maven, cache-dependency-path: app/java/pom.xml }
-      - if: ${{ !cancelled() }}
-        run: java/paquet.sh ${{ matrix.java }} ${{ matrix.maven }}
-      - if: ${{ !cancelled() }}
-        run: ./essai.sh out/${{ matrix.java }} "Rook Java" ${{ matrix.wait }} java ${{ matrix.macos }}
+          cp target/${{ matrix.target }}/release/bundle/${{ matrix.made }} ../out/${{ matrix.file }}
+      - if: ${{ !matrix.target }}
+        run: brew list ninja || brew install ninja; rust-ancien/paquet.sh ${{ matrix.file }}
+      - run: ./essai.sh out/${{ matrix.file }} Rook 15 rust ${{ matrix.target && '13.1' || '12.0' }}
 
       - if: always()
         uses: actions/upload-artifact@v4

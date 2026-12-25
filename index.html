@@ -268,8 +268,9 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 /* a mark that goes away keeps its own colour and shape until it has faded: only then the 0s changes happen */
 .sq::before,.sq::after{content:"";position:absolute;inset:0;opacity:0}
 .sq::before{background:var(--fill);transition:opacity .22s,background 0s .22s;transition-behavior:allow-discrete}
-.sq:is(.from,.last,.sel,.check)::before{transition-delay:0s}
+.sq:is(.from,.last,.sel,.check,.pre)::before{transition-delay:0s}
 .sq.from::before{background:color-mix(in oklab,var(--last) 62%,#fff);opacity:.74}.sq.last::before{background:var(--last);opacity:.86}.sq.sel::before{background:var(--dot);opacity:.72;transition-duration:.06s}
+.sq.pre::before{background:#e23d30;opacity:.62;transition-duration:.06s}.sq.own.over::after{inset:5%;opacity:1;transform:none;background:none;box-shadow:inset 0 0 0 max(3px,.75cqw) var(--dot),0 0 0 1px #ffffff73}
 .sq.tip::before{background:radial-gradient(circle,#fff0 40%,#ffffffd9),var(--dot);opacity:.95;transition-delay:0s}
 .sq.check::before{opacity:1;background:radial-gradient(circle,#f2261c 12%,#f2261c00 72%)}
 /* the possible moves are drops */
@@ -302,6 +303,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 .man img{position:absolute;left:-21.5%;top:-33.7%;width:143%;height:143%;transform-origin:65.4% 87.7%} /* the picture keeps a margin around the man, for what stands out of its square */
 .man.mine{pointer-events:auto;touch-action:none;cursor:grab}
 .man.held{cursor:grabbing}
+.man.under{opacity:0;transition:opacity .16s} /* a move prepared for later stands on it */
 
 .tile{--r:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;font-size:13px;font-weight:600;line-height:1.1;text-align:center}
 .dock .tile>:not(.lit){transition:opacity .3s}.tile:disabled{cursor:default}.tile:disabled>*{opacity:.42}
@@ -1236,6 +1238,26 @@ let tab=0; // the tab that is lit: the board belongs to the first two
 let bench=null; // the game of « Jouer » and the one of « S’entraîner » live side by side: the one that is not on the board waits here
 const human=()=>!ending()&&(!versus()||cur().s.turn==me()&&(solo()||(ex?ex.ready:!!game.peer)));
 const played=()=>log.length>(solo()&&flip?1:0);
+/* moves prepared while the other side thinks: shown on the board, then played one by one as soon as the turn comes, for as long as they are allowed. plans.at: the position they were prepared on, whatever else comes drops them */
+let plans=[];
+const planning=()=>versus()&&!ex&&look==null&&!ending()&&!human()&&(solo()||!!game.peer);
+const plan=()=>{if(plans.length&&(plans.at!=cur()||ending()))plans=[];return plans};
+const yet=(h,m)=>after({...h,s:{...h.s,turn:me(),ep:-1}},m);
+const seen_=()=>{const l=look==null?plan():[];return l.length?plans.map_??=l.reduce(yet,cur()):view()}; // the board as it is shown
+function roads(h,i){ // where a man could go once the others have moved: everywhere its kind goes, whatever stands in the way today
+  const p=h.s.b[i],b=Array(64).fill('');b[i]=p;
+  const l=pseudo({...h.s,turn:me(),ep:-1,b});
+  if('pP'.includes(p))for(const d of[-1,1])if((i&7)+d>=0&&(i&7)+d<8)l.push({f:i,t:i+(isW(p)?-8:8)+d});
+  return l}
+function later(m,z=1){
+  const h=seen_(),lead=men[h.at[m.f]],l=plan();plans=[...l,isPromo(h.s,m)?{...m,p:'q'}:m];plans.at=cur(); // shortcut: a pawn prepared to the last row becomes a queen, ask here once someone wants another man
+  sel=-1;arrange({lead,z});refresh();$('say').textContent=`Coup préparé : ${named(h.s.b[m.f])} en ${sqName(m.t)}`}
+function drop(){plans=[];sel=-1;arrange();refresh();$('say').textContent='Coups préparés annulés'}
+function strike(){ // our turn has come
+  const[m,...l]=plan();if(!m||!human())return;
+  const q=options().find(q=>q.f==m.f&&q.t==m.t);if(!q)return drop();
+  plans=l;plans.at=cur();play(isPromo(cur().s,q)?{...q,p:m.p||'q'}:q,.78)}
+const act=(m,z)=>human()?play(m,z):later(m,z);
 
 /* how a game ends: {win, why}, without win when nobody does. 0 while it goes on */
 const poor=b=>{ // nothing left to mate with: a lone minor piece, or bishops that all stand on one colour
@@ -1284,17 +1306,17 @@ $('coords').innerHTML=[0,1].map(f=>Array.from({length:8},(_,n)=>{
 /* sends every man to its place: a square, or the tray of the player who took it */
 function arrange({lead=null,z=1,snap=false,wave=null}={}){
   if(!layer.clientWidth)return;
-  const h=view(),b=layer.getBoundingClientRect(),u=b.width/8,spot={},e=look==null&&!tour&&ending(),fallen=e&&e.win&&other(e.win);
+  const v=view(),h=seen_(),b=layer.getBoundingClientRect(),u=b.width/8,spot={},e=look==null&&!tour&&ending(),fallen=e&&e.win&&other(e.win);
   if(drag&&h.at[drag.q]!=men.indexOf(drag.p))letGo(); // the held man was taken, or a new position came in
   for(const c of[true,false]){
     const r=$(c!=flip?'top':'bot').querySelector('.tray').getBoundingClientRect(),s=Math.min(.5,29/u);
     let x=(r.left-b.left)/u-.5+s*.4,y=(r.top+r.height/2-b.top)/u-.5,was='';
-    h.k.map((k,id)=>[k,id]).filter(([k,id])=>isW(k)==c&&!h.at.includes(id)).sort((p,q)=>WORTH[p[0].toLowerCase()]-WORTH[q[0].toLowerCase()]||(p[0]<q[0]?-1:1)).forEach(([k,id])=>{
+    h.k.map((k,id)=>[k,id]).filter(([k,id])=>isW(k)==c&&!v.at.includes(id)).sort((p,q)=>WORTH[p[0].toLowerCase()]-WORTH[q[0].toLowerCase()]||(p[0]<q[0]?-1:1)).forEach(([k,id])=>{
       if(was)x+=s*(k==was?.31:.62);was=k;spot[id]=flip?[7-x,7-y,s]:[x,y,s]});
   }
   men.forEach((p,id)=>{
-    const q=h.at.indexOf(id),[x,y,s]=q<0?spot[id]:[q&7,q>>3,1],k=h.k[id];
-    p.rest=q<0?9:(flip?7-y:y)+1;if(p==drag?.p)return;
+    const on=h.at.indexOf(id),q=on<0?v.at.indexOf(id):on,[x,y,s]=q<0?spot[id]:[q&7,q>>3,1],k=h.k[id];
+    p.el.classList.toggle('under',on!=q);p.rest=q<0?9:(flip?7-y:y)+1;if(p==drag?.p)return;
     if(k!=p.k&&!snap&&'pP'.includes(p.k)&&Math.hypot(x-p.x.v,y-p.y.v)>.3)p.next=k;else p.face(k);
     const tip=fallen&&k==(fallen=='w'?'K':'k')?82:0;
     if(snap){if(tip)p.rest=12;p.set(x,y,s);p.r.set(tip);p.draw();return}
@@ -1302,7 +1324,7 @@ function arrange({lead=null,z=1,snap=false,wave=null}={}){
     else if(x!=p.x.t||y!=p.y.t||s!=p.s.t)p.to(x,y,{s,r:wave?.56:.46,hold:wave?wave(x,y):q<0&&lead?()=>live.has(lead)&&lead.far()>.6:null});
     if(tip)p.rest=12;
     if(tip!=p.r.t){p.r.t=tip;if(calm.matches){p.r.set(tip);p.draw()}else{p.hold=tip&&lead?()=>live.has(lead)&&lead.far()>.1:null;wake(p)}}
-    else if(lead&&!tip&&!calm.matches&&k==(h.s.turn=='w'?'K':'k')&&inCheck(h.s)){land(p);p.hold=()=>live.has(lead)&&lead.far()>.2;p.r.d=140;wake(p)} // a king in check sways when the blow lands
+    else if(lead&&!tip&&!calm.matches&&k==(v.s.turn=='w'?'K':'k')&&inCheck(v.s)){land(p);p.hold=()=>live.has(lead)&&lead.far()>.2;p.r.d=140;wake(p)} // a king in check sways when the blow lands
   });
 }
 
@@ -1321,15 +1343,15 @@ function swap(el,text,blur=0){
 }
 
 function refresh(){
-  const{s,at,k}=view(),e=ending(),live=look==null,end=!!e&&live,mine=human()&&live,ms=mine?options():[],chk=inCheck(s),king=chk?kingSq(s.b,s.turn=='w'):-1,lm=log[(look??log.length)-1]?.m;
-  goals=sel>=0&&mine?ms.filter(m=>m.f==sel):[];
+  const{s}=view(),h=seen_(),{at,k}=h,b=h.s.b,l=look==null?plan():[],own=versus()?me():s.turn,e=ending(),live=look==null,end=!!e&&live,mine=human()&&live,ms=mine?options():[],chk=inCheck(s),king=chk?kingSq(s.b,s.turn=='w'):-1,lm=log[(look??log.length)-1]?.m;
+  if(sel>=0&&!(b[sel]&&isW(b[sel])==(own=='w')))sel=-1;
+  goals=sel<0?[]:mine?ms.filter(m=>m.f==sel):planning()?roads(h,sel):[];
   sqs.forEach((el,n)=>{
-    const i=flip?63-n:n,p=s.b[i],g=goals.some(m=>m.t==i),take=g&&(p||(i==s.ep&&s.b[sel].toLowerCase()=='p')),tip=hint&&live&&(hint.f==i||hint.t==i);
-    const look_='sq'+(i==sel?' sel':'')+(tip?' tip':lm?.f==i?' from':lm?.t==i?' last':'')+(g?take?' hit':' to':'')+(i==king?' check':'')+(n==drag?.over?' over':'');if(el.className!=look_)el.className=look_;
+    const i=flip?63-n:n,p=b[i],aimed=goals.some(m=>m.t==i),ours=aimed&&p&&isW(p)==(own=='w'),g=aimed&&!ours,take=g&&(p||(i==s.ep&&b[sel].toLowerCase()=='p')),tip=hint&&live&&(hint.f==i||hint.t==i);
+    const look_='sq'+(i==sel?' sel':'')+(l.some(m=>m.f==i||m.t==i)?' pre':tip?' tip':lm?.f==i?' from':lm?.t==i?' last':'')+(g?take?' hit':' to':ours?' own':'')+(i==king?' check':'')+(n==drag?.over?' over':'');if(el.className!=look_)el.className=look_;
     if(g)el.style.setProperty('--d',Math.max(Math.abs((i&7)-(sel&7)),Math.abs((i>>3)-(sel>>3))));
     const label=sqName(i)+(p?', '+named(p):'')+(i==sel?', choisie':g?take?', prise possible':', coup possible':'');if(el.was!=label)el.setAttribute('aria-label',el.was=label);
   });
-  const own=versus()?me():s.turn;
   men.forEach((p,id)=>p.el.classList.toggle('mine',!e&&live&&at.includes(id)&&isW(k[id])==(own=='w')));
   $('coords').dataset.f=layer.dataset.f=+flip;
 
@@ -1346,7 +1368,7 @@ function refresh(){
   const turn=ex?ex.title:e?TITLE[e.why]:online()&&!game.peer?game.host?'Code '+game.code:net.note||'Connexion…':busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':online()&&cur().s.turn!=me()?'À l’adversaire':versus()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
   swap($('title'),turn,6);swap($('status'),e?verdict(e):turn);
   const n=look??log.length,box=$('moves'),opening=!box.cells;
-  if(opening){box.cells=[];box.append(box.none=Object.assign(document.createElement('li'),{className:'none',textContent:'Glissez une pièce, ou touchez-la puis touchez sa case.'}))}
+  if(opening){box.cells=[];box.append(box.none=Object.assign(document.createElement('li'),{className:'none',textContent:'Glissez une pièce, ou touchez-la puis touchez sa case. Pendant que l’adversaire réfléchit, le coup suivant se prépare de la même façon.'}))}
   const cells=box.cells;box.none.hidden=!!log.length;
   while(cells.length>log.length){cells.pop();if(cells.length%2)box.lastChild.lastChild.remove();else box.lastChild.remove()} // only the rows that changed are touched
   log.forEach((x,j)=>{
@@ -1380,11 +1402,12 @@ function add(m){ // adds a move to the game: played now, or read back from a sav
   log.push({m,san:san(h.s,m),uci:sqName(m.f)+sqName(m.t)+(p?m.p||'q':''),left});hist.push(after(h,m));
 }
 function play(m,fling=1){
-  const h=cur(),lead=men[h.at[m.f]],cap=h.s.b[m.t],mine=human();
+  const h=cur(),lead=men[h.at[m.f]],cap=h.s.b[m.t],mine=human(),was=seen_(),l=plan();
   if(mine&&!m.p&&isPromo(h.s,m))return choose(m,lead,fling);
-  if(timed())bank();look=hint=null;tour=false;add(m);if(cur().at[sel]!=h.at[sel])sel=-1; // a man picked up early stays chosen
+  if(timed())bank();look=hint=null;tour=false;add(m);if(l.length){plans=[...l];plans.at=cur()}if(seen_().at[sel]!=was.at[sel])sel=-1; // a man picked up early stays chosen
   const e=ending(),chk=inCheck(cur().s);$('say').textContent=`${named(h.s.b[m.f])} en ${sqName(m.t)}${cap?`, prend ${named(cap)}`:''}${e?'. '+verdict(e):chk?', échec':''}`;
-  arrange({lead,z:fling});weigh();think();refresh();snap();if(online()&&mine)net.say();if(ex){if(mine)tried()}else if(e){over();if(e.why=='mat')gleam(320)}else if(solo()&&!mine)chat.say(...mood())
+  arrange({lead,z:fling});weigh();think();refresh();snap();if(online()&&mine)net.say();if(ex){if(mine)tried()}else if(e){over();if(e.why=='mat')gleam(320)}else if(solo()&&!mine)chat.say(...mood());
+  if(plans.length&&!mine)queueMicrotask(strike); // once whoever called has finished with this move
 }
 
 /* a pawn that arrives waits on its square until it is told what it becomes */
@@ -2052,6 +2075,7 @@ field.addEventListener('pointerdown',e=>{
   const draws=e.button==2||pen()&&!e.button&&!e.target.closest('#choose');
   if(!draws){if(!e.button&&marks.length){marks.length=0;scrawl()}return}
   e.stopPropagation();e.preventDefault();if(line||live.has(pager))return;
+  if(e.button==2&&plan().length){if(drag)letGo();return drop()}
   if(drag){const{p,q}=letGo();p.to(q&7,q>>3,{hop:false});sel=-1;return refresh()} // the right button gives up a held man
   const f=aim(e);if(f<0)return;line={f,t:f,k:e.shiftKey?1:e.ctrlKey?2:e.altKey?3:0,id:e.pointerId};field.setPointerCapture(e.pointerId);
 },true);
@@ -2074,9 +2098,9 @@ function follow(){ // places the held man under the pointer, whatever the angle 
 layer.addEventListener('pointerdown',e=>{
   const el=e.target.closest('.mine');if(!el||e.button||!e.isPrimary||drag||live.has(pager))return; // a second finger, or the palm, moves nothing
   const p=men.find(m=>m.el==el);land(p,caught());land(spin);
-  const b=layer.getBoundingClientRect(),u=b.width/8,q=cur().at.indexOf(men.indexOf(p)),[c,n]=around(turn),x=p.x.v-3.5,y=p.y.v-3.5;
+  const b=layer.getBoundingClientRect(),u=b.width/8,at=seen_().at,q=at.indexOf(men.indexOf(p)),[c,n]=around(turn),x=p.x.v-3.5,y=p.y.v-3.5;
   const px=(e.clientX-b.left)/u-4,py=(e.clientY-b.top)/u-4,n0=spot(px+4,py+4),m=goals.find(m=>m.t==(flip?63-n0:n0));
-  if(m)return play(m); // this man is only flying over the square that was aimed at
+  if(m&&at[m.t]!=at[q])return act(m); // this man is only flying over the square that was aimed at
   drag={p,q,u,id:e.pointerId,L:b.left+scrollX,T:b.top+scrollY,x0:e.pageX,y0:e.pageY,ox:px-(x*c-y*n),oy:py-(x*n+y*c),vx:x*c-y*n,vy:x*n+y*c,again:sel==q,touch:e.pointerType!='mouse',on:false,trail:[],over:-1};
   el.setPointerCapture(e.pointerId);
   p.x.set(p.x.v);p.y.set(p.y.v); // caught in mid-air: it stops under the finger
@@ -2107,7 +2131,7 @@ layer.addEventListener('pointerup',e=>{
   // the man goes to the square lit under the finger, never further: a throw played moves that nobody wanted. Nor on a slip from the edge of its square to the next
   const m=d.touch&&d.far<.45?null:goals.find(m=>m.t==(flip?63-d.over:d.over));
   p.x.d=vx;p.y.d=vy;
-  if(m)play(m,.78);
+  if(m)act(m,.78);
   else{p.to(...home,{z:.74,r:.32,hop:false});nope(q,flip?63-d.over:d.over)}
 });
 for(const t of['pointercancel','lostpointercapture'])layer.addEventListener(t,e=>{if(drag?.id==e.pointerId){const{p,q}=letGo();p.to(q&7,q>>3,{hop:false})}});
@@ -2120,13 +2144,14 @@ function nope(f,t){
 $('squares').addEventListener('click',e=>{
   if(look!=null||tour&&ending())return leave(); // touching the board comes back to the game
   const n=sqs.indexOf(e.target.closest('.sq'));if(n<0)return;
-  const i=flip?63-n:n,p=cur().s.b[i],m=goals.find(m=>m.t==i);
-  if(m)return play(m);
-  sel=p&&i!=sel&&human()&&isW(p)==(cur().s.turn=='w')?i:-1;refresh();
+  const i=flip?63-n:n,p=seen_().s.b[i],m=goals.find(m=>m.t==i),own=p&&isW(p)==((versus()?me():cur().s.turn)=='w');
+  if(m&&!own)return act(m);
+  if(!own&&plan().length)return drop();
+  sel=own&&i!=sel&&(human()||planning())?i:-1;refresh();
 });
 $('squares').addEventListener('keydown',e=>{
   const n=sqs.indexOf(e.target),k={ArrowLeft:n%8?-1:0,ArrowRight:n%8<7?1:0,ArrowUp:n>7?-8:0,ArrowDown:n<56?8:0}[e.key];
-  if(e.key=='Escape'){sel=-1;refresh()}
+  if(e.key=='Escape'){if(sel<0&&plan().length)return drop();sel=-1;refresh()}
   if(k==null)return;e.preventDefault();
   sqs[n].tabIndex=-1;sqs[n+k].tabIndex=0;sqs[n+k].focus();
 });
