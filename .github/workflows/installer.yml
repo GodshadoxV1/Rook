@@ -1,0 +1,33 @@
+# Puts in installer/ the programs already built, those of the last runs that made, installed and opened them all. Run by hand.
+# It writes on the branch « installateur » only: a pull request from there puts them on the site. The apk is left out: its key is not on GitHub
+name: Installer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  installer:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - run: |
+          for system in Mac-Intel Mac-ancien Windows iphone-petit; do
+            read -r id sha < <(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Rook-$system&per_page=1" --jq '.artifacts[0] | "\(.id) \(.workflow_run.head_sha)"')
+            # it must hold the pages of this commit, or nothing is changed
+            if [ "$id" = null ] || ! git diff --exit-code --stat "$sha" -- . ':!*.md' ':!.github' ':!app/essai.sh' ':!installer'; then echo "::error::$system: not built yet"; exit 1; fi
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$system.zip"
+            unzip -o "$RUNNER_TEMP/$system.zip" -d installer
+          done
+          cd installer
+          size=$(stat -c %s Rook-ancien-mac.dmg)
+          [ "$size" -gt 80000000 ] && [ "$size" -le 120000000 ] # the page puts three parts together
+          split -b 40000000 -d -a 1 Rook-ancien-mac.dmg Rook-ancien-mac.dmg. && rm Rook-ancien-mac.dmg
+          sed -i -E "s/(name='Rook-ancien-mac\.dmg',size=)[0-9]+/\1$size/" index.html
+          grep -q "size=$size;" index.html
+          git add . && git status --short
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Installer: the programs built from ${GITHUB_SHA::7}"
+          git push --force origin HEAD:refs/heads/installateur
