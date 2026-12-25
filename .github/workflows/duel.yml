@@ -1,0 +1,17 @@
+# Two machines, each behind its own connection, play each other with a code: by any way, then by the relay alone. Run by hand
+name: Duel
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  duel:
+    strategy: { fail-fast: false, matrix: { way: [relay, all], role: [host, guest], } }
+    runs-on: ${{ matrix.role == 'host' && 'ubuntu-latest' || 'windows-latest' }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm install --no-save --no-audit --no-fund playwright-core@1
+      - run: curl -s https://api.ipify.org | cut -c1-7 # enough to tell that the two connections differ
+        shell: bash
+      - run: node .github/duel.mjs ${{ matrix.role }} ${{ matrix.way }} ${{ github.run_id }}${{ github.run_attempt }}

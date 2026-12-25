@@ -2583,8 +2583,8 @@ addEventListener('scroll',e=>{crest();fold.read(e);drawer.a=null;land(drawer)},{
 
 /* ---------- online: two devices, one code. A public broker, the one of PeerJS, only introduces them to each other; the game then goes straight from one to the other.
    Every message is the whole game: a lost one is made up for by the next, and nothing is believed that the rules do not allow ---------- */
-const WAYS={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]}; // the public ones of PeerJS
-const gather=async p=>{await p.setLocalDescription();await new Promise(ok=>{const end=()=>p.iceGatheringState=='complete'&&ok();p.onicegatheringstatechange=end;end();setTimeout(ok,2500)});return p.localDescription.sdp}; // the description of a line, with all the ways to reach it
+const WAYS={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:turn.evan-brass.net','turn:turn.evan-brass.net?transport=tcp','turns:turn.evan-brass.net:443?transport=tcp'],username:'user',credential:'password'}]}; // two networks often refuse the straight way: the game then goes through this relay, open to all, which cannot read it. shortcut: a single relay, lent by one person, with no promise: take one with an account if it goes away
+const gather=async p=>{await p.setLocalDescription();await new Promise(ok=>{const end=()=>p.iceGatheringState=='complete'&&ok();p.onicegatheringstatechange=end;end();setTimeout(()=>{if(/ typ relay/.test(p.localDescription?.sdp))return ok();p.addEventListener('icecandidate',e=>/ typ relay/.test(e.candidate?.candidate)&&setTimeout(ok,50))},2500);setTimeout(ok,6000)});return p.localDescription.sdp}; // the description of a line, with all the ways to reach it. The relay is waited for: without it, two networks may never meet
 const net=(()=>{
 const now=()=>performance.now();
 let ws=null,pc=null,dc=null,seen=0,called=-1e9,tries=0,hid=0;
@@ -2594,7 +2594,7 @@ const tell_=(type,dst,payload)=>{if(ws?.readyState==1)ws.send(JSON.stringify({ty
 const hang=()=>{const p=pc;pc=dc=null;p?.close()},line_=()=>{hang();return pc=new RTCPeerConnection(WAYS)};
 const ready=async p=>{const sdp=await gather(p);return p==pc&&sdp};
 const wire=c=>{c.onopen=()=>{dc=c;seen=now();say(1)};c.onmessage=({data})=>{if(c!=dc)return;seen=now();if(data=='.')return;let d;try{d=JSON.parse(data)}catch{}if(d)hear(d)};c.onclose=()=>{if(c==dc){hang();note(n.note,false);called=-1e9}}};
-async function call(){called=now();const p=line_();wire(p.createDataChannel('g'));const sdp=await ready(p);if(sdp)tell_('OFFER','partie-'+game.code,{sdp:{type:'offer',sdp},type:'data',connectionId:'dc_'+game.id,metadata:{g:game.id},label:'g',reliable:true,serialization:'raw',browser:'chrome'})} // the shape the broker expects
+async function call(){called=now();const p=line_();wire(p.createDataChannel('g'));const sdp=await ready(p);if(sdp)called=now(),tell_('OFFER','partie-'+game.code,{sdp:{type:'offer',sdp},type:'data',connectionId:'dc_'+game.id,metadata:{g:game.id},label:'g',reliable:true,serialization:'raw',browser:'chrome'})} // the shape the broker expects
 async function answer(src,p0){
   if(game.peer&&p0.metadata?.g!=game.peer)return; // a third one gets no answer
   const p=line_();p.ondatachannel=e=>wire(e.channel);await p.setRemoteDescription({type:'offer',sdp:p0.sdp.sdp});const a=await ready(p);if(a)tell_('ANSWER',src,{sdp:{type:'answer',sdp:a},type:'data',connectionId:p0.connectionId,browser:'chrome'})}
@@ -2613,7 +2613,7 @@ function meet(){ // the broker
 setInterval(()=>{
   if(ws?.readyState==1)ws.send('{"type":"HEARTBEAT"}');
   if(dc?.readyState=='open'){if(now()-seen>14000){hang();note(n.note,false)}else return dc.send('.')}
-  if(ws&&!game.host&&now()-called>9000){if(!game.peer)note('Aucune réponse');call().catch(hang)}
+  if(ws&&!game.host&&now()-called>12000){if(!game.peer)note('Aucune réponse');call().catch(hang)}
 },4000);
 
 function hear(d){
