@@ -4,7 +4,7 @@ import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
 const [role, way, run] = process.argv.slice(2), host = role == 'host', A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 let n = BigInt(run) * 2n + (way == 'relay' ? 1n : 0n), code = ''; for (let i = 0; i < 6; i++) { code += A[Number(n % 31n)]; n /= 31n }
-const root = new URL('../', import.meta.url), at = 'https://godshadoxv1.github.io/rook/';
+const root = new URL('../', import.meta.url), at = 'https://godshadoxv1.github.io/Rook/';
 const page = readFileSync(new URL('index.html', root), 'utf8'), fixed = page.replace('net:{code:token(6)', `net:{code:'${code}'`);
 if (page == fixed) throw Error('the code of a game is no longer made there');
 const browser = await chromium.launch({ channel: 'chrome' }), p = await browser.newPage();

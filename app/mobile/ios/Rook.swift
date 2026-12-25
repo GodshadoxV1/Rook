@@ -2,7 +2,7 @@
 import UIKit
 import WebKit
 
-let site = "https://godshadoxv1.github.io/rook/"
+let site = "https://godshadoxv1.github.io/Rook/"
 let kinds = ["html": "text/html", "js": "text/javascript", "svg": "image/svg+xml", "webp": "image/webp", "png": "image/png", "woff2": "font/woff2", "txt": "text/plain"]
 
 /// Gives the pages packed with the program under rook://app/

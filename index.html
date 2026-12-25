@@ -683,7 +683,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <fieldset id="force" hidden><legend class="sr">Stockfish</legend><span class="cap" aria-hidden="true">Stockfish</span><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="force" id="force-non" value="non" checked>Léger</label><label class="it"><input type="radio" name="force" id="force-oui" value="oui">Complet (79 Mo)</label></div></div></fieldset>
 <fieldset id="motion" hidden><legend class="sr">Animations</legend><span class="cap" aria-hidden="true">Animations</span><div class="seg lens" style="--n:2"><div class="row"><label class="it"><input type="radio" name="motion" id="motion-less" value="less" checked>Réduites</label><label class="it"><input type="radio" name="motion" id="motion-full" value="full">Complètes</label></div></div></fieldset>
 <p class="fine" id="engine">Stockfish démarre…</p>
-<p class="fine app" hidden><a href="https://godshadoxv1.github.io/rook/installer/" target="_blank" rel="noopener">Installer l’application</a> sur Windows, Mac, Android ou iPhone.</p>
+<p class="fine app" hidden><a href="https://godshadoxv1.github.io/Rook/installer/" target="_blank" rel="noopener">Installer l’application</a> sur Windows, Mac, Android ou iPhone.</p>
 </div>
 <div class="set" data-for="sum">
 <div class="end"><strong id="result"></strong><span id="gain"></span><p id="why"></p></div>
@@ -749,7 +749,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <dt>Ta8#</dt><dd>La tour va en a8 : échec et mat.</dd>
 <dt>O-O</dt><dd>Petit roque. O-O-O est le grand.</dd>
 </dl><p>R roi, D dame, T tour, F fou, C cavalier.</p></div>
-<p class="fine app" hidden><a href="https://godshadoxv1.github.io/rook/installer/" target="_blank" rel="noopener">Installer l’application</a> sur Windows, Mac, Android ou iPhone.</p>
+<p class="fine app" hidden><a href="https://godshadoxv1.github.io/Rook/installer/" target="_blank" rel="noopener">Installer l’application</a> sur Windows, Mac, Android ou iPhone.</p>
 <p class="fine">Les adversaires, les indices et le bilan utilisent <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">Stockfish 19</a>, un moteur d’échecs libre sous <a href="stockfish-licence.txt" target="_blank">licence GPL v3</a>. Pièces et portraits : <a href="dessins-licences.txt" target="_blank">auteurs et licences</a>.</p>
 </section>
 </main>
@@ -2335,7 +2335,7 @@ for(const el of every){
 for(const el of document.querySelectorAll('input[name=live]')){el.checked=(el.value=='yes')==direct;el.onchange=()=>{direct=el.value=='yes';try{localStorage.setItem('roque-live',el.value)}catch{}weigh();refresh()}}
 const site=!window.claude&&/\.github\.io$|^localhost$/.test(location.hostname); // not a program, nor the page on Claude
 const program=/^(tauri|file):$/.test(location.protocol)||location.hostname=='tauri.localhost'; // on a computer. Those of the phones have window.RookApp
-if(program)fish.from='https://godshadoxv1.github.io/rook/';
+if(program)fish.from='https://godshadoxv1.github.io/Rook/';
 if((site&&window.caches||program)&&!matchMedia('(pointer:coarse)').matches&&window.DecompressionStream){ // a phone would run out of memory
   $('force').hidden=false;try{const v=localStorage.getItem('rook-moteur');fish.wants=v?v=='oui':program}catch{} // a program takes the strongest by itself
   for(const el of document.querySelectorAll('input[name=force]')){el.checked=(el.value=='oui')==!!fish.wants;el.onchange=()=>{fish.wants=el.value=='oui';keep('rook-moteur',el.value);if(fish.wants)fish.grow();else fish.shrink()};if(el.value=='oui')el.addEventListener('click',()=>fish.wants&&fish.grow())} // again, after a failure
@@ -2765,7 +2765,7 @@ const row=(k,face,t,s)=>`<button type="button" class="glass gel" data-k="${k}"><
 const pair={el:$('pair'),code:'',
   at(view,title){const el=this.el;el.dataset.at=view;$('pair-t').textContent=title;$('move-note').textContent='';if(!el.open)el.showModal();$('pair-t').focus();el.scrollTop=0;if(!calm.matches)el.querySelector(`[data-view=${view}]`).animate({opacity:[0,1],transform:['translateY(8px)','none']},{duration:260,easing:'cubic-bezier(.23,1,.32,1)'})},
   show(){if(!window.RTCPeerConnection)return moved('Impossible dans ce navigateur : passer par un fichier.');this.at('show','Relier un appareil');$('move-in').value='';bridge.open(token(6),true)},
-  draw(code){$('move-code').textContent=code;const m=qr((site?location.origin+location.pathname.replace('index.html',''):'https://godshadoxv1.github.io/rook/')+'#relier-'+code);$('qr').innerHTML=`<svg viewBox="-2 -2 37 37" shape-rendering="crispEdges"><path d="${m.flatMap((l,y)=>l.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'')).join('')}"/></svg>`},
+  draw(code){$('move-code').textContent=code;const m=qr((site?location.origin+location.pathname.replace('index.html',''):'https://godshadoxv1.github.io/Rook/')+'#relier-'+code);$('qr').innerHTML=`<svg viewBox="-2 -2 37 37" shape-rendering="crispEdges"><path d="${m.flatMap((l,y)=>l.map((v,x)=>v?`M${x} ${y}h1v1h-1z`:'')).join('')}"/></svg>`},
   ask(code){this.code=code;$('ask-code').textContent=code;this.at('ask','Relier cet appareil ?')}, // a link can come from anybody: nothing goes before a yes
   swap(){
     $('others').innerHTML=row('',likeness(acct),esc(acct.name||'Sans pseudo'),tally_(acct)).replace('data-k=""','aria-current="true" disabled').replace('</button>','<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.500 12.500 4.500 4.500 8.500-10"/></svg></button>')+others.map(a=>row(a.id,likeness(a),esc(a.name||'Sans pseudo'),tally_(a))).join('');
