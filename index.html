@@ -6,6 +6,8 @@
 <title>Rook</title>
 <link rel="icon" type="image/png" sizes="64x64" href="icon-64.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#24272e" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="Rook est un jeu d’échecs original en quatre pages : Jouer, S’entraîner, Profil, Règles. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
 <script>if(window.RookApp||navigator.standalone){ // a program follows the size of its device: a very narrow phone shows the page a little smaller and an iPad larger, where a browser gives every screen the same pixels
@@ -15,7 +17,8 @@ document.documentElement.dataset.app='';const view=document.querySelector('[name
   if(k!=1)k=Math.floor(k*dots*4)/4/dots; // a number of dots by pixel that real screens have, 2.25 or 2.5
   const c=k==1?'width=device-width,initial-scale=1,viewport-fit=cover':`width=${Math.floor(w/k)},initial-scale=${k},viewport-fit=cover`;
   if(view.content!=c)view.content=c;document.documentElement.style.setProperty('--dot-px',1/k/dots+'px')}; // one dot of the screen: the squares of the board are a whole number of them
-fit();addEventListener('resize',fit)}</script>
+fit();addEventListener('resize',fit)}
+else if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)document.documentElement.dataset.app='' // a phone in its browser: the game holds on one screen there too</script>
 <script>{ // before anything is drawn: the board, the wallpaper and the light of last time, and the pictures of the men, asked for at once
 const d=document.documentElement.dataset,get=(k,list,first,gone=first)=>{let v;try{v=localStorage.getItem(k)}catch{}return!v?first:list.split(' ').includes(v)?v:gone};
 d.board=get('rook-board','onyx vert ruines marbre noyer azur lilas corail ardoise sable','vert');d.fond=get('rook-fond','argent polaire lagon aurore sauge ambre rose uni','argent');
@@ -150,7 +153,7 @@ button{all:unset;box-sizing:border-box;cursor:pointer;user-select:none;-webkit-u
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ico{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-.bg{position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
+.bg{background:var(--p1);position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
 .bg svg{display:block;width:100%;height:100%}
 
 /* glass: a clear body, a bright rim where the light comes in and goes out, a shadow below.
@@ -393,7 +396,7 @@ main{display:grid;grid-template:auto/minmax(0,1fr);align-items:start;position:re
 #devices{list-style:none;margin:0;padding:0;border-radius:20px;background:var(--track);overflow:hidden}#devices li{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;font-weight:600}#devices li+li{border-top:1px solid var(--hair)}#devices svg{width:26px;height:26px}#devices span{flex:1}#devices small{font-size:14px;font-weight:550;opacity:.8}#devices .on small{color:light-dark(#1d7a3f,#7fe0a0);opacity:1}
 #pair{width:min(100% - 24px,380px);max-height:calc(100svh - 24px);overflow:hidden auto;overscroll-behavior:contain}#pair-t{outline:0}#pair header{display:flex;align-items:center;justify-content:space-between}#pair-x{--r:99px;display:grid;place-items:center;width:44px;height:44px}#pair p{margin:0;font-size:16px;line-height:1.35;text-align:center;text-wrap:balance}#pair [data-view]{display:none;gap:12px}#pair[data-at=show] [data-view=show],#pair[data-at=ask] [data-view=ask],#pair[data-at=swap] [data-view=swap],#pair[data-at=pick] [data-view=pick],#pair[data-at=done] [data-view=done]{display:grid}#move-note:empty{display:none}#move-note{font-weight:600}#pair .cap{margin:4px 0 -6px}#pair .fine{font-size:14px}
 #qr{justify-self:center;width:min(100%,232px,100svh - 390px);min-width:150px;aspect-ratio:1;box-sizing:border-box;padding:9px;border-radius:26px;background:#fff;box-shadow:inset 0 0 0 1px #0000001a,0 14px 30px -18px #0009}#qr svg{display:block;width:100%;height:100%;fill:#111}
-@media(min-width:600px) and (max-height:500px){#pair[data-at=show]{width:600px}#pair[data-at=show] [data-view=show]{grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center}#qr{grid-row:1/5;width:212px}#move-code{font-size:32px}}
+@media(min-width:540px) and (max-height:500px){#pair[data-at=show]{width:600px}#pair[data-at=show] [data-view=show]{grid-template-columns:auto minmax(0,1fr);gap:8px 22px;align-items:center}#qr{grid-row:1/5;width:212px}#move-code{font-size:32px}}
 .picks,#pair [data-view]{grid-template-columns:minmax(0,1fr)}.picks{display:grid;gap:8px}.picks button{--r:22px;display:flex;align-items:center;gap:12px;min-height:66px;padding:7px 14px 7px 9px;text-align:left;font-size:17px;font-weight:650}.picks .two+span{flex:1;min-width:0;overflow-wrap:anywhere}.picks small{display:block;font-size:14px;font-weight:500}.picks .orb{flex:none;margin:0}.picks .two .orb+.orb{margin-left:-26px}.picks [aria-current]{background:var(--track)}.picks .ico{flex:none;width:26px;height:26px}.two{display:flex}
 #bond{display:flex;align-items:center;justify-content:center;gap:0;height:92px}#bond svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.300;stroke-linecap:round;stroke-linejoin:round}#bond .orb{width:58px;height:58px;margin:0 6px}#pair #done-elo{font-size:18px;font-weight:600}
 #past{margin-top:12px}#past ol{list-style:none;margin:0;padding:0}#sumup{padding:10px 2px;font-weight:550;border-bottom:1px solid color-mix(in srgb,var(--ink) 11%,#0000)}#more{width:100%;font-size:16px;min-height:48px;color:var(--tint)}
@@ -449,6 +452,29 @@ button.mini:focus-visible{outline:3px solid var(--tint);outline-offset:3px}
 #mine dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#mine dl div{padding:8px 10px;border-radius:18px;background:var(--track)}#mine .top{display:flex;align-items:center;gap:14px}#mine .top>div{flex:1}#mine .orb{width:76px;height:76px}#mine .fine{margin:0}#mine dt{font-size:14px}#mine dd{font-size:24px;font-weight:700;letter-spacing:-.02em}
 #mine>svg{flex:1;width:100%;min-height:90px;max-height:200px;overflow:visible}#mine path{fill:none;stroke:var(--tint);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}#mine .rung{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px 8px}.crest{flex:none;width:24px;height:26px;fill:var(--k)}.crest path+path{fill:#fff;opacity:.28}#mine .crest path{fill:var(--k);stroke:none}#mine .crest path+path{fill:#fff}.rung b{font-size:18px}.rung small{text-align:right;font-size:14px}.rung i{grid-column:1/-1;height:9px;border-radius:99px;background:var(--track);overflow:hidden}.rung u{display:block;height:100%;border-radius:inherit;background:var(--k)}#ladder .crest{width:20px;height:22px}#mine .under{fill:color-mix(in srgb,var(--tint) 16%,#0000);stroke:none}
 
+/* phones: one step smaller everywhere, so that the content comes first. What a finger aims at keeps 44 px, and a field 16 px: under that, Safari zooms into it */
+@media(max-width:539px),(max-width:599px) and (min-height:501px){
+body{font-size:16px}h1{font-size:28px}h2{font-size:20px}h3{font-size:18px}.page h2{margin:26px 0 10px}
+.lead{margin-top:4px;font-size:15px;line-height:1.4}.fine{font-size:13px}.page>.fine{margin-top:12px}.six,.duo{margin-top:14px}
+.page{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+.tabs{--full:min(100vw - 32px,340px);height:54px;bottom:calc(8px + env(safe-area-inset-bottom))}.tabs .it{font-size:12px}.tabs svg{width:22px;height:22px}
+.wide{min-height:46px;font-size:16px}#swap{padding:0 14px 0 8px;font-size:15px}#swap .ico{width:20px;height:20px}
+.seg .it{font-size:15px}.cap{font-size:14px}
+.stage{--h:38px}.strip{font-size:16px}.strip small{font-size:14px}.disc{width:28px;height:28px}.disc .pc{width:22px;height:22px}.strip time{font-size:16px;padding-block:3px}
+.talks body:not(.focus) #top .disc{width:54px;height:54px;margin-top:-20px}.talk{height:46px;margin:0 100px 0 64px}.talk p{font-size:15px;padding:6px 12px}.talk .long{font-size:13px}
+.tile{gap:1px;font-size:12px}.tile svg{width:21px;height:21px}.group>.tile,.dock>.tile{min-height:46px}.group{padding:2px}
+.acts button{padding:0 12px 0 9px}.acts .ico{width:21px;height:21px}
+.coach{min-height:50px;padding:2px 6px}#word b{font-size:15px}#word small{font-size:13px}#word .medal{width:26px;height:26px;font-size:16px}.page .bar h2{font-size:17px}#moves{font-size:15px}
+.card p{font-size:15px;line-height:1.38}.gym .card.card,#account,#move{gap:10px;padding:14px}.gym h3{min-height:36px}.gym .owl{width:36px;height:36px}
+.six .card{grid-template-columns:minmax(0,31%) minmax(0,1fr);gap:0 14px}.pts{font-size:14px}.note dl{font-size:15px;gap:7px 16px}
+#mine{gap:10px;padding:14px}#mine strong{font-size:48px}#mine .orb{width:60px;height:60px}#mine>svg{max-height:120px}#mine em,#mine>div>small{font-size:14px}#mine dl div{padding:6px 10px}#mine dt{font-size:13px}#mine dd{font-size:20px}.rung b{font-size:16px}
+.list li:not(.none),.list button{min-height:52px;gap:10px}.list .orb{width:36px;height:36px}.list b{font-size:16px}.list b small,.list strong small{font-size:13px}.list strong{font-size:17px}
+#mug{width:68px;height:68px}.entry{min-height:46px;font-size:16px}
+.sheet{--r:30px}.sheet h2{margin:0}.sheet header{margin-bottom:6px}.set{gap:11px}#bots .bot{padding:6px 1px 5px}#bots .orb{width:44px;height:44px}#about{min-height:60px;gap:11px;font-size:14px}#about .orb{width:56px;height:56px}
+.end strong{font-size:28px}.end p,.kinds li{font-size:15px}.sides strong{font-size:20px}}
+/* the narrowest ones: no word touches the next */
+@media(max-width:340px){.seg .it{padding:0 2px;font-size:14px;letter-spacing:-.025em}#new span{display:none}#word b{font-size:14px;letter-spacing:-.02em}#word small{font-size:12px}#word{gap:6px}}
+@media(max-width:300px){body:not(.focus) .group .tile span{font-size:0}.tabs .it{letter-spacing:-.05em}.tabs .it{font-size:11px}.exo button{font-size:14px}#word b{white-space:normal}#word small{display:none}}
 @container(max-width:264px){.seg b{display:none}}
 @media(max-width:350px){.tabs{--full:calc(100vw - 20px)}}
 @media(min-width:560px) and (max-width:899px){.three .card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0 18px;align-items:center}.three .mini{margin:0}}
@@ -456,7 +482,7 @@ button.mini:focus-visible{outline:3px solid var(--tint);outline-offset:3px}
 @media(min-width:760px){.duo{grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:16px}}
 @media(min-width:900px){.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.note dl{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}}
 /* a wide screen, or a phone on its side: the tab bar goes to the top, the board beside the rest */
-@media(min-width:900px),(min-width:600px) and (max-height:500px){
+@media(min-width:900px),(min-width:540px) and (max-height:500px){
 .tutor,.talk{grid-area:ask}.talk{margin:0;height:62px}.talk .long{font-size:16px;line-height:1.2;margin:0}.talk .orb{display:block;flex:none;width:60px;height:60px}.talk small{display:block;font-size:13.500px;font-weight:600;opacity:.7}.talk p{min-height:60px;min-width:84px;align-content:center;padding:8px 18px;border-radius:24px 24px 24px 7px}.talk.types small{display:none}.talks body:not(.focus) .head h1{visibility:visible}.talks body:not(.focus) #top .disc.disc{width:32px;height:32px;margin:0}.tutored .play .ask{display:none}.tutored body:not(.focus) .head{visibility:visible}.free body:not(.focus) #zen{display:flex}.tutor p,.tutor p.long{font-size:15px;line-height:1.3}.free .tutor.tutor{margin-right:0!important}
 .tabs{--full:520px;inset:calc(12px + env(safe-area-inset-top)) 0 auto;height:52px}
 .tabs .it{grid-auto-flow:column;justify-content:center;gap:7px;font-size:15px}.tabs svg{width:22px;height:22px}
@@ -477,10 +503,10 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .sheet{--r:30px;width:460px;margin:0}
 .frost{box-shadow:inset 0 0 0 .5px var(--hair),0 34px 70px -24px var(--shade),0 8px 22px -10px var(--shade)}}
 /* on its side, the board takes the full height: the tabs stand over the other column only */
-@media(min-width:600px) and (max-height:500px){
+@media(min-width:540px) and (max-height:500px){
 .tabs{inset:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) auto auto;--full:min(440px,53vw - 24px);height:48px}.tabs .it{gap:4px;letter-spacing:-.02em}
 .page{padding-block:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-bottom))}
-.play{gap:8px 24px;grid-template-rows:auto auto minmax(80px,1fr) auto}
+.play{gap:8px 24px;grid-template-rows:auto auto minmax(80px,1fr) auto;grid-template-columns:auto minmax(0,1fr)}
 .who{display:grid;justify-items:start;gap:14px}.head{margin-top:56px}.head h1{font-size:24px}.stage{--h:36px}.disc{width:28px;height:28px}.disc .pc{width:24px;height:24px}.strip time{font-size:16px;padding-block:2px}
 .stage{width:clamp(220px,100svh - 90px - env(safe-area-inset-top) - env(safe-area-inset-bottom),54vw)}}
 @media(min-width:540px) and (max-height:500px){fieldset{grid-template-columns:88px 1fr;align-items:center}.sheet{width:min(100% - 16px,560px)}.sheet header{margin-bottom:4px}.set{gap:8px}#bots{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}#bots .bot{font-size:11px;letter-spacing:-.03em}.orb{width:44px;height:44px}[data-for=new]{grid-template-columns:1fr 1fr}[data-for=new]>:is(.solo,.wide){grid-column:1/-1}.set .it{font-size:15px}#side,#side+fieldset{grid-template-columns:1fr;gap:4px}#bots .bot{padding-block:5px 4px}.orb{width:38px!important;height:38px!important}.orb .pc{width:32px!important;height:32px!important}#about{min-height:0}.end p{min-height:0}.graph{height:70px}[data-for=sum]{grid-template-columns:1fr 1fr;gap:8px 14px}[data-for=sum]>:is(.end,.pair){grid-column:1/-1}.end p{min-height:0}.graph{grid-column:1;height:60px}.sides{grid-column:1}.kinds{grid-column:2;grid-row:2/4;height:122px}.wide{min-height:44px}}
@@ -489,15 +515,15 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 /* ---------- focus: the game alone. The buttons for what comes next only show once it is over ---------- */
 .tabs{transition:translate .5s var(--spring),opacity .3s}
 .focus .tabs{translate:0 var(--gone,140%);opacity:0;pointer-events:none}
-/* the programs for phones and tablets: everything on one screen, and the moves take what is left, down to a single line */
+/* phones, and the programs for tablets: everything on one screen, and the moves take what is left, down to a single line */
 @media(max-width:899px) and (min-height:501px){
-:root[data-app]{--chrome:352px;--least:236px}:root[data-app].tutored{--chrome:378px}
-[data-app] body:not(.focus) .play{box-sizing:border-box;height:100svh;padding-bottom:calc(84px + env(safe-area-inset-bottom));grid-template-rows:auto auto auto minmax(0,1fr)}
+:root[data-app]{--chrome:314px;--least:236px}:root[data-app].tutored{--chrome:340px}
+[data-app] body:not(.focus) .play{box-sizing:border-box;height:100svh;padding-bottom:calc(70px + env(safe-area-inset-bottom));grid-template-rows:auto auto auto minmax(0,1fr)}
 [data-app] .log{container-type:size;min-height:40px;margin-top:4px;padding-block:3px}[data-app] .bar{margin-top:5px}[data-app] #moves{min-height:0;max-height:none}}
 @container(max-height:82px){[data-app] .bar{position:absolute;inset:0 0 0 auto;margin:0 6px 0 0}[data-app] .page .bar h2,[data-app] #mane{display:none}[data-app] #moves{margin-right:84px}[data-app] #moves .none{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}}
-@media(min-width:600px) and (max-height:500px){[data-app] body:not(.focus) .play{grid-template-rows:auto auto minmax(44px,1fr) auto}[data-app] .log{padding-block:4px}}
-@media(max-width:374px){[data-app] body:not(.focus) .dock{grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:8px}}
-@media(max-width:340px){[data-app] body:not(.focus) .dock .tile{font-size:11px;letter-spacing:-.02em}}
+@media(min-width:540px) and (max-height:500px){[data-app] body:not(.focus) .play{grid-template-rows:auto auto minmax(44px,1fr) auto}[data-app] .log{padding-block:4px}}
+@media(max-width:374px){body:not(.focus) .dock{grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:8px}}
+@media(max-width:340px){body:not(.focus) .dock{grid-template-columns:46px minmax(0,1fr);gap:6px}body:not(.focus) .dock .tile{font-size:11px;letter-spacing:-.035em}}
 @media(max-width:599px) and (min-height:641px) and (max-height:700px){:root[data-app]{--chrome:302px}:root[data-app].tutored{--chrome:328px}[data-app] .tabs{height:54px;bottom:calc(6px + env(safe-area-inset-bottom))}[data-app] .tabs svg{width:22px;height:22px}[data-app] body:not(.focus) .stage{--h:36px}[data-app] .group>.tile,[data-app] .dock>.tile{min-height:46px}[data-app] body:not(.focus) .play{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
 @media(max-width:599px) and (min-height:501px) and (max-height:640px){:root[data-app]{--chrome:290px}:root[data-app].tutored{--chrome:306px}[data-app] body:not(.focus) .play{padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
 
@@ -510,13 +536,13 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .focus .dock{grid-template-columns:1fr 1fr;margin:0}.focus .group{--r:99px;padding:0}.focus .group .lit{border-radius:99px}.focus .tile{--r:99px;border-radius:99px;flex-direction:row;gap:7px;min-height:48px;padding:0 8px;font-size:15px}
 @media(max-width:479px){.over .focus :is(.dock,.acts) .ico{display:none}.over .focus .tile,.over .focus .acts .gel{padding:0 10px;font-size:15px}.over .focus .acts{gap:6px}} /* four buttons in one row: words only */
 @media(max-width:350px){.over .focus .tile,.over .focus .acts .gel{padding:0 7px;font-size:14px}}
-@media(min-width:900px),(min-width:600px) and (max-height:500px){
+@media(min-width:900px),(min-width:540px) and (max-height:500px){
 .tabs{--gone:-140%}
 .focus .play{--b:max(270px,min(100vw - 420px,100svh - 126px));max-width:none;gap:12px 28px;align-content:stretch;grid-template:"x stage say" 1fr "x stage dock" auto "x stage acts" 1fr/minmax(0,1fr) var(--b) minmax(0,1fr)}
 .focus .stage{align-self:center}.focus #status{align-self:end;text-align:start;font-size:20px}
 .focus .acts,html:not(.over) .focus .acts{grid-area:acts;flex-direction:column;align-items:start;justify-content:start}
 .focus .dock{grid-template-columns:auto;justify-content:start;align-content:start}.focus .tile{padding:0 16px 0 12px;justify-content:start}}
-@media(min-width:600px) and (max-height:500px){.focus .play{--b:max(270px,min(100vw - 360px,100svh - 90px));padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}}
+@media(min-width:540px) and (max-height:500px){.focus .play{--b:max(200px,min(100vw - 340px,100svh - 92px));column-gap:16px;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}}
 
 @media(hover:hover) and (pointer:fine){
 .sq.to:hover::after{transform:scale(1.7);transition-delay:0s}.sq.hit:hover::after{transform:scale(1.05);transition-delay:0s}
@@ -537,9 +563,10 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .inside:focus,.sheet:focus{outline:none}
 /* a short screen, or the bars of the browser: everything gets thinner, so that the tab bar never lies over the buttons */
 @media(max-width:374px){.talk{margin:0 56px 0 64px;height:48px}.talks body:not(.focus) #zen{display:none}.talk p{font-size:15px;padding:6px 12px}.talk .long{font-size:13px}.talks body:not(.focus) #top .disc{width:54px;height:54px}}
-@media(max-width:599px) and (max-height:640px){:root{--least:236px;--chrome:250px}:root.tutored{--chrome:266px}.tutor{min-height:52px;padding:4px 7px;gap:8px}.tutor p{font-size:13.500px;line-height:1.16}.tutor p.long{font-size:12px}.tutor .owl{width:38px;height:38px}.tabs{height:54px;bottom:calc(6px + env(safe-area-inset-bottom))}.tabs svg{width:22px;height:22px}body:not(.focus) .stage{--h:34px}.group>.tile,.dock>.tile{min-height:44px}.group{padding:1px}.coach{min-height:46px;padding-block:1px}.tile svg{width:19px;height:19px}.head{padding:0}.play{gap:3px}.log{margin-top:26px}}
-@media(min-width:600px) and (max-width:780px) and (max-height:500px){.tabs svg{display:none}}
-@media(max-width:359px){#men-pick .bot{font-size:10.5px;letter-spacing:-.04em}.sides strong{font-size:17px;white-space:nowrap}#board-pick .bot{font-size:11px;letter-spacing:-.03em}.kinds{height:58px}.pair .wide{font-size:14px;padding:0 4px}.graph{height:56px}:is(#side,#side+fieldset){grid-template-columns:58px 1fr}#bots .orb{width:34px;height:34px}#bots .bot{font-size:11px;letter-spacing:-.04em}.looks .bot{font-size:12px;letter-spacing:-.02em}#face-pick .orb{width:36px;height:36px}.set .it{font-size:14px}.set .it{letter-spacing:-.02em}#side+fieldset .it{font-size:13px}.orb{width:40px;height:40px}.orb .pc{width:34px;height:34px}.bot{padding-block:6px 5px}[data-for=new]{gap:9px}}
+@media(max-width:599px) and (max-height:640px){:root{--least:236px;--chrome:250px}:root.tutored{--chrome:266px}.tutor{min-height:52px;padding:4px 7px;gap:8px}.tutor p{font-size:13.500px;line-height:1.16}.tutor p.long{font-size:12px}.tutor .owl{width:38px;height:38px}.tabs{height:54px;bottom:calc(6px + env(safe-area-inset-bottom))}.tabs svg{width:22px;height:22px}body:not(.focus) .stage{--h:34px}.group>.tile,.dock>.tile{min-height:44px}.group{padding:1px}.coach{min-height:46px;padding-block:1px}.tile svg{width:19px;height:19px}.head{padding:0}.play{gap:3px}.log{margin-top:26px}.talks body:not(.focus) #top .disc{width:44px;height:44px;margin-top:-10px}}
+@media(min-width:540px) and (max-width:780px) and (max-height:500px){.tabs svg{display:none}}
+@media(min-width:540px) and (max-width:640px) and (max-height:500px){.tabs .it{font-size:13px}body:not(.focus) .dock{grid-template-columns:46px minmax(0,1fr)}#new span{display:none}}
+@media(max-width:359px){#men-pick .bot{font-size:10.5px;letter-spacing:-.04em}.sides strong{font-size:17px;white-space:nowrap}#board-pick .bot{font-size:11px;letter-spacing:-.03em}.kinds{height:58px}.pair .wide{font-size:14px;padding:0 4px}.graph{height:56px}:is(#side,#side+fieldset){grid-template-columns:58px 1fr}#bots .orb{width:34px;height:34px}#bots .bot{font-size:11px;letter-spacing:-.04em}.looks .bot{font-size:12px;letter-spacing:-.02em}#face-pick .orb{width:36px;height:36px}.set .it{font-size:14px}.set .it{letter-spacing:-.02em}#side+fieldset .it{font-size:13px;letter-spacing:-.045em}.orb{width:40px;height:40px}.orb .pc{width:34px;height:34px}.bot{padding-block:6px 5px}[data-for=new]{gap:9px}}
 </style>
 <script>
 // Safari before 17.5 does not know light-dark(): the style sheet is rewritten with the colours of the theme in use
@@ -682,8 +709,8 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <section class="page" id="p-profil" aria-label="Profil" hidden>
 <div class="who"><h1 id="who">Profil</h1><button type="button" class="glass gel" id="swap" aria-haspopup="dialog"><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 9.500 4-4 4 4M8 14.500l4 4 4-4"/></svg>Changer de compte</span></button></div>
 <p class="lead" data-new hidden>Un pseudo, un portrait, et c’est parti. Rien à payer, pas d’adresse à donner : le profil reste sur cet appareil.</p>
-<p class="lead" data-old>L’Elo part de 100. Chaque partie classée le fait bouger, contre l’ordinateur comme contre un joueur : beaucoup au début, moins ensuite. Celui des joueurs déjà rencontrés suit en direct quand ils sont en ligne. Un indice ou un retour en arrière sort la partie du classement.</p>
 <div class="duo" id="board-of" data-old><div class="card glass" id="mine"></div><ol class="card glass list" id="ladder" aria-label="Classement"></ol></div>
+<p class="fine" data-old>L’Elo part de 100. Chaque partie classée le fait bouger, contre l’ordinateur comme contre un joueur : beaucoup au début, moins ensuite. Celui des joueurs déjà rencontrés suit en direct quand ils sont en ligne. Un indice ou un retour en arrière sort la partie du classement.</p>
 <h2 data-old>Parties jouées</h2>
 <div class="seg lens" id="shelf" data-old style="--n:4"><div class="row"><label class="it"><input type="radio" name="shelf" id="shelf-all" value="" checked>Toutes</label><label class="it"><input type="radio" name="shelf" id="shelf-ai" value="ai">Bots</label><label class="it"><input type="radio" name="shelf" id="shelf-net" value="net">En ligne</label><label class="it"><input type="radio" name="shelf" id="shelf-u" value="u">Libres</label></div></div>
 <div class="card glass list" id="past" data-old><p id="sumup"></p><ol id="games"></ol><button type="button" class="wide gel" id="more" hidden>Voir plus</button></div>
@@ -2264,6 +2291,9 @@ for(const el of choices('board-pick','board',['Vert','Ruines','Onyx','Marbre','N
 for(const el of choices('fond-pick','fond',['Argent','Polaire','Lagon','Aurore','Sauge','Ambre','Rose','Uni'],v=>`<span class="view" data-fond="${v}"></span>`)){
   el.checked=el.value==root.dataset.fond;
   el.onchange=()=>{peel(['.bg','.frost'],'fond');chill();root.dataset.fond=el.value;keep('rook-fond',el.value)}}
+// the browser's own bars take the colour of the top of the wallpaper, in the theme in use
+const tone=()=>{const c=getComputedStyle(document.querySelector('.bg')).backgroundColor;for(const m of document.querySelectorAll('meta[name=theme-color]'))m.content=c};
+tone();new MutationObserver(tone).observe(root,{attributeFilter:['data-theme','data-fond']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tone);
 for(const el of document.querySelectorAll('input[name=theme]')){el.checked=el.value==(root.dataset.theme||'auto');el.onchange=()=>{chill();if(el.value=='auto')delete root.dataset.theme;else root.dataset.theme=el.value;keep('rook-theme',el.value)}}
 for(const el of document.querySelectorAll('input[name=wear]'))el.onchange=()=>[...$('wear').children].forEach((box,i)=>box.inert=i!=['men','board','fond'].indexOf(el.value));
 // a new set of men: every man on every board changes clothes
@@ -2342,7 +2372,7 @@ document.querySelectorAll('.three article').forEach((el,n)=>{
 
 /* ---------- settings: the glass of the button opens into the sheet, and flows back into it. It can be caught at any time ---------- */
 const thumb=matchMedia('(pointer:coarse)'); // under a finger the sheet opens faster: its buttons are aimed at sooner
-const sheet=$('sheet'),scrim=$('scrim'),doors={new:'Nouvelle partie',tune:'Réglages',sum:'Bilan'},[frost,inside]=sheet.children,twin=sheet.appendChild(document.createElement('div')),beside=matchMedia('(min-width:900px) and (min-height:501px)'),above=matchMedia('(min-width:900px),(min-width:600px) and (max-height:500px)');
+const sheet=$('sheet'),scrim=$('scrim'),doors={new:'Nouvelle partie',tune:'Réglages',sum:'Bilan'},[frost,inside]=sheet.children,twin=sheet.appendChild(document.createElement('div')),beside=matchMedia('(min-width:900px) and (min-height:501px)'),above=matchMedia('(min-width:900px),(min-width:540px) and (max-height:500px)');
 let door=$('tune');twin.ariaHidden=true; // the glass that grows is a copy of the button; the sheet shows up in it. door: the button it came out of
 const drawer={all:[new Spring(0),new Spring(0),new Spring(0)],get p(){return this.all[0]},get w(){return this.all[1]},get y(){return this.all[2]},grab:null,near:false,home:true, // p: height and place, w: width, from 0, the button, to 1, the sheet. y: how far the finger pulls it, in px. T: how far its top edge travels. near: the finger is on the button. a, b: where the button and the sheet are
   step(dt){
@@ -2484,7 +2514,7 @@ const pager={all:[pos,...tail],was:0,
     if(at[n]!=null)return;
     for(let k;(k=at.indexOf(place))>=0;)if(live.has(pager))place+=Math.sign(place-at[page]);else{at[k]=null;els[k].style.cssText='';els[k].classList.add('near');aside(els[k],true)} // still in sight: go round it. Prepared for nothing: replace it
     at[n]=place;els[n].classList.remove('near','away');els[n].hidden=false;aside(els[n],false);this.lay();
-    if(!n){arrange();$('moves').scrollTo({top:1e6,behavior:'instant'})} // moves played meanwhile are shown now
+    if(!n){arrange();if(look==null)$('moves').scrollTo({top:1e6,behavior:'instant'})} // moves played meanwhile are shown now
   },
   lay(){
     land(this);const y=scrollY;span=(innerWidth+els[page].offsetWidth)/2+(above.matches?.1*innerWidth:20); // just out of sight. On a wide screen further still: the last rows would be seen lingering at the edge
