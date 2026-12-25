@@ -19,6 +19,7 @@ Sur ordinateur, l’onglet **Mods** ajoute, contre un bot ou à deux sur le mêm
 - **Qui perd gagne** : le premier qui n’a plus de pièces, ou plus de coup, gagne. Prendre est obligatoire, et un pion peut devenir roi.
 - **Roulette** : tous les cinq tours, une règle tirée au hasard remplace la précédente.
 - **Coups illégaux** : un coup interdit par joueur et par partie, et cinq secondes pour appeler la police. Les réglages du bot sont dans `CROOK`.
+- **Chaos** : les étiquettes du Bilan absurde tombent pendant la partie et ont un effet (joker, case en feu, prison, coup tiré au sort). « Annuler » coûte un joker.
 - **Brouillard**, **Rangées mélangées** : d’autres règles.
 - **Mes mods** : « Écrire un mod » ouvre un exemple commenté qui marche, « Ouvrir un fichier » prend un `.js` ou un `.css`.
 
