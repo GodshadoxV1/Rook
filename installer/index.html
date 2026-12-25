@@ -70,7 +70,7 @@ var mine=ios?'iphone':/Android/.test(ua)?'android':/Windows/.test(ua)?'windows':
 if(mine){var box=document.getElementById(mine);box.parentNode.insertBefore(box,document.querySelector('section'));say.textContent='La version pour cet appareil est en premier.'}
 
 // GitHub takes no file over 100 MB: this one is in four parts, put together here
-var button=document.getElementById('join'),label=button.textContent,name='Rook-java-ancien-mac.dmg',size=154010723;
+var button=document.getElementById('join'),label=button.textContent,name='Rook-java-ancien-mac.dmg',size=154015731;
 button.onclick=function(){
   var parts=[],had=0;button.disabled=true;
   function fail(){button.disabled=false;button.textContent='Échec du téléchargement. Réessayer'}
