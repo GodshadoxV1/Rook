@@ -1931,7 +1931,7 @@ function rate(j){
 }
 const wins=s=>{const o=won(s);return o?o.win==other(s.turn):!legal(s).length&&inCheck(s)}; // whoever has just moved
 function joke(j){ // the label of a move, or none: the first that fits
-  const L=LIMITS,x=log[j],{m}=x,a=hist[j],b=hist[j+1],w=a.s.turn=='w',cp=v=>within(w?v:-v,-2000,2000),odds_=v=>w?v:100-v,got=takes(a.s,m),loot=got?worth(got):0,best=x.uci==a.best,free=options(a).length;
+  const L=LIMITS,x=log[j],{m}=x,a=hist[j],b=hist[j+1],w=a.s.turn=='w',cp=v=>within(w?v:-v,-4000,4000),odds_=v=>w?v:100-v,got=takes(a.s,m),loot=got?worth(got):0,best=x.uci==a.best,free=options(a).length;
   if(m.f==m.t||a.s.fbi?.c==a.s.turn||has('illegal')&&(m.x||a.s.skip))return''; // not a matter of chess
   if(!wins(b.s)&&options(a).some(q=>wins(make(a.s,q))))return'crime';
   if(cp(a.cp)-cp(b.cp)>=L.oopsLost&&b.s.b.some((p,i)=>p==(w?'Q':'q')&&grab(b.s,i)-loot>=L.oopsQueen))return'oops';

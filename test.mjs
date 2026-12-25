@@ -89,6 +89,7 @@ const label=(f,u,best,was,now,alt,more={})=>{const s=board(f+' - -'),m=read(s,u)
 return new Function('E','log','hist','lost',`const{legal,pseudo,make,inCheck,isW,sqName}=E,won=()=>null,other=c=>c=='w'?'b':'w',options=h=>legal(h.s),within=(v,a,b)=>Math.min(b,Math.max(a,v)),known=()=>false,has=()=>false,merit=()=>lost.merit||'',rules=[],worth=p=>WORTH[p.toLowerCase()];${parts}\nfor(const h of hist)h.ev=chance(h.cp);hist[0].alt=chance(hist[0].alt);const own=v=>hist[0].s.turn=='w'?v:100-v;log[0].lost=log[0].uci==hist[0].best?0:Math.max(0,own(hist[0].ev)-own(hist[1].ev));return joke(0)`)(E,[{m,uci:u}],[{s,cp:was,best,alt},{s:b,cp:now}],more)};
 assert.equal(label('6k1/5ppp/8/8/8/8/5PPP/R5K1 w','a1b1','a1a8',9990,500,400),'crime');assert.equal(label('6k1/5ppp/8/8/8/8/5PPP/R5K1 w','a1a8','a1a8',9990,1e4,400),'');
 assert.equal(label('3rk3/8/8/8/8/8/3Q4/4K3 w','d2d7','d2d8',900,-500,300),'oops');assert.equal(label('3qk3/8/8/8/8/8/3Q4/4K3 w','d2d8','d2d8',0,0,-20),'');
+assert.equal(label('3rk3/8/8/8/8/8/3Q4/4K3 w','d2d7','d2d8',-1600,-2500,-1700),'oops'); // a lost game is no excuse
 assert.equal(label('3qk3/8/8/8/8/8/8/3QK2R b','d8d2','d8d1',0,900,0),'oops');
 assert.equal(label('r3k3/pp6/8/8/8/8/PP3PPP/3QR1K1 w','d1d8','d1d8',600,600,200),'gem');
 assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','a1d1','a1d1',0,0,-400),'fbi');assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','a1d1','a1d1',0,0,-20),'');
