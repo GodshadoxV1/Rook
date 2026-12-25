@@ -66,7 +66,13 @@ for(const v of SETS.flatMap(([,l])=>l.split(' ')).map(bare))if(own(v))for(const 
 const make_=new Function(src+';return engine')(),MODS=new Function(`${cut('const MODS=[','\n// end of the mods')};return MODS`)();
 const under=id=>{const rules=[];MODS.find(m=>m.id==id).run({css(){},on(){},piece(){},burst(){},rules:f=>rules.push((0,eval)(`(${f})`))});return make_(rules)};
 const count=(X,s,d)=>X.over(s)?+!d:d?X.legal(s).reduce((n,m)=>n+count(X,X.make(s,m),d-1),0):1;
-for(const[id,f,d,n]of[['quiperd','rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - -',3,8067]])assert.equal(count(under(id),board(f),d),n,id+' '+f);
+{const X=under('quiperd'),go=(s,...l)=>l.reduce((s,u)=>X.make(s,X.legal(s).find(m=>X.sqName(m.f)+X.sqName(m.t)==u)),s);
+assert.equal(count(X,X.startState(),4),153299);assert.equal(X.startState().cr,'');
+assert.deepEqual(X.legal(go(X.startState(),'e2e4','d7d5')).map(m=>X.sqName(m.f)+X.sqName(m.t)),['e4d5']); // a capture has to be played
+const open_=board('4k3/8/8/8/8/8/4q3/4K3 w - -');assert.equal(X.inCheck(open_),false);assert.equal(X.legal(open_).length,1);assert.equal(X.over(X.make(open_,X.legal(open_)[0])),null); // the king is a man like any other: it takes, and can be taken
+assert.equal(X.over(board('8/8/8/8/8/8/4q3/8 w - -')).win,'w');assert.equal(X.over(board('8/8/8/8/8/p7/P7/8 b - -')).win,'b');assert.equal(X.over(X.startState()),null);
+assert.ok(X.becomes.includes('k'));const up=X.make(board('8/P6r/8/8/8/8/8/8 w - -'),{f:8,t:0,p:'k'});assert.equal(up.b[0],'K');
+assert.equal(X.gauge(board('8/8/8/8/8/8/r7/1P6 b - -')).lines.length,2);assert.equal(X.sqName(X.bestMove(board('8/8/1p6/8/3P4/8/8/8 w - -'),3).t),'d5')}
 for(let i=0;i<50;i++){const s=under('melange').startState(),row=s.b.slice(0,8);assert.equal([...row].sort().join(''),'bbknnqrr');assert.equal((row.indexOf('b')+row.lastIndexOf('b'))%2,1);assert.deepEqual(s.b.slice(56),row.map(p=>p.toUpperCase()))}
 // what a move takes away or moves aside is followed man by man, an explosion too
 const boom=R=>{const near=(a,b)=>Math.max(Math.abs((a>>3)-(b>>3)),Math.abs((a&7)-(b&7)))<2;return{legal:s=>R.legal(s).filter(m=>!s.b[m.t]||!s.b.some((p,i)=>'kK'.includes(p||'-')&&near(i,m.t))),make(s,m){const n=R.make(s,m);return s.b[m.t]?{...n,b:n.b.map((p,i)=>near(i,m.t)&&p.toLowerCase()!='p'||i==m.t?'':p)}:n}}};
@@ -93,4 +99,17 @@ assert.deepEqual([E.gauge(mate).best,E.gauge(mate).lines[0].cp],['a1a8',9990]);{
 {const{GIBES,gibe,log}=new Function(`const log=[],hist=Array(500).fill({}),setTimeout=()=>{},weighs=()=>false,ending=()=>0,offers=()=>false,inCheck=()=>false,takes=()=>false,refresh=()=>{};${cut('const GIBES={','\n// end of the gibes')}\n;return{GIBES,gibe,log}`)();
 for(const k of['gaffe','prise','echec','bon','banal']){const l=GIBES[k].split('|');assert.ok(new Set(l).size>9&&l.every(t=>t.length<=100),k)}
 for(let i=0,was='';i<400;i++){log.push({kind:['bad','top','ok','ok'][i%4]});const t=gibe(i);assert.notEqual(t,was);assert.equal(gibe(i),t);was=t}}
+// a game by the rules of a mod, played with the very functions of the page: what is saved comes back the same, and a step back too
+const desk=(...ids)=>{const rules=[],on={};for(const id of ids)MODS.find(m=>m.id==id).run({css(){},on:(k,f)=>on[k]=f,piece(){},burst(){},rules:f=>rules.push((0,eval)(`(${f})`)),game:{}});const X=make_(rules);
+return new Function('X','rules','on','ids',`const{startState,make,legal,inCheck,isW,sqName,becomes,san,over:won}=X,BOTS=[{}],ENDS=[],TITLE={},has=id=>ids.includes(id),other=c=>c=='w'?'b':'w',signed_=ids.join(' '),person=()=>null,online=()=>false,timed=()=>false,full=()=>({w:0,b:0}),rest=()=>0,turn={set(){}},document={querySelector:()=>null};
+let ex=null,bench=null,gone=null,flip=false,left=full(),since=0,game={mode:'2p',lvl:0,clock:'0',fen:''},hist,log=[];
+${['const same=','const first=','const fen='].map(a=>cut(a,'\n//')).join('\n')}\n${cut('function after(','\n/* who one can')}
+const cur=()=>hist[hist.length-1],options=(h=cur())=>legal(h.s),ending=()=>won(cur().s)||!options().length;
+${cut('const isPromo=','\nfunction play(')}\n${cut('let was_=null;','\nconst snap=')}\n${cut('function revive(','\nfunction resume(')}
+game.fen=fen(startState());hist=[first(board(game.fen))];
+return{set(f){game.fen=f;hist=[first(board(f))];log=[]},play:u=>{const m=options().find(m=>sqName(m.f)+sqName(m.t)==u.slice(0,4));if(!m)throw Error(u+' is not allowed');add(u[4]?{...m,p:u[4]}:m)},any:()=>{const l=options();if(!l.length||ending())return false;add(l[Math.random()*l.length|0]);return true},undo(){hist.pop();log.pop()},save:()=>JSON.stringify(state()),load:t=>revive(JSON.parse(t)),get s(){return cur().s},get log(){return log},look:()=>JSON.stringify(hist.map(h=>[h.s,h.at,h.key]))}`)(X,rules,on,ids)};
+const there_and_back=(...ids)=>{for(let g=0;g<12;g++){const d=desk(...ids),seen=[d.look()];for(let i=0;i<80&&d.any();i++)seen.push(d.look());
+const t=d.save(),e=desk(...ids);e.load(t);assert.equal(e.look(),seen.at(-1),ids+': the save');for(let i=seen.length-1;i--;){e.undo();assert.equal(e.look(),seen[i],ids+': a step back')}}};
+there_and_back('quiperd');there_and_back('melange');there_and_back('melange','quiperd');
+{const d=desk('quiperd');d.set('8/P6r/8/8/8/8/8/8 w - - 0 1');d.play('a7a8k');assert.equal(d.s.b[0],'K');const e=desk('quiperd');e.load(d.save());assert.equal(e.look(),d.look())}
 console.log('ok');

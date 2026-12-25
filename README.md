@@ -16,7 +16,8 @@ Sur ordinateur, l’onglet **Mods** ajoute, contre un bot ou à deux sur le mêm
 
 - **Bilan absurde** : après la partie, une étiquette pour les coups marquants. Les seuils sont dans `LIMITS`, dans `index.html`.
 - **Commentateur moqueur** : la coach se moque de chaque coup.
-- **Qui perd gagne**, **Brouillard**, **Rangées mélangées** : d’autres règles.
+- **Qui perd gagne** : le premier qui n’a plus de pièces, ou plus de coup, gagne. Prendre est obligatoire, et un pion peut devenir roi.
+- **Brouillard**, **Rangées mélangées** : d’autres règles.
 - **Mes mods** : « Écrire un mod » ouvre un exemple commenté qui marche, « Ouvrir un fichier » prend un `.js` ou un `.css`.
 
 - Un mod qui touche au jeu met l’Elo et la partie en ligne de côté. La partie habituelle attend qu’il soit coupé.
