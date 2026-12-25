@@ -14,6 +14,9 @@ assert.equal(perft(kiwi,1),48);assert.equal(perft(kiwi,2),2039);assert.equal(per
 // mate in one is found from level 2 up (level 1 only counts material)
 const mate=fen('6k1/5ppp/8/8/8/8/5PPP/R5K1','');
 for(const d of[2,3])assert.equal(E.san(mate,E.bestMove(mate,d)),'Ta8#');
+// two men of one kind that could go to the same square are told apart: by the column, else the row, else both. A pinned one does not count
+const says=(f,u)=>{const s=fen(f,''),m=E.legal(s).find(m=>E.sqName(m.f)+E.sqName(m.t)==u);assert.ok(m,u);return E.san(s,m)};
+for(const[f,u,t]of[['7k/8/8/8/8/5N2/8/1N2K3','b1d2','Cbd2'],['7k/8/8/8/8/5N2/3p4/1N2K3','f3d2','Cfxd2'],['7k/8/8/R7/8/8/8/R3K3','a1a3','T1a3'],['8/k7/8/8/4Q2Q/8/8/K6Q','h4e1','Dh4e1'],['4r2k/8/8/8/8/8/4N3/1N2K3','b1c3','Cc3'],['7k/8/8/8/8/8/8/R3K3','a1a3','Ta3']])assert.equal(says(f,u),t,u);
 // online, a game is written with two or three signs a move and reads back the same
 const cut=(a,b)=>page.slice(page.indexOf(a),page.indexOf(b,page.indexOf(a))),moves=Array.from({length:64},(_,f)=>({m:{f,t:63-f,p:'qnrb'[f%5]}}));
 const{pack,unpack}=new Function('log',`${cut("const PROMO=",'\nconst token=')};return{pack,unpack}`)(moves);

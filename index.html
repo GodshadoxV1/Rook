@@ -745,6 +745,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <dt>e4</dt><dd>Sans lettre, c’est un pion : il va en e4.</dd>
 <dt>Cf3</dt><dd>Le cavalier va en f3.</dd>
 <dt>Fxe5</dt><dd>Le fou prend en e5.</dd>
+<dt>Cbd2</dt><dd>Deux cavaliers pouvaient aller en d2 : c’est celui de la colonne b.</dd>
 <dt>Dh4+</dt><dd>La dame va en h4 et donne échec.</dd>
 <dt>Ta8#</dt><dd>La tour va en a8 : échec et mat.</dd>
 <dt>O-O</dt><dd>Petit roque. O-O-O est le grand.</dd>
@@ -849,7 +850,10 @@ function san(s,m){
   const p=s.b[m.f],t=p.toLowerCase(),n=make(s,m);
   let x;
   if(t=='k'&&Math.abs(m.t-m.f)==2)x=m.t>m.f?'O-O':'O-O-O';
-  else{const cap=s.b[m.t]||(t=='p'&&m.t===s.ep);x=(t=='p'?(cap?'abcdefgh'[m.f&7]:''):FR[t])+(cap?'x':'')+sqName(m.t)+(t=='p'&&(m.t>>3)%7==0?'='+FR[m.p||'q']:'')}
+  else{const cap=s.b[m.t]||(t=='p'&&m.t===s.ep),from=sqName(m.f),twins='pk'.includes(t)?[]:legal(s).filter(q=>q.t==m.t&&q.f!=m.f&&s.b[q.f]==p).map(q=>sqName(q.f));
+    // another man of the same kind could go there too: the column tells them apart, or else the row, or else both
+    const which=!twins.length?'':twins.every(q=>q[0]!=from[0])?from[0]:twins.every(q=>q[1]!=from[1])?from[1]:from;
+    x=(t=='p'?(cap?from[0]:''):FR[t]+which)+(cap?'x':'')+sqName(m.t)+(t=='p'&&(m.t>>3)%7==0?'='+FR[m.p||'q']:'')}
   if(inCheck(n))x+=legal(n).length?'+':'#';
   return x;
 }
