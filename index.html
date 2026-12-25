@@ -938,14 +938,14 @@ function evalB(b){
 function search(s,d,a,bt,ply,deep){ // deep: at the end, the men that hang are taken first
   const e=over(s);if(e)return e.win?(e.win==s.turn?1e5-ply:ply-1e5):0;
   if(d==0)return deep?settle(s,a,bt,4,ply):(s.turn=='w'?1:-1)*evalB(s.b);
-  const ms=legal(s);
+  const ms=every(s);
   if(!ms.length)return inCheck(s)?-1e5+ply:0;
   ms.sort((x,y)=>(VAL[(s.b[y.t]||'k').toLowerCase()]||0)-(VAL[(s.b[x.t]||'k').toLowerCase()]||0));
   for(const m of ms){const v=-search(make(s,m),d-1,-bt,-a,ply+1,deep);if(v>=bt)return v;if(v>a)a=v}
   return a;
 }
 function settle(s,a,bt,d,ply){
-  const e=over(s),ms=e?[]:legal(s),v=(s.turn=='w'?1:-1)*evalB(s.b);if(e||!ms.length)return search(s,1,a,bt,ply);
+  const e=over(s),ms=e?[]:every(s),v=(s.turn=='w'?1:-1)*evalB(s.b);if(e||!ms.length)return search(s,1,a,bt,ply);
   const l=ms.filter(m=>s.b[m.t]);if(!d||!l.length)return v;
   if(l.length<ms.length){if(v>=bt)return v;if(v>a)a=v} // nobody has to take, unless there is nothing else to play
   l.sort((x,y)=>VAL[s.b[y.t].toLowerCase()]-VAL[s.b[x.t].toLowerCase()]);

@@ -71,7 +71,7 @@ assert.equal(count(X,X.startState(),4),153299);assert.equal(X.startState().cr,''
 assert.deepEqual(X.legal(go(X.startState(),'e2e4','d7d5')).map(m=>X.sqName(m.f)+X.sqName(m.t)),['e4d5']); // a capture has to be played
 const open_=board('4k3/8/8/8/8/8/4q3/4K3 w - -');assert.equal(X.inCheck(open_),false);assert.equal(X.legal(open_).length,1);assert.equal(X.over(X.make(open_,X.legal(open_)[0])),null); // the king is a man like any other: it takes, and can be taken
 assert.equal(X.over(board('8/8/8/8/8/8/4q3/8 w - -')).win,'w');assert.equal(X.over(board('8/8/8/8/8/p7/P7/8 b - -')).win,'b');assert.equal(X.over(X.startState()),null);
-assert.ok(X.becomes.includes('k'));const up=X.make(board('8/P6r/8/8/8/8/8/8 w - -'),{f:8,t:0,p:'k'});assert.equal(up.b[0],'K');
+assert.ok(X.becomes.includes('k'));assert.equal(X.sqName(X.bestMove(board('8/8/8/8/8/8/p6K/8 w - -'),3).f),'h2');const up=X.make(board('8/P6r/8/8/8/8/8/8 w - -'),{f:8,t:0,p:'k'});assert.equal(up.b[0],'K');
 assert.equal(X.gauge(board('8/8/8/8/8/8/r7/1P6 b - -')).lines.length,2);assert.equal(X.sqName(X.bestMove(board('8/8/1p6/8/3P4/8/8/8 w - -'),3).t),'d5')}
 for(let i=0;i<50;i++){const s=under('melange').startState(),row=s.b.slice(0,8);assert.equal([...row].sort().join(''),'bbknnqrr');assert.equal((row.indexOf('b')+row.lastIndexOf('b'))%2,1);assert.deepEqual(s.b.slice(56),row.map(p=>p.toUpperCase()))}
 // what a move takes away or moves aside is followed man by man, an explosion too
