@@ -110,6 +110,16 @@ game.fen=fen(startState());hist=[first(board(game.fen))];
 return{set(f){game.fen=f;hist=[first(board(f))];log=[]},play:u=>{const m=options().find(m=>sqName(m.f)+sqName(m.t)==u.slice(0,4));if(!m)throw Error(u+' is not allowed');add(u[4]?{...m,p:u[4]}:m)},any:()=>{const l=options();if(!l.length||ending())return false;add(l[Math.random()*l.length|0]);return true},undo(){hist.pop();log.pop()},save:()=>JSON.stringify(state()),load:t=>revive(JSON.parse(t)),get s(){return cur().s},get log(){return log},look:()=>JSON.stringify(hist.map(h=>[h.s,h.at,h.key]))}`)(X,rules,on,ids)};
 const there_and_back=(...ids)=>{for(let g=0;g<12;g++){const d=desk(...ids),seen=[d.look()];for(let i=0;i<80&&d.any();i++)seen.push(d.look());
 const t=d.save(),e=desk(...ids);e.load(t);assert.equal(e.look(),seen.at(-1),ids+': the save');for(let i=seen.length-1;i--;){e.undo();assert.equal(e.look(),seen[i],ids+': a step back')}}};
+there_and_back('roulette');there_and_back('melange','roulette');
+{const X=under('roulette'),at=(f,law)=>({...board(f),law}),to=(s,q)=>X.legal(s).filter(m=>X.sqName(m.f)==q).map(m=>X.sqName(m.t)).sort()+'';
+assert.equal(count(X,X.startState(),3),8902); // as usual, until something is drawn
+assert.equal(to(at('4k3/8/8/8/4P3/8/P7/4K3 w - -','recule'),'e4'),'e3,e5');assert.equal(to(at('4k3/8/8/8/4P3/8/P7/4K3 w - -','recule'),'a2'),'a3,a4');assert.equal(to(at('4k3/8/8/4p3/8/8/8/4K3 b - -','recule'),'e5'),'e4,e6');
+assert.equal(to(at('4k3/8/8/8/8/8/1P6/N3K3 w - -','fous'),'a1'),'');assert.equal(to(at('4k3/8/8/8/8/2p5/8/N3K3 w - -','fous'),'a1'),'b2,c3');assert.equal(X.inCheck(at('4k3/8/8/1N6/8/8/8/4K3 b - -','fous')),true);assert.equal(X.inCheck(at('4k3/2N5/8/8/8/8/8/4K3 b - -','fous')),false);
+assert.equal(to(at('4k3/8/8/8/8/8/8/R5K1 w - -','tours'),'a1'),'a2,a3,a4,b1,c1,d1');assert.equal(X.inCheck(at('R3k3/8/8/8/8/8/8/4K3 b - -','tours')),false);assert.equal(X.inCheck(at('1R2k3/8/8/8/8/8/8/4K3 b - -','tours')),true);assert.equal(X.inCheck(at('Q2Rk3/8/8/8/8/8/8/4K3 b - -','tours')),true);assert.equal(X.inCheck(at('QR3k2/8/8/8/8/8/8/4K3 b - -','tours')),false);
+assert.equal(X.legal(at('4k3/8/8/3p4/4P3/8/8/4K3 w - -','prises')).length,1);assert.equal(X.legal(at('4k3/8/8/8/4P3/8/8/4K3 w - -','prises')).length,6);
+// a draw comes with every tenth move and only when it is played, brings another rule, and leaves nobody in check who has just moved
+const seen=new Set;for(let g=0;g<40;g++){const d=desk('roulette');for(let i=0;i<70;i++){const was=d.s;if(!d.any())break;const s=d.s;assert.equal(s.tick,i+1);if(s.tick%10)assert.equal(s.law,was.law||'');else{seen.add(s.law);if(s.law!=was.law){assert.ok(!X.inCheck({...s,turn:s.turn=='w'?'b':'w'})&&X.legal(s).length)}}}}assert.equal(seen.size,4);
+for(let x=1;x<60;x++){const s=X.make({...at('1n5K/8/8/8/8/k7/8/8 b - -','tours'),tick:9},{f:40,t:32,x});assert.ok(!X.inCheck({...s,turn:'b'}))}}
 there_and_back('quiperd');there_and_back('melange');there_and_back('melange','quiperd');
 {const d=desk('quiperd');d.set('8/P6r/8/8/8/8/8/8 w - - 0 1');d.play('a7a8k');assert.equal(d.s.b[0],'K');const e=desk('quiperd');e.load(d.save());assert.equal(e.look(),d.look())}
 console.log('ok');

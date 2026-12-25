@@ -514,6 +514,12 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 @media(min-width:540px) and (max-height:500px){fieldset{grid-template-columns:88px 1fr;align-items:center}.sheet{width:min(100% - 16px,560px)}.sheet header{margin-bottom:4px}.set{gap:8px}#bots{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}#bots .bot{font-size:11px;letter-spacing:-.03em}.orb{width:44px;height:44px}[data-for=new]{grid-template-columns:1fr 1fr}[data-for=new]>:is(.solo,.wide){grid-column:1/-1}.set .it{font-size:15px}#side,#side+fieldset{grid-template-columns:1fr;gap:4px}#bots .bot{padding-block:5px 4px}.orb{width:38px!important;height:38px!important}.orb .pc{width:32px!important;height:32px!important}#about{min-height:0}.end p{min-height:0}.graph{height:70px}[data-for=sum]{grid-template-columns:1fr 1fr;gap:8px 14px}[data-for=sum]>:is(.end,.pair){grid-column:1/-1}.end p{min-height:0}.graph{grid-column:1;height:60px}.sides{grid-column:1}.kinds{grid-column:2;grid-row:2/4;height:122px}.wide{min-height:44px}}
 
 /* ---------- Mods ---------- */
+/* what a mod has to say about the game: a strip over the board, and an announcement on it */
+.law{--r:99px;display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:40px;margin:0 4px 6px;padding:4px 6px 4px 16px;background:var(--glow),linear-gradient(var(--p3),var(--p5));font-size:15px;line-height:1.2}.law[hidden]{display:none}.law span{flex:1;text-wrap:pretty}
+.cry{--r:24px;position:absolute;z-index:19;inset:50% 6% auto;translate:0 -50%;padding:16px 20px;background:var(--glow),linear-gradient(var(--p3),var(--p5));text-align:center;font-size:17px;line-height:1.3;opacity:0;pointer-events:none;text-wrap:balance}.cry b{display:block;font-size:24px;letter-spacing:-.02em}
+.lawful .stage{width:min(100% + 20px,clamp(var(--least,300px),100svh - var(--chrome,302px) - 46px,680px))}
+@media(min-width:900px),(min-width:540px) and (max-height:500px){.lawful .stage{width:clamp(250px,min(54vw,100svh - 272px),760px)}}
+.lawful .focus .play{--b:max(260px,min(100vw - 12px,100svh - 256px))}.lawful .focus .stage{width:100%}@media(min-width:900px){.lawful .focus .play{--b:max(260px,min(100vw - 420px,100svh - 172px))}}
 .kinds .sum{font-weight:700}
 #mods-own{display:grid;gap:14px;cursor:auto}#mods-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}#mods-list:empty,#mods-said:empty{display:none}
 #mods-list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-radius:26px;background:var(--track)}#mods-list b{flex:1 1 180px;overflow-wrap:anywhere}#mods-list small{display:block;font-size:14px;font-weight:450}
@@ -632,6 +638,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <div class="ask glass" id="ask" hidden><p>Cet appareil coupe les animations.</p><button type="button" class="glass gel main" id="ask-full">Les activer ici</button><button type="button" class="glass gel" id="ask-less">Non merci</button></div>
 <div class="stage">
 <div class="strip" id="top"><span class="disc" aria-hidden="true"></span><b></b><small></small><span class="tray"></span><span class="plus"></span><time hidden></time></div>
+<div class="law glass" id="law" hidden><span role="status"></span></div>
 <div class="board glass"><div class="field">
 <div class="face"><i></i></div>
 <div class="squares" id="squares" role="group" aria-label="Échiquier. Flèches pour se déplacer, Entrée pour choisir une pièce puis sa case."></div>
@@ -640,6 +647,7 @@ if(!CSS.supports('color','light-dark(red,red)')){
 <svg class="arrow" id="drawn" viewBox="0 0 100 100" aria-hidden="true"></svg>
 <svg class="arrow" id="arrow" viewBox="0 0 100 100" aria-hidden="true"></svg>
 <div class="spot" id="medal" aria-hidden="true" hidden></div>
+<div class="cry glass" id="cry" role="status"></div>
 <div class="choose glass" id="choose" role="group" aria-label="Le pion devient" hidden></div>
 </div></div>
 <p class="sr" id="say" role="status"></p>
@@ -819,6 +827,25 @@ const MODS=[
   startState:()=>({...R.startState(),cr:''}),inCheck:()=>false,evalB:b=>-R.evalB(b),becomes:'qnrbk',
   legal(s){const all=R.pseudo(s),l=all.filter(m=>s.b[m.t]||s.b[m.f].toLowerCase()=='p'&&m.t===s.ep);return l.length?l:all},
   over:s=>R.pseudo(s).length?R.over(s):{win:s.turn,...s.b.some(p=>p&&R.isW(p)==(s.turn=='w'))?{title:'Plus un coup',how:' en n’ayant plus de coup à jouer'}:{title:'Plus une pièce',how:' en ayant tout perdu'}}}})}},
+{id:'roulette',goal:true,name:'Roulette',text:'Tous les cinq tours, une règle tirée au hasard remplace la précédente : pions à reculons, cavaliers déguisés en fous, tours essoufflées ou prises obligatoires.',run(rook){rook.rules(R=>{
+  let law=''; // the rule of the position being looked at: attacked() is only given a board
+  const far=(a,b)=>Math.max(Math.abs((a>>3)-(b>>3)),Math.abs((a&7)-(b&7))),disguise=b=>b.map(p=>p=='n'?'b':p=='N'?'B':p);
+  const mod={
+  pseudo(s){
+    law=s.law||'';const w=s.turn=='w',l=R.pseudo(law=='fous'?{...s,b:disguise(s.b)}:s);
+    if(law=='tours')return l.filter(m=>s.b[m.f].toLowerCase()!='r'||far(m.f,m.t)<4);
+    if(law=='recule')s.b.forEach((p,f)=>{const t=w?f+8:f-8;if(p==(w?'P':'p')&&(w?t<56:t>7)&&!s.b[t])l.push({f,t})}); // never onto the first row, where no pawn has ever stood
+    return l},
+  // a rook too far away still stands in the way: a knight does as much, and never reaches that far
+  attacked:(b,q,w)=>R.attacked(law=='fous'?disguise(b):law=='tours'?b.map((p,i)=>p&&far(i,q)>3?p=='r'?'n':p=='R'?'N':p:p):b,q,w),
+  inCheck(s){law=s.law||'';return R.inCheck(s)},
+  legal(s){const l=R.legal(s),hits=s.law=='prises'?l.filter(m=>s.b[m.t]||s.b[m.f].toLowerCase()=='p'&&m.t===s.ep):[];return hits.length?hits:l},
+  make(s,m){ // m.x: the luck of the draw, given to a move that is played, and not to those the computer thinks of
+    const n={...R.make(s,m),law:s.law||'',tick:(s.tick||0)+1};if(n.tick%10||!m.x)return n;
+    const l=['recule','fous','tours','prises'].filter(k=>k!=n.law);
+    for(let x=m.x;l.length;x=x*7+3){const t={...n,law:l.splice(x%l.length,1)[0]};if(!mod.inCheck({...t,turn:s.turn})&&mod.legal(t).length)return t} // nobody is left in check when it is not their turn, nor without a move
+    return n}};
+  return mod})}},
 {id:'bilan',look:true,name:'Bilan absurde',text:'Après la partie, les coups marquants reçoivent une étiquette : Brillant, Super gaffe, Crime de guerre, Enquête du FBI ou C’est quoi ça ??',run(){}},
 {id:'commentateur',look:true,name:'Commentateur moqueur',text:'Hulotte, la coach, commente chaque coup. Personne ne lui a rien demandé.',run(){}}];
 // end of the mods
@@ -1320,7 +1347,7 @@ class Man{
 const NAME={k:'roi',q:'dame',r:'tour',b:'fou',n:'cavalier',p:'pion'},WORTH={p:1,n:3,b:3,r:5,q:9,k:0};
 const named=k=>{const t=k.toLowerCase(),e='qr'.includes(t);return`${NAME[t]} ${isW(k)?e?'blanche':'blanc':e?'noire':'noir'}`};
 const pick=n=>document.querySelector(`input[name=${n}]:checked`).value;
-const same=s=>s.b.map(p=>p||'.').join('')+s.turn+s.cr+(s.ep>=0&&legal(s).some(m=>m.t==s.ep&&s.b[m.f].toLowerCase()=='p')?s.ep:'');
+const same=s=>s.b.map(p=>p||'.').join('')+s.turn+s.cr+(s.ep>=0&&legal(s).some(m=>m.t==s.ep&&s.b[m.f].toLowerCase()=='p')?s.ep:'')+(s.law||'');
 // a position remembers which man stands on which square, so every man keeps its identity through captures and undo
 // what a set-up position lacks counts as taken, and a second queen was a pawn
 const first=(s=startState())=>{
@@ -1363,7 +1390,7 @@ let tour=false,game={mode:'ai',lvl:6,clock:'0'},hist=[first()],log=[],old=null,s
 const solo=()=>game.mode=='ai',online=()=>game.mode=='net',versus=()=>game.mode!='2p',foe=()=>game.o?.name||(solo()?bot().name:'Adversaire'),bot=()=>BOTS[game.lvl],me=()=>flip?'b':'w';
 const cur=()=>hist[hist.length-1],view=()=>hist[look??hist.length-1];
 const options=(h=cur())=>h.ms??=legal(h.s); // asked for many times per position
-const must=()=>has('quiperd')&&options().length>0&&options().every(m=>takes(cur().s,m)); // a rule asks to take, and there is something to take
+const must=()=>(has('quiperd')||cur().s.law=='prises')&&options().length>0&&options().every(m=>takes(cur().s,m)); // a rule asks to take, and there is something to take
 let ex=null,kept=null; // the exercise on the board, and the game that waits under it
 let tab=0; // the tab that is lit: the board belongs to the first two
 let bench=null; // the game of « Jouer » and the one of « S’entraîner » live side by side: the one that is not on the board waits here
@@ -1474,6 +1501,15 @@ function swap(el,text,blur=0){
     el.animate({opacity:[0,1],filter:[soft,'none'],translate:['0 5px','0 0']},{duration:blur?280:180,easing:'cubic-bezier(.22,1,.36,1)'})};
 }
 
+/* what the mods add around the board */
+const LAWS={'':'les règles habituelles',recule:'les pions peuvent aussi reculer d’une case',fous:'les cavaliers bougent comme des fous',tours:'les tours avancent de trois cases au plus',prises:'les prises sont obligatoires'};
+const big_=t=>t[0].toUpperCase()+t.slice(1);
+root.classList.toggle('lawful',has('roulette'));
+function cry(title,text){const el=$('cry');el.innerHTML='<b></b><span></span>';el.firstChild.textContent=title;el.lastChild.textContent=text;el.animate({opacity:[0,1,1,1,1,1,1,0]},{duration:3600,easing:'ease-out'})}
+function strip({s}){
+  const el=$('law');el.hidden=!root.matches('.lawful')||!!ex;if(el.hidden)return;
+  if(has('roulette')){const n=Math.ceil((10-(s.tick||0)%10)/2);swap(el.firstChild,`${big_(LAWS[s.law||''])}. ${s.tick>9?'Autre règle':'Premier tirage'} ${n>1?`dans ${n} tours`:'à la fin de ce tour'}.`)}
+}
 function refresh(){
   const{s}=view(),h=seen_(),{at,k}=h,b=h.s.b,l=look==null?plan():[],own=versus()?me():s.turn,e=ending(),live=look==null,end=!!e&&live,mine=human()&&live,ms=mine?options():[],chk=inCheck(s),king=chk?kingSq(s.b,s.turn=='w'):-1,lm=log[(look??log.length)-1]?.m;
   if(sel>=0&&!(b[sel]&&isW(b[sel])==(own=='w')))sel=-1;
@@ -1496,7 +1532,7 @@ function refresh(){
     el.classList.toggle('on',!e&&(cur().s.turn=='w')==w);el.classList.toggle('busy',busy&&id=='top');
     swap(plus,lead>0?'+'+lead:'');
   }
-  tell();
+  tell();strip(view());
   const turn=ex?ex.title:e?e.title||TITLE[e.why]||'Partie finie':online()&&!game.peer?game.host?'Code '+game.code:net.note||'Connexion…':busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':online()&&cur().s.turn!=me()?'À l’adversaire':must()?`Prise obligatoire${versus()?'':cur().s.turn=='w'?' aux blancs':' aux noirs'}`:versus()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
   swap($('title'),turn,6);swap($('status'),e?verdict(e):turn);
   const n=look??log.length,box=$('moves'),opening=!box.cells;
@@ -1525,11 +1561,12 @@ function go(n){
   const a=look??log.length,m=log[a]?.m;if(drag)letGo();unchoose();look=n;sel=-1;hint=null;arrange(m&&(n??log.length)==a+1?{lead:men[hist[a].at[m.f]]}:{});refresh(); // one move further: played as in the game, what is taken waits for the blow
 }
 
-let was_=null;const state=()=>ex?was_:(was_={bench:bench?.s,h:log.map(x=>[x.m.f,x.m.t,x.m.p||0]),...game,flip,gone,mods:signed_,at:Date.now(),left:timed()?{w:rest('w'),b:rest('b')}:null}); // an exercise is not kept: the game under it is
+let was_=null;const state=()=>ex?was_:(was_={bench:bench?.s,h:log.map(x=>[x.m.f,x.m.t,x.m.p||0,...x.m.x?[x.m.x]:[]]),...game,flip,gone,mods:signed_,at:Date.now(),left:timed()?{w:rest('w'),b:rest('b')}:null}); // an exercise is not kept: the game under it is
 const snap=()=>{if(ex)return;window.claude?.hot?.snapshot?.(state);try{localStorage.setItem(SLOT,JSON.stringify(state()))}catch{}};
 addEventListener('pagehide',()=>{if(ticking())snap()});
 const isPromo=(s,m)=>s.b[m.f].toLowerCase()=='p'&&(m.t>>3)%7==0;
 function add(m){ // adds a move to the game: played now, or read back from a save
+  if(has('roulette')&&!m.x&&log.length%10==9)m={...m,x:1+Math.random()*1e6|0};
   const h=cur(),p=isPromo(h.s,m);
   if(timed()&&log.length)left={...left,[h.s.turn]:left[h.s.turn]+bonus()};
   log.push({m,san:san(h.s,m),uci:sqName(m.f)+sqName(m.t)+(p?m.p||'q':''),left});hist.push(after(h,m));
@@ -1541,6 +1578,7 @@ function play(m,fling=1){
   const e=ending(),chk=inCheck(cur().s);$('say').textContent=`${named(h.s.b[m.f])} en ${sqName(m.t)}${cap?`, prend ${named(cap)}`:''}${e?'. '+verdict(e):chk?', échec':''}`;
   if(mine&&altered&&!ex){$('mods-note').hidden=true;try{localStorage.removeItem(WHOLE)}catch{}} // the game goes another way: what recover() kept is given up
   arrange({lead,z:fling});weigh();think();refresh();snap();if(online()&&mine)net.say();if(ex){if(mine)tried()}else if(e){over();if(e.why=='mat')gleam(320)}else if(solo()&&!mine)chat.say(...mood());
+  if(cur().s.law!=h.s.law&&!e)cry('Nouvelle règle',big_(LAWS[cur().s.law])+'.');
   fire('move',{from:m.f,to:m.t,piece:h.s.b[m.f],taken:cap,mine});
   if(plans.length&&!mine)queueMicrotask(strike); // once whoever called has finished with this move
 }
@@ -3231,7 +3269,7 @@ function revive(d){ // the globals of a game, from what was saved of it
     if(typeof d.gone=='string')d.gone={win:other(d.gone),why:'abandon'}}
   if(rules.length)game.fen||=fen(startState()); // it may be drawn at random: this one is kept
   if(game.fen)hist=[first(board(game.fen))];left=full();since=performance.now();flip=!!d.flip;turn.set(flip?Math.PI:0);
-  for(const[f,t,p]of Array.isArray(d.h)?d.h:[]){const m=!ending()&&options().find(m=>m.f==f&&m.t==t);if(!m)break;add(p&&becomes.includes(p)?{...m,p}:m)}
+  for(const[f,t,p,x]of Array.isArray(d.h)?d.h:[]){const m=!ending()&&options().find(m=>m.f==f&&m.t==t);if(!m)break;add({...m,...p&&becomes.includes(p)&&{p},...x&&{x}})} // x: what luck or a mod added to the move
   if(timed()&&d.left?.w>=0&&d.left.b>=0)left={w:d.left.w,b:d.left.b};
   if(online()&&timed()&&log.length&&d.at)left[cur().s.turn]=Math.max(0,left[cur().s.turn]-Math.max(0,Date.now()-d.at)); // the other one went on waiting
   if(log.length&&TITLE[d.gone?.why])gone=d.gone;
