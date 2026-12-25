@@ -517,9 +517,10 @@ h1{font-size:44px}.head h1{font-size:clamp(22px,6.500cqi,36px)}h2{font-size:28px
 .focus .tabs{translate:0 var(--gone,140%);opacity:0;pointer-events:none}
 /* phones, and the programs for tablets: everything on one screen, and the moves take what is left, down to a single line */
 @media(max-width:899px) and (min-height:501px){
-:root[data-app]{--chrome:314px;--least:236px}:root[data-app].tutored{--chrome:340px}
-[data-app] body:not(.focus) .play{box-sizing:border-box;height:100svh;padding-bottom:calc(70px + env(safe-area-inset-bottom));grid-template-rows:auto auto auto minmax(0,1fr)}
+:root[data-app]{--chrome:352px;--least:236px}:root[data-app].tutored{--chrome:378px}
+[data-app] body:not(.focus) .play{box-sizing:border-box;height:100svh;padding-bottom:calc(84px + env(safe-area-inset-bottom));grid-template-rows:auto auto auto minmax(0,1fr)}
 [data-app] .log{container-type:size;min-height:40px;margin-top:4px;padding-block:3px}[data-app] .bar{margin-top:5px}[data-app] #moves{min-height:0;max-height:none}}
+@media(max-width:599px) and (min-height:501px){:root[data-app]{--chrome:314px}:root[data-app].tutored{--chrome:340px}[data-app] body:not(.focus) .play{padding-bottom:calc(70px + env(safe-area-inset-bottom))}} /* the smaller type of phones leaves more to the board */
 @container(max-height:82px){[data-app] .bar{position:absolute;inset:0 0 0 auto;margin:0 6px 0 0}[data-app] .page .bar h2,[data-app] #mane{display:none}[data-app] #moves{margin-right:84px}[data-app] #moves .none{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}}
 @media(min-width:540px) and (max-height:500px){[data-app] body:not(.focus) .play{grid-template-rows:auto auto minmax(44px,1fr) auto}[data-app] .log{padding-block:4px}}
 @media(max-width:374px){body:not(.focus) .dock{grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:8px}}
