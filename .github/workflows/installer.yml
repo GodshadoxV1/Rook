@@ -1,5 +1,5 @@
 # Puts in installer/ the programs already built, those of the last runs that made, installed and opened them all. Run by hand.
-# It writes on the branch « installateur » only: a pull request from there puts them on the site. The apk is left out: its key is not on GitHub
+# It writes on a new branch, installateur-…: a pull request from there puts them on the site. The apk is left out: its key is not on GitHub
 name: Installer
 on:
   workflow_dispatch:
@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   installer:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
@@ -17,8 +18,8 @@ jobs:
       - run: |
           for system in Mac-Intel Mac-ancien Windows iphone-petit; do
             read -r id sha < <(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Rook-$system&per_page=1" --jq '.artifacts[0] | "\(.id) \(.workflow_run.head_sha)"')
-            # it must hold the pages of this commit, or nothing is changed
-            if [ "$id" = null ] || ! git diff --exit-code --stat "$sha" -- . ':!*.md' ':!.github' ':!app/essai.sh' ':!installer'; then echo "::error::$system: not built yet"; exit 1; fi
+            # it must be built as this commit would be, or nothing is changed. Left out: what does not go into the programs
+            if [ "$id" = null ] || ! git diff --exit-code --stat "$sha" -- . ':!*.md' ':!app/essai.sh' ':!installer' ':!.github/duel.mjs' ':!.github/workflows/duel.yml' ':!.github/workflows/release.yml' ':!.github/workflows/installer.yml'; then echo "::error::$system: not built yet"; exit 1; fi
             gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$system.zip"
             unzip -o "$RUNNER_TEMP/$system.zip" -d installer
           done
@@ -29,5 +30,6 @@ jobs:
           sed -i -E "s/(name='Rook-ancien-mac\.dmg',size=)[0-9]+/\1$size/" index.html
           grep -q "size=$size;" index.html
           git add . && git status --short
+          if git diff --cached --quiet; then echo '::notice::these programs are already there'; exit 0; fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Installer: the programs built from ${GITHUB_SHA::7}"
-          git push --force origin HEAD:refs/heads/installateur
+          git push origin "HEAD:refs/heads/installateur-$GITHUB_RUN_ID"
