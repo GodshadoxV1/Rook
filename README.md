@@ -12,7 +12,12 @@ https://godshadoxv1.github.io/Rook/
 
 ## Mods
 
-Sur ordinateur, l’onglet **Mods** change les règles (atomique, qui perd gagne, roi de la colline, trois échecs, brouillard, amazones, rangées mélangées), le décor (néon, vieux film, étincelles), ou tout le reste : « Écrire un mod » ouvre un exemple commenté qui marche, « Ouvrir un fichier » prend un `.js` ou un `.css`.
+Sur ordinateur, l’onglet **Mods** ajoute, contre un bot ou à deux sur le même écran :
+
+- **Bilan absurde** : après la partie, une étiquette pour les coups marquants. Les seuils sont dans `LIMITS`, dans `index.html`.
+- **Commentateur moqueur** : la coach se moque de chaque coup.
+- **Qui perd gagne**, **Brouillard**, **Rangées mélangées** : d’autres règles.
+- **Mes mods** : « Écrire un mod » ouvre un exemple commenté qui marche, « Ouvrir un fichier » prend un `.js` ou un `.css`.
 
 - Un mod qui touche au jeu met l’Elo et la partie en ligne de côté. La partie habituelle attend qu’il soit coupé.
 - Stockfish ne connaît que les règles habituelles : avec d’autres, les bots jouent avec le moteur simple de la page.

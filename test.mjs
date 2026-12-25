@@ -66,16 +66,31 @@ for(const v of SETS.flatMap(([,l])=>l.split(' ')).map(bare))if(own(v))for(const 
 const make_=new Function(src+';return engine')(),MODS=new Function(`${cut('const MODS=[','\n// end of the mods')};return MODS`)();
 const under=id=>{const rules=[];MODS.find(m=>m.id==id).run({css(){},on(){},piece(){},burst(){},rules:f=>rules.push((0,eval)(`(${f})`))});return make_(rules)};
 const count=(X,s,d)=>X.over(s)?+!d:d?X.legal(s).reduce((n,m)=>n+count(X,X.make(s,m),d-1),0):1;
-for(const[id,f,d,n]of[['atomique','rn2kb1r/1pp1p2p/p2q1pp1/3P4/2P3b1/4PN2/PP3PPP/R2QKB1R b KQkq -',3,45237],['atomique','8/3k4/3K4/3r4/8/2B5/8/8 w - -',4,62187],['atomique','r3k2r/8/3K4/8/8/8/8/R7 b kq -',3,11880],
-['quiperd','rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - -',3,8067],['colline','r3k2r/8/8/8/2K5/8/8/8 w kq -',3,933],['troisechecs','4k3/8/8/8/8/8/3Q4/4K3 w - -',5,307856]])assert.equal(count(under(id),board(f),d),n,id+' '+f);
+for(const[id,f,d,n]of[['quiperd','rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - -',3,8067]])assert.equal(count(under(id),board(f),d),n,id+' '+f);
 for(let i=0;i<50;i++){const s=under('melange').startState(),row=s.b.slice(0,8);assert.equal([...row].sort().join(''),'bbknnqrr');assert.equal((row.indexOf('b')+row.lastIndexOf('b'))%2,1);assert.deepEqual(s.b.slice(56),row.map(p=>p.toUpperCase()))}
-{const X=under('amazones'),s=board('4k3/8/8/8/3Q4/8/8/4K3 w - -');assert.equal(X.legal(s).filter(m=>m.f==35).length,27+8);assert.ok(X.inCheck(board('4k3/8/3Q4/8/8/8/8/4K3 b - -')))}
 // what a move takes away or moves aside is followed man by man, an explosion too
-{const X=under('atomique'),{first,after}=new Function('startState','make','same','isW','rules',`${cut('const first=','\n// a position in one line')};${cut('function after(','\n/* who one can')};return{first,after}`)(X.startState,X.make,()=>'',X.isW,[1]);
+const boom=R=>{const near=(a,b)=>Math.max(Math.abs((a>>3)-(b>>3)),Math.abs((a&7)-(b&7)))<2;return{legal:s=>R.legal(s).filter(m=>!s.b[m.t]||!s.b.some((p,i)=>'kK'.includes(p||'-')&&near(i,m.t))),make(s,m){const n=R.make(s,m);return s.b[m.t]?{...n,b:n.b.map((p,i)=>near(i,m.t)&&p.toLowerCase()!='p'||i==m.t?'':p)}:n}}};
+{const X=make_([boom]),{first,after}=new Function('startState','make','same','isW','rules',`${cut('const first=','\n// a position in one line')};${cut('function after(','\n/* who one can')};return{first,after}`)(X.startState,X.make,()=>'',X.isW,[1]);
 let h=first(board('rn2kb1r/1pp1p2p/p2q1pp1/3P4/2P3b1/4PN2/PP3PPP/R2QKB1R b KQkq -'));for(let i=0;i<40&&!X.over(h.s);i++){const l=X.legal(h.s);if(!l.length)break;h=after(h,l.find(m=>h.s.b[m.t])||l[i*7%l.length]);h.at.forEach((v,q)=>assert.equal(v<0?'':h.k[v],h.s.b[q]));const on=h.at.filter(v=>v>=0);assert.equal(new Set(on).size,on.length)}}
 // a mod that is changed while a game is on: the moves it no longer allows are kept apart, and come back with its old text
 {const box={},say={},open=(bans,save)=>new Function('localStorage','history','$','bans','save',`const altered=true,signed_='m1',WHOLE='w';let log,game;const resume=d=>{const n=(d.h||[]).findIndex(m=>bans.includes(m));log=n<0?d.h||[]:d.h.slice(0,n);game={fen:''}},startState=()=>'x',fen=s=>s;${cut('function recover(','\n// end of recover')};recover(save);return log.join('')`)
 ({getItem:k=>box[k]??null,setItem:(k,v)=>{box[k]=v},removeItem:k=>{delete box[k]}},{replaceState(){}},()=>say,bans,save);
 const g=h=>({h:[...h],fen:'x',mods:'m1'});assert.equal(open('',g('abcd')),'abcd');assert.ok(!box.w);assert.equal(open('c',g('abcd')),'ab');assert.equal(say.hidden,false);
 assert.equal(open('c',g('abz')),'abz');assert.equal(open('b',g('abz')),'a');assert.equal(open('',g('a')),'abcd');assert.ok(!box.w);open('',{...g('a'),fen:'y'});assert.ok(box.w);assert.equal(open('',{}),'a');assert.ok(box.w)}
+// the labels of « Bilan absurde », on positions that were weighed by hand. ev: chances of white, cp: for white
+{const parts=[cut('const NAME={','\nconst named='),cut('const same=','\n// a position remembers'),cut('const FUN={','\nObject.assign(KIND'),cut('const chance=','\nfunction rate('),cut('const wins=','\n// end of the labels'),cut('const takes=','\n/* what a move is good for')].join('\n;');
+const label=(f,u,best,was,now,alt,more={})=>{const s=board(f+' - -'),m=read(s,u),b=E.make(s,m);
+return new Function('E','log','hist','lost',`const{legal,pseudo,make,inCheck,isW,sqName}=E,won=()=>null,other=c=>c=='w'?'b':'w',options=h=>legal(h.s),within=(v,a,b)=>Math.min(b,Math.max(a,v)),known=()=>false,merit=()=>lost.merit||'',rules=[],worth=p=>WORTH[p.toLowerCase()];${parts}\nfor(const h of hist)h.ev=chance(h.cp);hist[0].alt=chance(hist[0].alt);const own=v=>hist[0].s.turn=='w'?v:100-v;log[0].lost=log[0].uci==hist[0].best?0:Math.max(0,own(hist[0].ev)-own(hist[1].ev));return joke(0)`)(E,[{m,uci:u}],[{s,cp:was,best,alt},{s:b,cp:now}],more)};
+assert.equal(label('6k1/5ppp/8/8/8/8/5PPP/R5K1 w','a1b1','a1a8',9990,500,400),'crime');assert.equal(label('6k1/5ppp/8/8/8/8/5PPP/R5K1 w','a1a8','a1a8',9990,1e4,400),'');
+assert.equal(label('3rk3/8/8/8/8/8/3Q4/4K3 w','d2d7','d2d8',900,-500,300),'oops');assert.equal(label('3qk3/8/8/8/8/8/3Q4/4K3 w','d2d8','d2d8',0,0,-20),'');
+assert.equal(label('3qk3/8/8/8/8/8/8/3QK2R b','d8d2','d8d1',0,900,0),'oops');
+assert.equal(label('r3k3/pp6/8/8/8/8/PP3PPP/3QR1K1 w','d1d8','d1d8',600,600,200),'gem');
+assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','a1d1','a1d1',0,0,-400),'fbi');assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','a1d1','a1d1',0,0,-20),'');
+assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','h2h3','a1d1',60,-10,0),'what');assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','h2h3','a1d1',60,-10,0,{merit:'une raison'}),'');assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','h2h3','a1d1',60,50,0),'')}
+// the search that stands in for Stockfish: the same scale, mates included
+assert.deepEqual([E.gauge(mate).best,E.gauge(mate).lines[0].cp],['a1a8',9990]);{const g=E.gauge(fen('4k3/8/8/3q4/8/8/8/3RK3',''));assert.equal(g.best,'d1d5');assert.ok(g.lines[0].cp>300&&g.lines[1].cp<0)}
+// « Commentateur moqueur »: ten lines or more for each situation, short enough for the bubble, and never the same twice in a row
+{const{GIBES,gibe,log}=new Function(`const log=[],hist=Array(500).fill({}),setTimeout=()=>{},weighs=()=>false,ending=()=>0,offers=()=>false,inCheck=()=>false,takes=()=>false,refresh=()=>{};${cut('const GIBES={','\n// end of the gibes')}\n;return{GIBES,gibe,log}`)();
+for(const k of['gaffe','prise','echec','bon','banal']){const l=GIBES[k].split('|');assert.ok(new Set(l).size>9&&l.every(t=>t.length<=100),k)}
+for(let i=0,was='';i<400;i++){log.push({kind:['bad','top','ok','ok'][i%4]});const t=gibe(i);assert.notEqual(t,was);assert.equal(gibe(i),t);was=t}}
 console.log('ok');
