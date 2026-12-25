@@ -10,6 +10,15 @@ https://godshadoxv1.github.io/Rook/
 
 **[Installer Rook](https://godshadoxv1.github.io/Rook/installer/)** : Windows 10 ou 11, Mac à partir de macOS 13.1, anciens Mac Intel sous macOS 12. La page donne la marche à suivre.
 
+## Mods
+
+Sur ordinateur, l’onglet **Mods** change les règles (atomique, qui perd gagne, roi de la colline, trois échecs, brouillard, amazones, rangées mélangées), le décor (néon, vieux film, étincelles), ou tout le reste : « Écrire un mod » ouvre un exemple commenté qui marche, « Ouvrir un fichier » prend un `.js` ou un `.css`.
+
+- Un mod qui touche au jeu met l’Elo et la partie en ligne de côté. La partie habituelle attend qu’il soit coupé.
+- Stockfish ne connaît que les règles habituelles : avec d’autres, les bots jouent avec le moteur simple de la page.
+- Un mod a accès à toute la page, compte compris : n’ouvrir que ceux de personnes de confiance.
+- Un mod qui empêche Rook de s’ouvrir est coupé tout seul.
+
 ## Licences
 
 `stockfish.js` contient Stockfish 19 (version lite, non modifiée), sous GNU GPL version 3 : voir `stockfish-licence.txt`.
