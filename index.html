@@ -813,10 +813,12 @@ const MODS=[
     for(let i=0;i<64;i++){const el=g.square(i),dark=!all&&!seen.has(i);el.classList.toggle('fog',dark);g.men[h.at[i]]?.el.classList.toggle('fogged',dark);
       if(dark){el.was='';el.setAttribute('aria-label',g.sqName(i)+', dans le brouillard')}}
     g.men.forEach((p,id)=>{if(!h.at.includes(id))p.el.classList.remove('fogged')})})}},
-{id:'quiperd',goal:true,name:'Qui perd gagne',text:'Prendre est obligatoire, le roi est une pièce comme une autre. Le premier qui n’a plus rien à jouer gagne.',run(rook){rook.rules(R=>({
-  startState:()=>({...R.startState(),cr:''}),inCheck:()=>false,evalB:b=>-R.evalB(b),
+{id:'quiperd',goal:true,name:'Qui perd gagne',text:'Le premier qui n’a plus de pièces, ou plus de coup, gagne. Prendre est obligatoire, le roi est une pièce comme une autre, et un pion peut devenir roi.',run(rook){rook.rules(R=>{
+  R.VAL.k=300; // nothing sacred about it here
+  return{
+  startState:()=>({...R.startState(),cr:''}),inCheck:()=>false,evalB:b=>-R.evalB(b),becomes:'qnrbk',
   legal(s){const all=R.pseudo(s),l=all.filter(m=>s.b[m.t]||s.b[m.f].toLowerCase()=='p'&&m.t===s.ep);return l.length?l:all},
-  over:s=>R.pseudo(s).length?R.over(s):{win:s.turn,title:'Plus rien à jouer',how:' en n’ayant plus rien à jouer'}}))}},
+  over:s=>R.pseudo(s).length?R.over(s):{win:s.turn,...s.b.some(p=>p&&R.isW(p)==(s.turn=='w'))?{title:'Plus un coup',how:' en n’ayant plus de coup à jouer'}:{title:'Plus une pièce',how:' en ayant tout perdu'}}}})}},
 {id:'bilan',look:true,name:'Bilan absurde',text:'Après la partie, les coups marquants reçoivent une étiquette : Brillant, Super gaffe, Crime de guerre, Enquête du FBI ou C’est quoi ça ??',run(){}},
 {id:'commentateur',look:true,name:'Commentateur moqueur',text:'Hulotte, la coach, commente chaque coup. Personne ne lui a rien demandé.',run(){}}];
 // end of the mods
@@ -922,6 +924,7 @@ function make(s,m){
 const kingSq=(b,w)=>b.indexOf(w?'K':'k');
 let inCheck=s=>attacked(s.b,kingSq(s.b,s.turn=='w'),s.turn!='w');
 let legal=s=>pseudo(s).filter(m=>{const n=make(s,m);return!attacked(n.b,kingSq(n.b,s.turn=='w'),s.turn!='w')});
+let becomes='qnrb'; // what a pawn can turn into
 let over=()=>null; // a mod can end the game its own way: {win: 'w', 'b' or nothing, title, how}
 
 function evalB(b){
@@ -935,30 +938,32 @@ function evalB(b){
 function search(s,d,a,bt,ply,deep){ // deep: at the end, the men that hang are taken first
   const e=over(s);if(e)return e.win?(e.win==s.turn?1e5-ply:ply-1e5):0;
   if(d==0)return deep?settle(s,a,bt,4,ply):(s.turn=='w'?1:-1)*evalB(s.b);
-  const ms=legal(s);
+  const ms=every(s);
   if(!ms.length)return inCheck(s)?-1e5+ply:0;
   ms.sort((x,y)=>(VAL[(s.b[y.t]||'k').toLowerCase()]||0)-(VAL[(s.b[x.t]||'k').toLowerCase()]||0));
   for(const m of ms){const v=-search(make(s,m),d-1,-bt,-a,ply+1,deep);if(v>=bt)return v;if(v>a)a=v}
   return a;
 }
 function settle(s,a,bt,d,ply){
-  const e=over(s),ms=e?[]:legal(s),v=(s.turn=='w'?1:-1)*evalB(s.b);if(e||!ms.length)return search(s,1,a,bt,ply);
+  const e=over(s),ms=e?[]:every(s),v=(s.turn=='w'?1:-1)*evalB(s.b);if(e||!ms.length)return search(s,1,a,bt,ply);
   const l=ms.filter(m=>s.b[m.t]);if(!d||!l.length)return v;
   if(l.length<ms.length){if(v>=bt)return v;if(v>a)a=v} // nobody has to take, unless there is nothing else to play
   l.sort((x,y)=>VAL[s.b[y.t].toLowerCase()]-VAL[s.b[x.t].toLowerCase()]);
   for(const m of l){const v=-settle(make(s,m),-bt,-a,d-1,ply+1);if(v>=bt)return v;if(v>a)a=v}
   return a;
 }
+// legal() only knows the queen: where a pawn may become more than usual, the computer looks at each of them
+const every=s=>becomes=='qnrb'?legal(s):legal(s).flatMap(m=>s.b[m.f].toLowerCase()=='p'&&(m.t>>3)%7==0?[...becomes].map(p=>({...m,p})):[m]);
 // what a position is worth, told as Stockfish does: the best move, and the score of the best two for the side to move
 function gauge(s){
   let best=null,one=-Infinity,two=-Infinity;const cp=v=>Math.abs(v)>9e4?Math.sign(v)*(1e4-10*Math.ceil((1e5-Math.abs(v))/2)):v;
-  for(const m of legal(s)){const v=-search(make(s,m),1,-Infinity,-two,1,true);if(!best||v>one){two=one;one=v;best=m}else if(v>two)two=v}
-  return best&&{best:sqName(best.f)+sqName(best.t)+(s.b[best.f].toLowerCase()=='p'&&(best.t>>3)%7==0?'q':''),lines:[one,two].filter(isFinite).map(v=>({cp:cp(v)}))};
+  for(const m of every(s)){const v=-search(make(s,m),1,-Infinity,-two,1,true);if(!best||v>one){two=one;one=v;best=m}else if(v>two)two=v}
+  return best&&{best:sqName(best.f)+sqName(best.t)+(s.b[best.f].toLowerCase()=='p'&&(best.t>>3)%7==0?best.p||'q':''),lines:[one,two].filter(isFinite).map(v=>({cp:cp(v)}))};
 }
 function bestMove(s,d){
   // a move worse than best - luck cannot win even with the random bonus, so its search may stop early
   let best=null,bv=-Infinity;const luck=d==1?60:8;
-  for(const m of legal(s)){const v=-search(make(s,m),d-1,-Infinity,luck-bv,1)+Math.random()*luck;if(!best||v>bv){bv=v;best=m}}
+  for(const m of every(s)){const v=-search(make(s,m),d-1,-Infinity,luck-bv,1)+Math.random()*luck;if(!best||v>bv){bv=v;best=m}}
   return best;
 }
 
@@ -975,10 +980,10 @@ function san(s,m){
 }
 // each one is given what the ones before it left, and gives back what it replaces
 for(const rule of rules){
-  ({startState=startState,make=make,legal=legal,pseudo=pseudo,attacked=attacked,inCheck=inCheck,over=over,evalB=evalB}=rule({startState,make,legal,pseudo,attacked,inCheck,over,evalB,kingSq,isW,at,sqName,GO,KN,KG,DI,OR,VAL,FR})||{});chart()}
-return{startState,make,legal,pseudo,inCheck,over,kingSq,bestMove,gauge,san,isW,sqName};
+  ({startState=startState,make=make,legal=legal,pseudo=pseudo,attacked=attacked,inCheck=inCheck,over=over,evalB=evalB,becomes=becomes}=rule({startState,make,legal,pseudo,attacked,inCheck,over,evalB,kingSq,isW,at,sqName,GO,KN,KG,DI,OR,VAL,FR})||{});chart()}
+return{startState,make,legal,pseudo,inCheck,over,kingSq,bestMove,gauge,san,isW,sqName,becomes};
 }
-const{startState,make,legal,pseudo,inCheck,over:won,kingSq,bestMove,gauge,san,isW,sqName}=engine(rules);
+const{startState,make,legal,pseudo,inCheck,over:won,kingSq,bestMove,gauge,san,isW,sqName,becomes}=engine(rules);
 
 /* ---------- the men. Drawn by people, under free licences: who and which, in dessins-licences.txt ---------- */
 const MEN={
@@ -1358,6 +1363,7 @@ let tour=false,game={mode:'ai',lvl:6,clock:'0'},hist=[first()],log=[],old=null,s
 const solo=()=>game.mode=='ai',online=()=>game.mode=='net',versus=()=>game.mode!='2p',foe=()=>game.o?.name||(solo()?bot().name:'Adversaire'),bot=()=>BOTS[game.lvl],me=()=>flip?'b':'w';
 const cur=()=>hist[hist.length-1],view=()=>hist[look??hist.length-1];
 const options=(h=cur())=>h.ms??=legal(h.s); // asked for many times per position
+const must=()=>has('quiperd')&&options().length>0&&options().every(m=>takes(cur().s,m)); // a rule asks to take, and there is something to take
 let ex=null,kept=null; // the exercise on the board, and the game that waits under it
 let tab=0; // the tab that is lit: the board belongs to the first two
 let bench=null; // the game of « Jouer » and the one of « S’entraîner » live side by side: the one that is not on the board waits here
@@ -1416,7 +1422,7 @@ function tell(){
 setInterval(()=>{
   if(!ticking())return;
   const c=cur().s.turn;tell();if(rest(c)||online()&&c!=me()&&performance.now()-since-left[c]<5000)return; // online, each side stops its own clock; the other one only when nothing comes
-  bank();const last=cur().s.b.filter(p=>p&&isW(p)==(c=='b')).length<2; // a lone king cannot win, even on time
+  bank();const last=!has('quiperd')&&cur().s.b.filter(p=>p&&isW(p)==(c=='b')).length<2; // a lone king cannot win, even on time
   gone=last?{why:'vide'}:{win:other(c),why:'temps'};if(drag)letGo();sel=-1;arrange();think();refresh();snap();over();if(online())net.say();
 },100);
 
@@ -1491,7 +1497,7 @@ function refresh(){
     swap(plus,lead>0?'+'+lead:'');
   }
   tell();
-  const turn=ex?ex.title:e?e.title||TITLE[e.why]||'Partie finie':online()&&!game.peer?game.host?'Code '+game.code:net.note||'Connexion…':busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':online()&&cur().s.turn!=me()?'À l’adversaire':versus()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
+  const turn=ex?ex.title:e?e.title||TITLE[e.why]||'Partie finie':online()&&!game.peer?game.host?'Code '+game.code:net.note||'Connexion…':busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':online()&&cur().s.turn!=me()?'À l’adversaire':must()?`Prise obligatoire${versus()?'':cur().s.turn=='w'?' aux blancs':' aux noirs'}`:versus()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
   swap($('title'),turn,6);swap($('status'),e?verdict(e):turn);
   const n=look??log.length,box=$('moves'),opening=!box.cells;
   if(opening){box.cells=[];box.append(box.none=Object.assign(document.createElement('li'),{className:'none',textContent:'Glissez une pièce, ou touchez-la puis touchez sa case. Pendant que l’adversaire réfléchit, le coup suivant se prépare de la même façon.'}))}
@@ -1545,8 +1551,8 @@ function choose(m,lead,z){
   unchoose();sel=-1;hint=null;refresh();
   const x=flip?7-(m.t&7):m.t&7,y=flip?7-(m.t>>3):m.t>>3,w=cur().s.turn=='w',el=$('choose');
   lead.to(m.t&7,m.t>>3,{z,r:.42});
-  el.innerHTML=[...'qnrb'].map(k=>`<button type="button" class="gel" data-p="${k}" aria-label="${NAME[k]}">${portrait(k,w)}</button>`).join('');
-  el.style.cssText=`left:${within(x-1.5,0,4)*12.5}%;${y?'bottom':'top'}:14%`;el.hidden=false;asked=m;
+  el.innerHTML=[...becomes].map(k=>`<button type="button" class="gel" data-p="${k}" aria-label="${NAME[k]}">${portrait(k,w)}</button>`).join('');
+  el.style.cssText=`width:${becomes.length*12.5}%;left:${within(x-(becomes.length-1)/2,0,8-becomes.length)*12.5}%;${y?'bottom':'top'}:14%`;el.hidden=false;asked=m;
   if(!calm.matches)el.animate({opacity:[0,1],transform:[`translateY(${y?24:-24}px) scale(.8)`,'none']},{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
   if(keys)el.firstChild.focus();
 }
@@ -2319,6 +2325,7 @@ for(const t of['pointercancel','lostpointercapture'])layer.addEventListener(t,e=
 // refused only because of a check: point at the king
 function nope(f,t){
   const{s}=cur();
+  if(human()&&must())return options().forEach(m=>sqs[flip?63-m.f:m.f].animate({backgroundColor:['#f0b42900','#f0b429d9','#f0b42900']},{duration:900})); // or because something has to be taken: point at who can
   if(human()&&t>=0&&pseudo(s).some(m=>m.f==f&&m.t==t)){const k=kingSq(s.b,s.turn=='w');sqs[flip?63-k:k].animate({backgroundColor:['#f2261c00','#f2261cd9','#f2261c00']},{duration:620})}
 }
 
@@ -2403,7 +2410,7 @@ const MINE={k:'mon roi',q:'ma dame',r:'ma tour',b:'mon fou',n:'mon cavalier',p:'
 // what there is to say about the move that the bot has just played, the most striking thing first
 function mood(){
   const j=log.length-1,{m}=log[j],s=hist[j].s,n=cur().s,u=log[j-1],got=takes(s,m),lost=u&&takes(hist[j-1].s,u.m),k=s.b[m.f].toLowerCase(),w=s.turn=='w',name=opening();
-  const lead=n.b.reduce((t,p)=>t+(p?WORTH[p.toLowerCase()]*(isW(p)==w?1:-1):0),0),few=n.b.filter(p=>p&&!'kKpP'.includes(p)).length<5;
+  const lead=(has('quiperd')?-1:1)*n.b.reduce((t,p)=>t+(p?WORTH[p.toLowerCase()]*(isW(p)==w?1:-1):0),0),few=n.b.filter(p=>p&&!'kKpP'.includes(p)).length<5;
   const what=inCheck(n)?'echec':m.p?'promo':k=='k'&&Math.abs(m.t-m.f)==2?'roque':got?lost&&u.m.t==m.t?'echange':'prise':lost&&WORTH[lost.toLowerCase()]>2?'aie':inCheck(s)?'pare':judged()&&'bad err'.includes(u?.kind||'-')?'gaffe':judged()&&'top great'.includes(u?.kind||'-')?'bravo':name&&name!=chat.book&&j>2?'livre':Math.random()<.5?lead>4?'mene':lead<-4?'perd':few?'finale':'calme':'calme';
   if(what=='livre')chat.book=name;
   return[what,{m:MINE[k],p:what=='aie'?THE[lost.toLowerCase()]:got?THE[got.toLowerCase()]:'',c:sqName(m.t),o:name}]}
@@ -2715,6 +2722,7 @@ rook.rules(R => {
   //   make(s, m)     la position après un coup, sans changer s
   //   over(s)        null, ou {win: 'w' | 'b', title, how} pour finir la partie
   //   evalB(b)       qui est mieux, pour l'ordinateur (+ pour les blancs)
+  //   becomes        ce qu'un pion peut devenir, 'qnrb' d'habitude
   // R.make, R.legal... sont ceux d'avant. Case 0 = a8, case 63 = h1.
   // Majuscules : pièces blanches. Minuscules : noires. '' : case vide.
   return {};
@@ -3223,7 +3231,7 @@ function revive(d){ // the globals of a game, from what was saved of it
     if(typeof d.gone=='string')d.gone={win:other(d.gone),why:'abandon'}}
   if(rules.length)game.fen||=fen(startState()); // it may be drawn at random: this one is kept
   if(game.fen)hist=[first(board(game.fen))];left=full();since=performance.now();flip=!!d.flip;turn.set(flip?Math.PI:0);
-  for(const[f,t,p]of Array.isArray(d.h)?d.h:[]){const m=!ending()&&options().find(m=>m.f==f&&m.t==t);if(!m)break;add(p&&'qrbn'.includes(p)?{...m,p}:m)}
+  for(const[f,t,p]of Array.isArray(d.h)?d.h:[]){const m=!ending()&&options().find(m=>m.f==f&&m.t==t);if(!m)break;add(p&&becomes.includes(p)?{...m,p}:m)}
   if(timed()&&d.left?.w>=0&&d.left.b>=0)left={w:d.left.w,b:d.left.b};
   if(online()&&timed()&&log.length&&d.at)left[cur().s.turn]=Math.max(0,left[cur().s.turn]-Math.max(0,Date.now()-d.at)); // the other one went on waiting
   if(log.length&&TITLE[d.gone?.why])gone=d.gone;
