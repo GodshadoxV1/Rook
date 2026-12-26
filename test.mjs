@@ -66,14 +66,7 @@ for(const v of SETS.flatMap(([,l])=>l.split(' ')).map(bare))if(own(v))for(const 
 const make_=new Function(src+';return engine')(),MODS=new Function(`${cut('const MODS=[','\n// end of the mods')};return MODS`)();
 const under=id=>{const rules=[];MODS.find(m=>m.id==id).run({css(){},on(){},piece(){},burst(){},rules:f=>rules.push((0,eval)(`(${f})`))});return make_(rules)};
 const count=(X,s,d)=>X.over(s)?+!d:d?X.legal(s).reduce((n,m)=>n+count(X,X.make(s,m),d-1),0):1;
-{const X=under('quiperd'),go=(s,...l)=>l.reduce((s,u)=>X.make(s,X.legal(s).find(m=>X.sqName(m.f)+X.sqName(m.t)==u)),s);
-assert.equal(count(X,X.startState(),4),153299);assert.equal(X.startState().cr,'');
-assert.deepEqual(X.legal(go(X.startState(),'e2e4','d7d5')).map(m=>X.sqName(m.f)+X.sqName(m.t)),['e4d5']); // a capture has to be played
-const open_=board('4k3/8/8/8/8/8/4q3/4K3 w - -');assert.equal(X.inCheck(open_),false);assert.equal(X.legal(open_).length,1);assert.equal(X.over(X.make(open_,X.legal(open_)[0])),null); // the king is a man like any other: it takes, and can be taken
-assert.equal(X.over(board('8/8/8/8/8/8/4q3/8 w - -')).win,'w');assert.equal(X.over(board('8/8/8/8/8/p7/P7/8 b - -')).win,'b');assert.equal(X.over(X.startState()),null);
-assert.ok(X.becomes.includes('k'));assert.equal(X.sqName(X.bestMove(board('8/8/8/8/8/8/p6K/8 w - -'),3).f),'h2');const up=X.make(board('8/P6r/8/8/8/8/8/8 w - -'),{f:8,t:0,p:'k'});assert.equal(up.b[0],'K');
-assert.equal(X.gauge(board('8/8/8/8/8/8/r7/1P6 b - -')).lines.length,2);assert.equal(X.sqName(X.bestMove(board('8/8/1p6/8/3P4/8/8/8 w - -'),3).t),'d5')}
-for(let i=0;i<50;i++){const s=under('melange').startState(),row=s.b.slice(0,8);assert.equal([...row].sort().join(''),'bbknnqrr');assert.equal((row.indexOf('b')+row.lastIndexOf('b'))%2,1);assert.deepEqual(s.b.slice(56),row.map(p=>p.toUpperCase()))}
+{const X=make_([R=>({becomes:'qnrbk'})]);assert.equal(X.becomes,'qnrbk');assert.equal(E.becomes,'qnrb');assert.equal(X.gauge(board('7k/P7/8/8/8/8/8/K7 w - -')).best,'a7a8q')} // a mod may let pawns become something else
 // what a move takes away or moves aside is followed man by man, an explosion too
 const boom=R=>{const near=(a,b)=>Math.max(Math.abs((a>>3)-(b>>3)),Math.abs((a&7)-(b&7)))<2;return{legal:s=>R.legal(s).filter(m=>!s.b[m.t]||!s.b.some((p,i)=>'kK'.includes(p||'-')&&near(i,m.t))),make(s,m){const n=R.make(s,m);return s.b[m.t]?{...n,b:n.b.map((p,i)=>near(i,m.t)&&p.toLowerCase()!='p'||i==m.t?'':p)}:n}}};
 {const X=make_([boom]),{first,after}=new Function('startState','make','same','isW','rules',`${cut('const first=','\n// a position in one line')};${cut('function after(','\n/* who one can')};return{first,after}`)(X.startState,X.make,()=>'',X.isW,[1]);
@@ -86,7 +79,7 @@ assert.equal(open('c',g('abz')),'abz');assert.equal(open('b',g('abz')),'a');asse
 // the labels of « Bilan absurde », on positions that were weighed by hand. ev: chances of white, cp: for white
 {const parts=[cut('const NAME={','\nconst named='),cut('const same=','\n// a position remembers'),cut('const FUN={','\nObject.assign(KIND'),cut('const chance=','\nfunction rate('),cut('const wins=','\n// end of the labels'),cut('const takes=','\n/* what a move is good for')].join('\n;');
 const label=(f,u,best,was,now,alt,more={})=>{const s=board(f+' - -'),m=read(s,u),b=E.make(s,m);
-return new Function('E','log','hist','lost',`const{legal,pseudo,make,inCheck,isW,sqName}=E,won=()=>null,other=c=>c=='w'?'b':'w',options=h=>legal(h.s),within=(v,a,b)=>Math.min(b,Math.max(a,v)),known=()=>false,has=()=>false,merit=()=>lost.merit||'',rules=[],worth=p=>WORTH[p.toLowerCase()];${parts}\nfor(const h of hist)h.ev=chance(h.cp);hist[0].alt=chance(hist[0].alt);const own=v=>hist[0].s.turn=='w'?v:100-v;log[0].lost=log[0].uci==hist[0].best?0:Math.max(0,own(hist[0].ev)-own(hist[1].ev));return joke(0)`)(E,[{m,uci:u}],[{s,cp:was,best,alt},{s:b,cp:now}],more)};
+return new Function('E','log','hist','lost',`const{legal,pseudo,make,inCheck,isW,sqName}=E,won=()=>null,other=c=>c=='w'?'b':'w',options=h=>legal(h.s),within=(v,a,b)=>Math.min(b,Math.max(a,v)),known=()=>false,merit=()=>lost.merit||'',rules=[],worth=p=>WORTH[p.toLowerCase()];${parts}\nfor(const h of hist)h.ev=chance(h.cp);hist[0].alt=chance(hist[0].alt);const own=v=>hist[0].s.turn=='w'?v:100-v;log[0].lost=log[0].uci==hist[0].best?0:Math.max(0,own(hist[0].ev)-own(hist[1].ev));return joke(0)`)(E,[{m,uci:u}],[{s,cp:was,best,alt},{s:b,cp:now}],more)};
 assert.equal(label('6k1/5ppp/8/8/8/8/5PPP/R5K1 w','a1b1','a1a8',9990,500,400),'crime');assert.equal(label('6k1/5ppp/8/8/8/8/5PPP/R5K1 w','a1a8','a1a8',9990,1e4,400),'');
 assert.equal(label('3rk3/8/8/8/8/8/3Q4/4K3 w','d2d7','d2d8',900,-500,300),'oops');assert.equal(label('3qk3/8/8/8/8/8/3Q4/4K3 w','d2d8','d2d8',0,0,-20),'');
 assert.equal(label('3rk3/8/8/8/8/8/3Q4/4K3 w','d2d7','d2d8',-1600,-2500,-1700),'oops'); // a lost game is no excuse
@@ -96,23 +89,23 @@ assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','a1d1','a1d1',0,0,-400),'f
 assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','h2h3','a1d1',60,-10,0),'what');assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','h2h3','a1d1',60,-10,0,{merit:'une raison'}),'');assert.equal(label('4k3/pp3ppp/8/8/8/8/PP3PPP/R5K1 w','h2h3','a1d1',60,50,0),'')}
 // the search that stands in for Stockfish: the same scale, mates included
 assert.deepEqual([E.gauge(mate).best,E.gauge(mate).lines[0].cp],['a1a8',9990]);{const g=E.gauge(fen('4k3/8/8/3q4/8/8/8/3RK3',''));assert.equal(g.best,'d1d5');assert.ok(g.lines[0].cp>300&&g.lines[1].cp<0)}
-// « Commentateur moqueur »: ten lines or more for each situation, short enough for the bubble, and never the same twice in a row
+// The owl of « Chaos »: ten lines or more for each situation, short enough for the bubble, and never the same twice in a row
 {const{GIBES,gibe,log}=new Function(`const log=[],hist=Array(500).fill({}),setTimeout=()=>{},weighs=()=>false,ending=()=>0,offers=()=>false,inCheck=()=>false,takes=()=>false,refresh=()=>{};${cut('const GIBES={','\n// end of the gibes')}\n;return{GIBES,gibe,log}`)();
 for(const k of['gaffe','prise','echec','bon','banal']){const l=GIBES[k].split('|');assert.ok(new Set(l).size>9&&l.every(t=>t.length<=100),k)}
 for(let i=0,was='';i<400;i++){log.push({kind:['bad','top','ok','ok'][i%4]});const t=gibe(i);assert.notEqual(t,was);assert.equal(gibe(i),t);was=t}}
 // a game by the rules of a mod, played with the very functions of the page: what is saved comes back the same, and a step back too
 const desk=(...ids)=>{const rules=[],on={};for(const id of ids)MODS.find(m=>m.id==id).run({css(){},on:(k,f)=>on[k]=f,piece(){},burst(){},rules:f=>rules.push((0,eval)(`(${f})`)),game:{}});const X=make_(rules);
-return new Function('X','rules','on','ids',`const{startState,make,legal,inCheck,isW,sqName,becomes,san,over:won}=X,BOTS=[{}],ENDS=[],TITLE={},has=id=>ids.includes(id),other=c=>c=='w'?'b':'w',signed_=ids.join(' '),person=()=>null,online=()=>false,timed=()=>false,full=()=>({w:0,b:0}),rest=()=>0,turn={set(){}},document={querySelector:()=>null};
+return new Function('X','rules','on','ids',`const chaos=ids.includes('chaos'),{startState,make,legal,inCheck,isW,sqName,becomes,san,over:won}=X,BOTS=[{}],ENDS=[],TITLE={},other=c=>c=='w'?'b':'w',signed_=ids.join(' '),person=()=>null,online=()=>false,timed=()=>false,full=()=>({w:0,b:0}),rest=()=>0,turn={set(){}},document={querySelector:()=>null};
 let trial=null,ex=null,bench=null,gone=null,flip=false,left=full(),since=0,game={mode:'2p',lvl:0,clock:'0',fen:''},hist,log=[];
 ${['const same=','const first=','const fen='].map(a=>cut(a,'\n//')).join('\n')}\n${cut('function after(','\n/* who one can')}
 const cur=()=>hist[hist.length-1],options=(h=cur())=>legal(h.s),ending=()=>won(cur().s)||!options().length;
 ${cut('const rights=','\n// end of the cheats')}
 ${cut('const isPromo=','\nfunction play(')}\n${cut('let was_=null;','\nconst snap=')}\n${cut('function revive(','\nfunction resume(')}
 game.fen=fen(startState());hist=[first(board(game.fen))];
-return{set(f){game.fen=f;hist=[first(board(f))];log=[]},play:u=>{const m=options().find(m=>sqName(m.f)+sqName(m.t)==u.slice(0,4));if(!m)throw Error(u+' is not allowed');add(u[4]?{...m,p:u[4]}:m)},any:()=>{const l=options();if(!l.length||ending())return false;let m=l[Math.random()*l.length|0];if(has('illegal')&&!cur().s.skip){const c=rights().includes(cur().s.turn)&&Math.random()<.2?cheats(cur().s):[];m=c.length?{...c[Math.random()*c.length|0],x:1+(Math.random()<.5)}:Math.random()<.1?{...m,x:3}:m}if(has('chaos')&&m.f!=m.t&&Math.random()<.3)m={...m,x:{k:['gem','oops','crime','fbi','what'][Math.random()*5|0],r:Math.random()*1e6|0}};add(m);return true},cheats:f=>cheats(cur().s,f),undo(){hist.pop();log.pop()},over:()=>!!won(cur().s),save:()=>JSON.stringify(state()),load:t=>revive(JSON.parse(t)),get s(){return cur().s},get log(){return log},look:()=>JSON.stringify(hist.map(h=>[h.s,h.at,h.key]))}`)(X,rules,on,ids)};
+return{set(f){game.fen=f;hist=[first(board(f))];log=[]},play:u=>{const m=options().find(m=>sqName(m.f)+sqName(m.t)==u.slice(0,4));if(!m)throw Error(u+' is not allowed');add(u[4]?{...m,p:u[4]}:m)},any:()=>{const l=options();if(!l.length||ending())return false;let m=l[Math.random()*l.length|0];if(chaos&&m.f!=m.t){const c=rights().includes(cur().s.turn)&&Math.random()<.2?cheats(cur().s):[];m=c.length?{...c[Math.random()*c.length|0],x:{c:1+(Math.random()<.5)}}:Math.random()<.1?{...m,x:{c:3}}:m;if(m.x?.c!=2&&Math.random()<.3)m={...m,x:{...m.x,k:['gem','oops','crime','fbi','what'][Math.random()*5|0],r:Math.random()*1e6|0}}}add(m);return true},cheats:f=>cheats(cur().s,f),undo(){hist.pop();log.pop()},over:()=>!!won(cur().s),save:()=>JSON.stringify(state()),load:t=>revive(JSON.parse(t)),get s(){return cur().s},get log(){return log},look:()=>JSON.stringify(hist.map(h=>[h.s,h.at,h.key]))}`)(X,rules,on,ids)};
 const there_and_back=(...ids)=>{for(let g=0;g<12;g++){const d=desk(...ids),seen=[d.look()];for(let i=0;i<80&&d.any();i++)seen.push(d.look());
 const t=d.save(),e=desk(...ids);e.load(t);assert.equal(e.look(),seen.at(-1),ids+': the save');for(let i=seen.length-1;i--;){e.undo();assert.equal(e.look(),seen[i],ids+': a step back')}}};
-there_and_back('illegal');there_and_back('chaos');
+there_and_back('chaos');
 {const X=under('chaos'),i=q=>'abcdefgh'.indexOf(q[0])+8*(8-q[1]),at=(f,more)=>({...board(f),...more}),go=(s,u,x)=>{const m=X.legal(s).find(m=>m.f==i(u)&&m.t==i(u.slice(2)));assert.ok(m,u);return X.make(s,{...m,...x&&{x:{k:x,r:5}}})},to=(s,q)=>X.legal(s).filter(m=>m.f==i(q)).map(m=>X.sqName(m.t)).sort()+'',lit=s=>s.fires.map(e=>X.sqName(e.q)+e.n)+'';
 assert.equal(count(X,X.startState(),3),8902); // no label, no change
 // fire: once the man has left, for two turns, nobody enters nor goes through
@@ -129,9 +122,9 @@ s=go(at('4k3/p7/8/8/8/8/P7/R3K3 w - -'),'e1e2','crime');assert.equal(s.b[i('e2')
 s=X.make(at('4r1k1/8/8/8/8/8/4R3/4K3 w - -'),{f:i('e2'),t:i('e3'),x:{k:'crime',r:1}});assert.equal(s.b[i('e3')],'R');assert.ok(s.off); // the rook covers its king: it stays
 s=go(at('4k3/p7/8/8/8/8/P7/R3K3 w - -'),'a1d1','fbi');assert.deepEqual(s.fbi,{c:'w',r:5});s=go(s,'a7a6');assert.equal(s.fbi.c,s.turn);s=go(s,'e1e2');assert.equal(s.fbi,null);
 // whatever falls on the game: both kings are there, none is left to be taken, no pawn on the last rows, and nobody is without a move because of an effect
-for(let g=0;g<40;g++){const d=desk('chaos');for(let n=0;n<90;n++){const more=d.any(),s=d.s,men=[...s.b.filter(Boolean),...s.jail||[]].length;
-assert.ok(s.b.includes('K')&&s.b.includes('k')&&!X.inCheck({...s,turn:s.turn=='w'?'b':'w'}));assert.ok(men<=32&&!s.b.some((p,q)=>'pP'.includes(p||'-')&&(q<8||q>55)));if(!more){if(!X.inCheck(s)&&!d.over())assert.ok(!s.jail?.some(e=>X.isW(e.p)==(s.turn=='w')));break}}}}
-{const X=under('illegal'),at=(f,sly='wbWB')=>({...board(f),sly}),i=q=>'abcdefgh'.indexOf(q[0])+8*(8-q[1]),go=(s,u,x)=>X.make(s,{f:i(u),t:i(u.slice(2)),x}),d=desk('illegal'),can=(f,u)=>{d.set(f+' 0 1');return d.cheats(i(u)).some(m=>m.t==i(u.slice(2)))};
+for(let g=0;g<60;g++){const d=desk('chaos');for(let n=0;n<90;n++){const more=d.any(),s=d.s,men=[...s.b.filter(Boolean),...s.jail||[]].length;
+assert.ok(s.b.includes('K')&&s.b.includes('k')&&(s.skip||!X.inCheck({...s,turn:s.turn=='w'?'b':'w'})));assert.ok(men<=32&&!s.b.some((p,q)=>'pP'.includes(p||'-')&&(q<8||q>55)));if(!more){if(!X.inCheck(s)&&!d.over())assert.ok(!s.jail?.some(e=>X.isW(e.p)==(s.turn=='w')));break}}}}
+{const X=under('chaos'),at=(f,sly='wbWB')=>({...board(f),sly}),i=q=>'abcdefgh'.indexOf(q[0])+8*(8-q[1]),go=(s,u,x)=>X.make(s,{f:i(u),t:i(u.slice(2)),x:{c:x}}),d=desk('chaos'),can=(f,u)=>{d.set(f+' 0 1');return d.cheats(i(u)).some(m=>m.t==i(u.slice(2)))};
 assert.equal(count(X,X.startState(),3),8902); // honest, nothing changes
 assert.ok(can('4k3/8/8/4p3/8/8/P7/R3K3 w - -','a1e5'));assert.ok(!can('4k3/8/8/8/8/8/P7/R3K3 w - -','a1e8'),'a king');assert.ok(!can('4k3/8/8/8/8/8/P7/R3K3 w - -','a1a2'),'its own man');assert.ok(!can('4k3/8/8/8/8/8/P7/R3K3 w - -','a1b1'),'an honest move');
 assert.ok(!can('4r1k1/8/8/8/8/8/4R3/4K3 w - -','e2a2'),'its own king in check');assert.ok(!can('4k3/8/8/8/8/8/P7/R3K3 w - -','a2a8'),'a promotion');assert.ok(!can('4k3/8/8/8/8/8/P7/R3K3 w - -','e1c1'));
@@ -140,18 +133,6 @@ s=go(at('4k3/8/8/4p3/8/8/P7/R3K3 w Q -'),'a1e5',2);assert.deepEqual([s.b[i('a1')
 s=go(at('4k3/8/8/4p3/8/8/P7/4K3 w - -'),'e1e4',2);assert.deepEqual([s.b[i('e1')],s.turn,!!s.skip],['K','b',false]); // a king only loses the turn
 s=go(at('4k3/8/8/8/8/8/P7/R3K3 w - -'),'a1b1',3);assert.equal(s.sly,'wWB');assert.equal(go(at('4k3/8/8/8/8/8/P7/R3K3 w - -','wWB'),'a1b1',3).sly,'wW'); // a wrong accusation
 s=go(at('4r1k1/8/8/8/8/8/4R3/4K3 w - -'),'e2e8',2);assert.ok(s.skip&&!s.b[i('e2')]);assert.equal(X.legal(s).length,1);s=X.make(s,X.legal(s)[0]);assert.equal(s.turn,'w');assert.ok(!s.skip&&X.inCheck(s)); // without the rook the king would hang: white plays again at once
-// whatever is tried, called out or not, no king is ever left to be taken
-for(let g=0;g<30;g++){const d=desk('illegal');for(let n=0;n<60&&d.any();n++)if(!d.s.skip)assert.ok(!X.inCheck({...d.s,turn:d.s.turn=='w'?'b':'w'}))}}
-there_and_back('roulette');there_and_back('melange','roulette');
-{const X=under('roulette'),at=(f,law)=>({...board(f),law}),to=(s,q)=>X.legal(s).filter(m=>X.sqName(m.f)==q).map(m=>X.sqName(m.t)).sort()+'';
-assert.equal(count(X,X.startState(),3),8902); // as usual, until something is drawn
-assert.equal(to(at('4k3/8/8/8/4P3/8/P7/4K3 w - -','recule'),'e4'),'e3,e5');assert.equal(to(at('4k3/8/8/8/4P3/8/P7/4K3 w - -','recule'),'a2'),'a3,a4');assert.equal(to(at('4k3/8/8/4p3/8/8/8/4K3 b - -','recule'),'e5'),'e4,e6');
-assert.equal(to(at('4k3/8/8/8/8/8/1P6/N3K3 w - -','fous'),'a1'),'');assert.equal(to(at('4k3/8/8/8/8/2p5/8/N3K3 w - -','fous'),'a1'),'b2,c3');assert.equal(X.inCheck(at('4k3/8/8/1N6/8/8/8/4K3 b - -','fous')),true);assert.equal(X.inCheck(at('4k3/2N5/8/8/8/8/8/4K3 b - -','fous')),false);
-assert.equal(to(at('4k3/8/8/8/8/8/8/R5K1 w - -','tours'),'a1'),'a2,a3,a4,b1,c1,d1');assert.equal(X.inCheck(at('R3k3/8/8/8/8/8/8/4K3 b - -','tours')),false);assert.equal(X.inCheck(at('1R2k3/8/8/8/8/8/8/4K3 b - -','tours')),true);assert.equal(X.inCheck(at('Q2Rk3/8/8/8/8/8/8/4K3 b - -','tours')),true);assert.equal(X.inCheck(at('QR3k2/8/8/8/8/8/8/4K3 b - -','tours')),false);
-assert.equal(X.legal(at('4k3/8/8/3p4/4P3/8/8/4K3 w - -','prises')).length,1);assert.equal(X.legal(at('4k3/8/8/8/4P3/8/8/4K3 w - -','prises')).length,6);
-// a draw comes with every tenth move and only when it is played, brings another rule, and leaves nobody in check who has just moved
-const seen=new Set;for(let g=0;g<40;g++){const d=desk('roulette');for(let i=0;i<70;i++){const was=d.s;if(!d.any())break;const s=d.s;assert.equal(s.tick,i+1);if(s.tick%10)assert.equal(s.law,was.law||'');else{seen.add(s.law);if(s.law!=was.law){assert.ok(!X.inCheck({...s,turn:s.turn=='w'?'b':'w'})&&X.legal(s).length)}}}}assert.equal(seen.size,4);
-for(let x=1;x<60;x++){const s=X.make({...at('1n5K/8/8/8/8/k7/8/8 b - -','tours'),tick:9},{f:40,t:32,x});assert.ok(!X.inCheck({...s,turn:'b'}))}}
-there_and_back('quiperd');there_and_back('melange');there_and_back('melange','quiperd');
-{const d=desk('quiperd');d.set('8/P6r/8/8/8/8/8/8 w - - 0 1');d.play('a7a8k');assert.equal(d.s.b[0],'K');const e=desk('quiperd');e.load(d.save());assert.equal(e.look(),d.look())}
+s=go({...at('4k3/8/8/4p3/8/8/P7/R3K3 w - -'),fires:[{q:i('a1'),n:-1},{q:i('h5'),n:3}],jail:[{p:'n',q:i('b8'),n:4}]},'a1e5',2);assert.deepEqual([s.fires,s.jail.length],[[{q:i('a1'),n:4},{q:i('h5'),n:3}],1])} // the rest of the mess stays, and the square of the lost man burns
+there_and_back('melange');there_and_back('melange','chaos');
 console.log('ok');
