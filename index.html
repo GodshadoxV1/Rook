@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#24272e" media="(prefers-color-scheme:dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="claude:search" content="Rook est un jeu d’échecs original en cinq pages : Jouer, S’entraîner, Profil, Règles, et Mods sur ordinateur. Des mods prêts (bilan absurde, commentateur moqueur, qui perd gagne, brouillard, rangées mélangées) et un éditeur pour écrire les siens. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
+<meta name="claude:search" content="Rook est un jeu d’échecs original en cinq pages : Jouer, S’entraîner, Profil, Règles, et Mods sur ordinateur. Des mods prêts (chaos, brouillard, rangées mélangées) et un éditeur pour écrire les siens. Dix adversaires joués par Stockfish, de 100 à plus de 3000 Elo, parties à deux sur le même écran ou en ligne avec un code. Les bots commentent chaque coup. Elo Glicko-2, départ à 100, neuf paliers, mis à jour en direct entre les appareils d’un compte et les joueurs rencontrés, classement des joueurs rencontrés, profil avec photo, historique de toutes les parties. Une coach explique les coups et les erreurs. Entraînement sans Elo : partie accompagnée, problèmes, erreurs à corriger, finales. Compte local relié d’un appareil à l’autre par un code à scanner. Vingt-sept jeux de pièces, dix plateaux, huit arrière-plans, clair ou sombre.">
 <script>if(window.RookApp||navigator.standalone){ // a program follows the size of its device: a very narrow phone shows the page a little smaller and an iPad larger, where a browser gives every screen the same pixels
 document.documentElement.dataset.app='';const view=document.querySelector('[name=viewport]'),dots=devicePixelRatio,fit=()=>{
   const w=outerWidth||screen.width,s=Math.min(w,screen.width,screen.height); // s: the short side, and not the height of the window, which a keyboard changes
@@ -778,13 +778,10 @@ if(!CSS.supports('color','light-dark(red,red)')){
 
 <section class="page" id="p-mods" aria-label="Mods" hidden>
 <h1>Mods</h1>
-<p class="lead">Changer les règles, ou rire un peu. Un mod qui touche au jeu met l’Elo et la partie en ligne de côté ; la partie habituelle attend qu’il soit coupé.</p>
+<p class="lead">Changer les règles, contre un bot ou à deux sur le même écran. Un mod qui touche au jeu met l’Elo et la partie en ligne de côté ; la partie habituelle attend qu’il soit coupé.</p>
 <p class="lead" id="mods-note" role="status" hidden></p>
 <h2>Règles</h2>
 <div class="six gym" id="mods-rules"></div>
-<h2>Pour rire</h2>
-<p class="lead">Contre un bot ou à deux sur le même écran. Les règles et l’Elo ne changent pas, et ces mods vont avec tous les autres.</p>
-<div class="six gym" id="mods-look"></div>
 <h2>Mes mods</h2>
 <div class="card glass" id="mods-own"><p>Un mod est un petit programme : il a accès à tout Rook, compte compris. N’ouvrir que ceux de personnes de confiance.</p>
 <ul id="mods-list"></ul>
@@ -805,8 +802,7 @@ const $=i=>document.getElementById(i),root=document.documentElement;
 if(location.protocol=='https:'&&!window.RookApp&&!navigator.standalone)for(const p of document.querySelectorAll('.app'))p.hidden=false; // not in the programs themselves
 
 /* ---------- mods: they change the rules, the look, or anything else, on a computer only. They run once, before the game is there; choosing others loads the page again ---------- */
-/* goal: changes the rules in depth, one at a time. look: the rules stay the same, so the game counts as usual. The order matters: how men move and stand first, then the goals.
-   Those whose run does nothing are played by the game itself, which asks has() */
+/* The order matters: how men move and stand first, then the rest. The game itself plays its part of « Chaos »: see chaos */
 const MODS=[
 {id:'melange',name:'Rangées mélangées',text:'Les pièces du fond sont placées au hasard, les mêmes pour les deux camps. Pas de roque.',run(rook){rook.rules(R=>({
   startState(){
@@ -824,32 +820,9 @@ const MODS=[
     for(let i=0;i<64;i++){const el=g.square(i),dark=!all&&!seen.has(i);el.classList.toggle('fog',dark);g.men[h.at[i]]?.el.classList.toggle('fogged',dark);
       if(dark){el.was='';el.setAttribute('aria-label',g.sqName(i)+', dans le brouillard')}}
     g.men.forEach((p,id)=>{if(!h.at.includes(id))p.el.classList.remove('fogged')})})}},
-{id:'quiperd',goal:true,name:'Qui perd gagne',text:'Le premier qui n’a plus de pièces, ou plus de coup, gagne. Prendre est obligatoire, le roi est une pièce comme une autre, et un pion peut devenir roi.',run(rook){rook.rules(R=>{
-  R.VAL.k=300; // nothing sacred about it here
-  return{
-  startState:()=>({...R.startState(),cr:''}),inCheck:()=>false,evalB:b=>-R.evalB(b),becomes:'qnrbk',
-  legal(s){const all=R.pseudo(s),l=all.filter(m=>s.b[m.t]||s.b[m.f].toLowerCase()=='p'&&m.t===s.ep);return l.length?l:all},
-  over:s=>R.pseudo(s).length?R.over(s):{win:s.turn,...s.b.some(p=>p&&R.isW(p)==(s.turn=='w'))?{title:'Plus un coup',how:' en n’ayant plus de coup à jouer'}:{title:'Plus une pièce',how:' en ayant tout perdu'}}}})}},
-{id:'roulette',goal:true,name:'Roulette',text:'Tous les cinq tours, une règle tirée au hasard remplace la précédente : pions à reculons, cavaliers déguisés en fous, tours essoufflées ou prises obligatoires.',run(rook){rook.rules(R=>{
-  let law=''; // the rule of the position being looked at: attacked() is only given a board
-  const far=(a,b)=>Math.max(Math.abs((a>>3)-(b>>3)),Math.abs((a&7)-(b&7))),disguise=b=>b.map(p=>p=='n'?'b':p=='N'?'B':p);
-  const mod={
-  pseudo(s){
-    law=s.law||'';const w=s.turn=='w',l=R.pseudo(law=='fous'?{...s,b:disguise(s.b)}:s);
-    if(law=='tours')return l.filter(m=>s.b[m.f].toLowerCase()!='r'||far(m.f,m.t)<4);
-    if(law=='recule')s.b.forEach((p,f)=>{const t=w?f+8:f-8;if(p==(w?'P':'p')&&(w?t<56:t>7)&&!s.b[t])l.push({f,t})}); // never onto the first row, where no pawn has ever stood
-    return l},
-  // a rook too far away still stands in the way: a knight does as much, and never reaches that far
-  attacked:(b,q,w)=>R.attacked(law=='fous'?disguise(b):law=='tours'?b.map((p,i)=>p&&far(i,q)>3?p=='r'?'n':p=='R'?'N':p:p):b,q,w),
-  inCheck(s){law=s.law||'';return R.inCheck(s)},
-  legal(s){const l=R.legal(s),hits=s.law=='prises'?l.filter(m=>s.b[m.t]||s.b[m.f].toLowerCase()=='p'&&m.t===s.ep):[];return hits.length?hits:l},
-  make(s,m){ // m.x: the luck of the draw, given to a move that is played, and not to those the computer thinks of
-    const n={...R.make(s,m),law:s.law||'',tick:(s.tick||0)+1};if(n.tick%10||!m.x)return n;
-    const l=['recule','fous','tours','prises'].filter(k=>k!=n.law);
-    for(let x=m.x;l.length;x=x*7+3){const t={...n,law:l.splice(x%l.length,1)[0]};if(!mod.inCheck({...t,turn:s.turn})&&mod.legal(t).length)return t} // nobody is left in check when it is not their turn, nor without a move
-    return n}};
-  return mod})}},
-{id:'chaos',goal:true,name:'Chaos',text:'Les étiquettes du Bilan absurde tombent pendant la partie, avec leurs effets : un joker, une case en feu, une pièce en prison, ou un coup tiré au sort. « Annuler » coûte un joker.',run(rook){rook.rules(R=>{
+{id:'chaos',name:'Chaos',text:'Chaque coup est commenté par une chouette moqueuse, et les plus marquants ont un effet : un joker, une case en feu, une pièce en prison, ou un coup tiré au sort. Chacun peut tricher une fois ; en face, on a 5 secondes pour appeler la police. « Annuler » coûte un joker. Un bilan absurde attend à la fin.',run(rook){
+  // the labels and what they do
+  rook.rules(R=>{
   /* m.x.k: the label a move was given, and so its effect. off: the label alone.
      fires: {q,n}, n moves left, or -1 until the man there leaves or is taken. jail: {p,q,n}. fbi: {c,r}, whose next move is drawn, and the luck of it */
   const FIRE=4,JAIL=6; // two turns, three turns
@@ -877,23 +850,22 @@ const MODS=[
       const t={...n,b:n.b.map((p,i)=>i==m.t?'':p),ep:-1,jail:[...n.jail,{p:n.b[m.t],q:m.t,n:JAIL}],fires:n.fires.map(e=>e.n<0&&e.q==m.t?{q:e.q,n:FIRE}:e)};
       if(n.b[m.t].toLowerCase()!='k'&&!hit(t,c)&&legal(t).length)return t;n.off=true} // off: the effect was dropped
     return n}
-  return{pseudo,legal,make,inCheck:s=>hit(s,s.turn)}})}},
-{id:'illegal',goal:true,name:'Coups illégaux',text:'Un coup interdit par joueur et par partie. En face, on a 5 secondes pour appuyer sur « Police ! » : le tricheur pincé perd sa pièce. Accuser à tort coûte son propre droit de tricher.',run(rook){rook.rules(R=>{
-  /* sly: who may still cheat (w, b) and still call the police (W, B). m.x: 1 a forbidden move, 2 the same and caught, 3 an honest move called a cheat. skip: whoever has to move can only pass, so that the other plays again */
+  return{pseudo,legal,make,inCheck:s=>hit(s,s.turn)}});
+  // over them, the forbidden moves and the police
+  rook.rules(R=>{
+  /* sly: who may still cheat (w, b) and still call the police (W, B). m.x.c: 1 a forbidden move, 2 the same and caught, 3 an honest move called a cheat. skip: whoever has to move can only pass, so that the other plays again */
   const foe=c=>c=='w'?'b':'w',safe=(s,c)=>!R.inCheck({...s,turn:c});
   return{
   inCheck:s=>!s.skip&&R.inCheck(s),
   legal(s){if(!s.skip)return R.legal(s);const k=R.kingSq(s.b,s.turn=='w');return[{f:k,t:k}]},
   make(s,m){
-    const c=s.turn,d=foe(c),sly=s.sly??'wbWB',less=k=>sly.replace(k,'');
-    if(s.skip)return{b:s.b,turn:d,cr:s.cr,ep:s.ep,sly,back:true};
-    if(m.x!=2)return{...R.make(s,m),sly:m.x==1?less(c):m.x==3?less(sly.includes(d)?d:d.toUpperCase()):sly}; // with no right to cheat left to lose, the right to accuse goes
+    const c=s.turn,d=foe(c),x=m.x?.c,sly=s.sly??'wbWB',less=k=>sly.replace(k,'');
+    if(s.skip){const{skip,...q}=s;return{...q,turn:d,sly,back:true}}
+    if(x!=2)return{...R.make(s,m),sly:x==1?less(c):x==3?less(sly.includes(d)?d:d.toUpperCase()):sly}; // with no right to cheat left to lose, the right to accuse goes
     // caught: the move is taken back, and the man or the turn is lost. Where that would leave a king hanging or nothing to play, the cheat plays again, and keeps the man if need be
-    const kept={b:s.b,turn:d,cr:s.cr,ep:-1,sly:less(c),back:true},lost={...kept,b:s.b.map((p,i)=>i==m.f?'':p),cr:R.make(s,{f:m.f,t:m.f}).cr},again=q=>({...q,skip:true,ep:s.ep}),king=s.b[m.f].toLowerCase()=='k';
+    const kept={...s,turn:d,ep:-1,sly:less(c),back:true},lost={...kept,b:s.b.map((p,i)=>i==m.f?'':p),cr:s.cr.replace({56:'Q',63:'K',0:'q',7:'k'}[m.f],''),fires:s.fires?.map(e=>e.n<0&&e.q==m.f?{q:e.q,n:4}:e)},again=q=>({...q,skip:true,ep:s.ep}),king=s.b[m.f].toLowerCase()=='k';
     const over_=q=>safe(q,c)&&R.legal(q).length>0,back=q=>safe(q,d)&&R.legal({...q,turn:c}).length>0;
-    return!king&&over_(lost)?lost:!king&&back(lost)?again(lost):over_(kept)?kept:again(kept)}}})}},
-{id:'bilan',look:true,name:'Bilan absurde',text:'Après la partie, les coups marquants reçoivent une étiquette : Brillant, Super gaffe, Crime de guerre, Enquête du FBI ou C’est quoi ça ??',run(){}},
-{id:'commentateur',look:true,name:'Commentateur moqueur',text:'Hulotte, la coach, commente chaque coup. Personne ne lui a rien demandé.',run(){}}];
+    return!king&&over_(lost)?lost:!king&&back(lost)?again(lost):over_(kept)?kept:again(kept)}}})}}];
 // end of the mods
 const computer=!window.RookApp&&!navigator.standalone&&!matchMedia('(pointer:coarse)').matches;
 const shelf_={on:[],own:[],note:''}; // on: the mods chosen, own: the ones written or opened here, {id, name, css, code}. They stay on this device: an account that is linked never brings any
@@ -907,8 +879,8 @@ if(shelf_.on.length)try{
     addEventListener('error',e=>{if(!alive){safe(`Un mod empêchait Rook de s’ouvrir (${e.message}) : ils sont coupés.`);history.replaceState(null,'','#mods');location.reload()}});
     addEventListener('pagehide',()=>alive&&localStorage.removeItem(MARK))}}catch{}
 const settled=()=>{alive=true;setTimeout(()=>{try{localStorage.removeItem(MARK)}catch{}},1500)};
-const active=[...MODS,...shelf_.own].filter(m=>shelf_.on.includes(m.id)),plays=m=>!m.look&&!m.css; // plays: it may change the game itself
-const has=id=>active.some(m=>m.id==id),altered=active.some(plays),signed_=active.filter(plays).map(m=>m.id).join(' '),SLOT=altered?'rook-partie-mods':'roque-game',WHOLE='rook-partie-entiere '+signed_; // the usual game waits in its own place. WHOLE: see recover()
+const active=[...MODS,...shelf_.own].filter(m=>shelf_.on.includes(m.id)),plays=m=>!m.css; // plays: it may change the game itself
+const chaos=active.some(m=>m.id=='chaos'),altered=active.some(plays),signed_=active.filter(plays).map(m=>m.id).join(' '),SLOT=altered?'rook-partie-mods':'roque-game',WHOLE='rook-partie-entiere '+signed_; // the usual game waits in its own place. WHOLE: see recover()
 const rules=[],handlers={},kinds={},skins={},broken={};
 const fire=(what,...a)=>{for(const f of handlers[what]||[])try{f(...a)}catch(e){console.error('mod',what,e)}};
 /* what a mod is given. The page Mods explains it to whoever writes one */
@@ -1393,7 +1365,7 @@ class Man{
 const NAME={k:'roi',q:'dame',r:'tour',b:'fou',n:'cavalier',p:'pion'},WORTH={p:1,n:3,b:3,r:5,q:9,k:0};
 const named=k=>{const t=k.toLowerCase(),e='qr'.includes(t);return`${NAME[t]} ${isW(k)?e?'blanche':'blanc':e?'noire':'noir'}`};
 const pick=n=>document.querySelector(`input[name=${n}]:checked`).value;
-const same=s=>s.b.map(p=>p||'.').join('')+s.turn+s.cr+(s.ep>=0&&legal(s).some(m=>m.t==s.ep&&s.b[m.f].toLowerCase()=='p')?s.ep:'')+(s.law||'')+(s.sly||'')+(s.skip?'!':'')+(s.fires?.length||s.jail?.length||s.fbi?JSON.stringify([s.fires,s.jail,s.fbi]):'');
+const same=s=>s.b.map(p=>p||'.').join('')+s.turn+s.cr+(s.ep>=0&&legal(s).some(m=>m.t==s.ep&&s.b[m.f].toLowerCase()=='p')?s.ep:'')+(s.sly||'')+(s.skip?'!':'')+(s.fires?.length||s.jail?.length||s.fbi?JSON.stringify([s.fires,s.jail,s.fbi]):'');
 // a position remembers which man stands on which square, so every man keeps its identity through captures and undo
 // what a set-up position lacks counts as taken, and a second queen was a pawn
 const first=(s=startState())=>{
@@ -1432,12 +1404,11 @@ const other=c=>c=='w'?'b':'w';
 // game: what is being played, chosen when it began. look: how many moves are shown, when an earlier position is looked at. gone: the end that no position shows, giving up or running out of time
 // game.free: a training game, with the coach, which never counts. game.fen: the position it starts from, if not the usual one. game.o: who the other player is, online
 // game.help: a hint or a step back, the game does not count for the ranking. game.done: when it was counted. tour: the moves are being gone over
-let trial=null,armed=false,judge=null; // see « Coups illégaux » and « Chaos »
+let trial=null,armed=false,judge=null; // see « Chaos »
 let tour=false,game={mode:'ai',lvl:6,clock:'0'},hist=[first()],log=[],old=null,sel=-1,flip=false,gone=null,look=null,hint=null,goals=[],drag=null,job=0,brain=null,busy=false;
 const solo=()=>game.mode=='ai',online=()=>game.mode=='net',versus=()=>game.mode!='2p',foe=()=>game.o?.name||(solo()?bot().name:'Adversaire'),bot=()=>BOTS[game.lvl],me=()=>flip?'b':'w';
 const cur=()=>hist[hist.length-1],view=()=>hist[look??hist.length-1];
 const options=(h=cur())=>h.ms??=legal(h.s); // asked for many times per position
-const must=()=>(has('quiperd')||cur().s.law=='prises')&&options().length>0&&options().every(m=>takes(cur().s,m)); // a rule asks to take, and there is something to take
 let ex=null,kept=null; // the exercise on the board, and the game that waits under it
 let tab=0; // the tab that is lit: the board belongs to the first two
 let bench=null; // the game of « Jouer » and the one of « S’entraîner » live side by side: the one that is not on the board waits here
@@ -1446,7 +1417,7 @@ const played=()=>log.length>(solo()&&flip?1:0);
 /* moves prepared while the other side thinks: shown on the board, then played one by one as soon as the turn comes, for as long as they are allowed. plans.at: the position they were prepared on, whatever else comes drops them */
 let plans=[];
 const drawn=()=>{const{s}=cur();return s.fbi?.c==s.turn}; // the next move is not for the player to choose
-const planning=()=>!has('illegal')&&!has('chaos')&&versus()&&!ex&&look==null&&!ending()&&!human()&&(solo()||!!game.peer);
+const planning=()=>!chaos&&versus()&&!ex&&look==null&&!ending()&&!human()&&(solo()||!!game.peer);
 const plan=()=>{if(plans.length&&(plans.at!=cur()||ending()))plans=[];return plans};
 const yet=(h,m)=>after({...h,s:{...h.s,turn:me(),ep:-1}},m);
 const seen_=()=>{const l=look==null?plan():[];return l.length?plans.map_??=l.reduce(yet,cur()):view()}; // the board as it is shown
@@ -1498,7 +1469,7 @@ function tell(){
 setInterval(()=>{
   if(!ticking())return;
   const c=cur().s.turn;tell();if(rest(c)||online()&&c!=me()&&performance.now()-since-left[c]<5000)return; // online, each side stops its own clock; the other one only when nothing comes
-  bank();const last=!has('quiperd')&&cur().s.b.filter(p=>p&&isW(p)==(c=='b')).length<2; // a lone king cannot win, even on time
+  bank();const last=cur().s.b.filter(p=>p&&isW(p)==(c=='b')).length<2; // a lone king cannot win, even on time
   gone=last?{why:'vide'}:{win:other(c),why:'temps'};if(drag)letGo();sel=-1;arrange();think();refresh();snap();over();if(online())net.say();
 },100);
 
@@ -1551,27 +1522,23 @@ function swap(el,text,blur=0){
 }
 
 /* what the mods add around the board */
-const LAWS={'':'les règles habituelles',recule:'les pions peuvent aussi reculer d’une case',fous:'les cavaliers bougent comme des fous',tours:'les tours avancent de trois cases au plus',prises:'les prises sont obligatoires'};
 const big_=t=>t[0].toUpperCase()+t.slice(1);
-root.classList.toggle('lawful',['roulette','illegal','chaos'].some(has));
-function cry(title,text){const el=$('cry');el.innerHTML='<b></b><span></span>';el.firstChild.textContent=title;el.lastChild.textContent=text;el.animate({opacity:[0,1,1,1,1,1,1,0]},{duration:3600,easing:'ease-out'})}
+root.classList.toggle('lawful',chaos);
+let said=0; // when the announcement on the board may give way to the next
+function cry(title,text){
+  const now=performance.now(),at=Math.max(now,said);said=at+1700;
+  setTimeout(()=>{const el=$('cry');el.innerHTML='<b></b><span></span>';el.firstChild.textContent=title;el.lastChild.textContent=text;el.getAnimations().forEach(a=>a.cancel());el.animate({opacity:[0,1,1,1,1,1,1,0]},{duration:3600,easing:'ease-out'})},at-now)}
 function strip({s}){
   const el=$('law');el.hidden=!root.matches('.lawful')||!!ex;if(el.hidden)return;
-  if(has('roulette')){const n=Math.ceil((10-(s.tick||0)%10)/2);swap(el.firstChild,`${big_(LAWS[s.law||''])}. ${s.tick>9?'Autre règle':'Premier tirage'} ${n>1?`dans ${n} tours`:'à la fin de ce tour'}.`)}
-  if(has('chaos')){
-    const turns=n=>{const t=Math.ceil(n/2);return t>1?t+' tours':'1 tour'},j=c=>jokers(c)+(jokers(c)>1?' jokers':' joker'),l=[];
-    if(s.fbi)l.push(`${who(s.fbi.c)} sous enquête du FBI`);
-    for(const e of s.jail||[])l.push(`${big_(named(e.p))} en prison, ${turns(e.n)}`);
-    for(const e of s.fires||[])l.push(e.n<0?`Case ${sqName(e.q)} prête à brûler`:`Case ${sqName(e.q)} en feu, ${turns(e.n)}`);
-    swap(el.firstChild,l.length?l.join(' · '):`Tout est calme. ${who(versus()?me():'w')} : ${j(versus()?me():'w')}, ${versus()?foe():'les noirs'} : ${j(versus()?other(me()):'b')}.`)}
-  if(has('illegal')){
-    const by=versus()?me():cur().s.turn,live=look==null&&!ending(),call=live&&trial?.by==by,can=live&&human()&&rights().includes(by)&&options().length>0;
-    swap(el.firstChild,armed?'Choisir une pièce, puis une case interdite.':call?'Ce coup était-il permis ?':rights().includes(by)?'Encore un coup interdit en réserve.':rights().includes(by.toUpperCase())?'Plus de coup interdit.':'Plus de coup interdit, plus de police.');
-    $('cheat').hidden=!can;$('cheat').setAttribute('aria-pressed',armed);swap($('cheat'),armed?'Rester honnête':'Tricher');
-    if($('police').hidden==call){$('police').hidden=!call;if(call)$('police').style.animation='none',void $('police').offsetWidth,$('police').style.animation=''}
-  }
+  const turns=n=>{const t=Math.ceil(n/2);return t>1?t+' tours':'1 tour'},l=[],by=versus()?me():cur().s.turn,live=look==null&&!ending(),call=live&&!judge&&trial?.by==by,can=live&&human()&&rights().includes(by)&&options().length>0,n=jokers(by);
+  if(s.fbi)l.push(`${who(s.fbi.c)} sous enquête du FBI`);
+  for(const e of s.jail||[])l.push(`${big_(named(e.p))} en prison, ${turns(e.n)}`);
+  for(const e of s.fires||[])l.push(e.n<0?`Case ${sqName(e.q)} prête à brûler`:`Case ${sqName(e.q)} en feu, ${turns(e.n)}`);
+  swap(el.firstChild,armed?'Choisir une pièce, puis une case interdite.':call?'Ce coup était-il permis ?':l.length?l.join(' · '):`${n} joker${n>1?'s':''} · ${rights().includes(by)?'un coup interdit en réserve':rights().includes(by.toUpperCase())?'plus de coup interdit':'plus de coup interdit, plus de police'}`);
+  $('cheat').hidden=!can;$('cheat').setAttribute('aria-pressed',armed);swap($('cheat'),armed?'Rester honnête':'Tricher');
+  if($('police').hidden==call){$('police').hidden=!call;if(call)$('police').style.animation='none',void $('police').offsetWidth,$('police').style.animation=''}
 }
-/* the mod « Coups illégaux » */
+/* the mod « Chaos », first the forbidden moves */
 const CROOK={cheats:.08,sees:.5,mated:.85,wrong:.03,delay:5000}; // how often the bot cheats, sees a cheat, sees the one that mates it, accuses for nothing, and the time to call the police
 const who=c=>versus()?c==me()?'Vous':foe():c=='w'?'Les blancs':'Les noirs',verb=(c,a,b,d)=>!versus()?d:c==me()?a:b;
 const rights=(s=cur().s)=>s.sly??'wbWB';
@@ -1579,17 +1546,18 @@ const rights=(s=cur().s)=>s.sly??'wbWB';
 function cheats(s,only){
   const w=s.turn=='w',fair=new Set(legal(s).map(m=>m.f*64+m.t)),l=[];
   s.b.forEach((p,f)=>{if(!p||isW(p)!=w||only!=null&&f!=only)return;const k=p.toLowerCase();
-    for(let t=0;t<64;t++){const q=s.b[t],m={f,t,x:1};if(t==f||q&&(isW(q)==w||'kK'.includes(q))||fair.has(f*64+t)||k=='p'&&(t<8||t>55||t===s.ep)||k=='k'&&Math.abs(t-f)==2)continue;if(!inCheck({...make(s,m),turn:s.turn}))l.push(m)}});
+    for(let t=0;t<64;t++){const q=s.b[t],m={f,t,x:{c:1}};if(t==f||q&&(isW(q)==w||'kK'.includes(q))||fair.has(f*64+t)||k=='p'&&(t<8||t>55||t===s.ep)||k=='k'&&Math.abs(t-f)==2)continue;if(!inCheck({...make(s,m),turn:s.turn}))l.push(m)}});
   return l}
 // end of the cheats
-function quash(){clearTimeout(trial?.timer);trial=judge=null;armed=false}
-function stakeout(){quash();const by=cur().s.turn;if(rights().includes(by.toUpperCase()))trial={by,timer:setTimeout(()=>{close_();refresh();if(ending()){busy=false;refresh();over()}},CROOK.delay)};else tale()}
-function tale(){const x=log.at(-1);if(x?.m.x==1)cry(solo()&&hist.at(-2).s.turn==me()?'Ni vu, ni connu':'Triche réussie',solo()&&hist.at(-2).s.turn==me()?'Le coup interdit est passé. La police dormait.':`Le coup ${x.san} était interdit. Trop tard.`)}
-function close_(){quash();if(!gone)tale()} // the time is up, or the answer was played: what it was is told now
-function amend(v){const x=log.pop();hist.pop();add({...x.m,x:v});const y=log.at(-1);left=y.left=x.left;return y} // the last move, with something more to it
+function free_(){clearTimeout(trial?.timer);trial=null;armed=false}
+function quash(){free_();judge=null}
+function stakeout(){free_();const by=cur().s.turn;if(rights().includes(by.toUpperCase()))trial={by,timer:setTimeout(()=>{close_();refresh();if(ending()){busy=false;refresh();over()}},CROOK.delay)};else tale()}
+function tale(){const x=log.at(-1);if(x?.m.x?.c==1)cry(solo()&&hist.at(-2).s.turn==me()?'Ni vu, ni connu':'Triche réussie',solo()&&hist.at(-2).s.turn==me()?'Le coup interdit est passé. La police dormait.':`Le coup ${x.san} était interdit. Trop tard.`)}
+function close_(){free_();if(!gone)tale()} // the time is up, or the answer was played: what it was is told now
+function amend(v){const x=log.pop(),{kind,lost,near,gibe,late}=x;hist.pop();add({...x.m,x:v});const y=log.at(-1);left=y.left=x.left;return Object.assign(y,{kind,lost,near,gibe,late,fun:v.k||''})} // the last move, with something more to it
 function accuse(){
-  if(!trial)return;quash();
-  const x=log.at(-1),h=hist.at(-2),c=h.s.turn,guilty=x.m.x==1;amend(guilty?2:3);
+  if(!trial||judge)return;free_();
+  const x=log.at(-1),h=hist.at(-2),c=h.s.turn,guilty=x.m.x?.c==1;amend(guilty?{c:2}:{...x.m.x,c:3});
   const s=cur().s,lost=!s.b[x.m.f];if(s.skip)add(options()[0]);
   if(guilty)cry('Police !',`${x.san} était interdit. ${who(c)} ${verb(c,'perdez','perd','perdent')} ${lost?THE[h.s.b[x.m.f].toLowerCase()]:s.skip?'la face':'un tour'}${s.skip?` et ${verb(c,'rejouez','rejoue','rejouent')}`:''}.`);
   else{const d=other(c);cry('Fausse alerte',`${x.san} était permis. ${who(d)} ${verb(d,'perdez','perd','perdent')} le droit ${rights(h.s).includes(d)?'de tricher':'d’appeler la police'}.`)}
@@ -1597,22 +1565,22 @@ function accuse(){
 }
 function crook(id,pace){ // what the bot does before thinking of chess: true when it has done something else
   const{s}=cur(),mated=!options().length,x=log.at(-1);
-  if(trial&&Math.random()<(x.m.x==1?mated?CROOK.mated:CROOK.sees:mated?0:CROOK.wrong)){setTimeout(()=>{if(id==job){busy=false;accuse()}},pace+400);return true}
+  if(trial&&Math.random()<(x.m.x?.c==1?mated?CROOK.mated:CROOK.sees:mated?0:CROOK.wrong)){setTimeout(()=>{if(id==job){busy=false;accuse()}},pace+400);return true}
   if(mated)return true; // the time to call the police runs out, then the game ends
   if(log.length<6||!rights().includes(s.turn)||Math.random()>CROOK.cheats)return false;
   const l=cheats(s).map(m=>({m,v:(worth(takes(s,m)||'k')-grab(make(s,m),m.t))+Math.random()*2})).sort((a,b)=>b.v-a.v);if(!l.length)return false;
   setTimeout(()=>{if(id==job){busy=false;play(l[0].m)}},pace);return true}
-/* the mod « Chaos »: a move is labelled as soon as it is weighed, and nobody plays until then */
+/* then the labels: a move is labelled as soon as it is weighed, and nobody plays until then */
 const jokers=c=>Math.max(0,log.filter((x,j)=>x.m.x?.k=='gem'&&hist[j].s.turn==c).length-(game.spent?.[c]||0));
 function spend(c){ // a joker takes back the last move of whoever plays it, and the answer to it
-  const n=jokers(c)-1;do{hist.pop();log.pop()}while(log.length&&cur().s.turn!=c);
+  free_();const n=jokers(c)-1;do{hist.pop();log.pop()}while(log.length&&(cur().s.turn!=c||cur().s.skip));
   game.spent={w:0,b:0,...game.spent};game.spent[c]+=jokers(c)-n}
 function await_(){const x=judge=log.at(-1);setTimeout(()=>{if(judge==x)decide(true)},5000)} // the engine may never answer
 function decide(late){
   let x=judge;if(!x||x!=log.at(-1)||!x.kind&&!late)return;
   judge=null;const j=log.length-1,k=x.kind&&joke(j),{ev,cp,best,alt,s:was}=cur(),c=hist[j].s.turn;
   if(k){
-    const{kind,lost,near,gibe,late:l}=x;Object.assign(amend({k,r:Math.random()*1e6|0}),{kind,lost,near,gibe,late:l,fun:k});
+    amend({...x.m.x,k,r:Math.random()*1e6|0});
     const h=cur(),q=sqName(x.m.t),man=THE[was.b[x.m.t].toLowerCase()];if(h.s.b.join()==was.b.join())Object.assign(h,{ev,cp,best,alt});
     if(k!='what')cry(FUN[k][0]+' !',k=='gem'?`${who(c)} ${verb(c,'gagnez','gagne','gagnent')} un joker, pour annuler un coup.`:k=='oops'?`La case ${q} prendra feu dès que ${man} n’y sera plus.`:k=='fbi'?`Prochain coup tiré au sort : ${who(c)} ${verb(c,'êtes','est','sont')} sur écoute.`:h.s.off?man=='le roi'?'Mat en 1 raté. Le roi a l’immunité, pas de prison.':'Mat en 1 raté. Pas de prison : ce serait trop dangereux pour les rois.':`Mat en 1 raté. ${big(man)} part en prison pour 3 tours.`)}
   arrange();refresh();snap();think();weigh();if(ending())over()}
@@ -1620,7 +1588,7 @@ function fate(id,pace){ // what happens before anybody can choose a move: true w
   if(judge)return true;if(ending())return false;
   const{s}=cur(),l=options(),c=s.turn,then=(f,ms)=>{setTimeout(()=>{if(id==job)f()},ms);return true};
   if(l.length==1&&l[0].f==l[0].t){cry('Tour passé',`Plus aucun coup possible : ${who(c)} ${verb(c,'passez votre','passe son','passent leur')} tour.`);return then(()=>play(l[0]),1800)}
-  if(drawn()){const three=[];for(let r=s.fbi.r;l.length&&three.length<3;r=r*7+3)three.push(l.splice(r%l.length,1)[0]);const m=three[s.fbi.r%three.length];
+  if(drawn()&&l.length){const three=[];for(let r=s.fbi.r;l.length&&three.length<3;r=r*7+3)three.push(l.splice(r%l.length,1)[0]);const m=three[s.fbi.r%three.length];
     cry('Tirage du FBI',`${three.map(m=>san(s,m)).join(', ')}… Ce sera ${san(s,m)}.`);return then(()=>play(m),2600)}
   const a=hist.at(-3),own=v=>c=='w'?v:100-v,m=a?.best&&read(a.s,a.best);
   if(solo()&&c!=me()&&jokers(c)&&m&&a.best!=log.at(-2).uci&&cur().ev!=null&&own(a.ev)-own(cur().ev)>=25){cry('Joker !',`${foe()} annule son dernier coup.`);spend(c);arrange();refresh();snap();return then(()=>play(m),pace)}
@@ -1649,7 +1617,7 @@ function refresh(){
     swap(plus,lead>0?'+'+lead:'');
   }
   tell();strip(view());
-  const turn=ex?ex.title:e?e.title||TITLE[e.why]||'Partie finie':online()&&!game.peer?game.host?'Code '+game.code:net.note||'Connexion…':busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':online()&&cur().s.turn!=me()?'À l’adversaire':must()?`Prise obligatoire${versus()?'':cur().s.turn=='w'?' aux blancs':' aux noirs'}`:versus()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
+  const turn=ex?ex.title:e?e.title||TITLE[e.why]||'Partie finie':online()&&!game.peer?game.host?'Code '+game.code:net.note||'Connexion…':busy?bot().name+' réfléchit':inCheck(cur().s)?'Échec !':online()&&cur().s.turn!=me()?'À l’adversaire':versus()?'À vous de jouer':`Trait aux ${cur().s.turn=='w'?'blancs':'noirs'}`;
   swap($('title'),turn,6);swap($('status'),e?verdict(e):turn);
   const n=look??log.length,box=$('moves'),opening=!box.cells;
   if(opening){box.cells=[];box.append(box.none=Object.assign(document.createElement('li'),{className:'none',textContent:'Glissez une pièce, ou touchez-la puis touchez sa case. Pendant que l’adversaire réfléchit, le coup suivant se prépare de la même façon.'}))}
@@ -1659,14 +1627,14 @@ function refresh(){
     let c=cells[j];
     if(!c){if(j%2==0)box.append(Object.assign(document.createElement('li'),{innerHTML:`<span>${j/2+1}.</span>`}));
       c=cells[j]=document.createElement('button');c.type='button';c.dataset.n=j+1;box.lastChild.append(c)}
-    const seen=(funny()||has('chaos'))&&x.fun||(x.kind&&judged()&&!'ex ok only'.includes(x.kind)?x.kind:''),mark=has('illegal')&&!(trial&&j==log.length-1)?['','triche','pincé','accusé à tort'][x.m.x||0]:'',text=x.san+seen+mark;
+    const seen=chaos&&x.fun||(x.kind&&judged()&&!'ex ok only'.includes(x.kind)?x.kind:''),mark=chaos&&!(trial&&j==log.length-1)?['','triche','pincé','accusé à tort'][x.m.x?.c||0]:'',text=x.san+seen+mark;
     if(c.was!=text){c.was=text;c.textContent=x.san;if(mark)c.append(Object.assign(document.createElement('small'),{textContent:mark}));if(seen)c.insertAdjacentHTML('beforeend',medal(seen))}
     if(c.on!=(j==n-1)){c.on=j==n-1;c.className=c.on?'cur':''}});
   if(box.at!=n+'/'+log.length){box.at=n+'/'+log.length;const c=cells[n-1];requestAnimationFrame(()=>box.scrollTo({top:live?1e6:c?c.offsetTop+(c.offsetHeight-box.clientHeight)/2:0,behavior:opening||calm.matches?'instant':'smooth'}))} // measured with the frame, not in the middle of the changes
   comment(n);tutor(n);chat.draw();scrawl();
   $('prev').disabled=$('back').disabled=!n;$('next').disabled=$('on').disabled=live;
   root.classList.toggle('over',!!e);$('quit').hidden=!!e||!!ex;$('sum').hidden=!e||!!ex;$('quit').disabled=!played()||online()&&!game.peer;
-  $('zen').hidden=!!ex;$('undo').disabled=!gone&&!played()&&!old;if(has('chaos')){const n=jokers(versus()?me():cur().s.turn);if(!gone&&played()&&!n)$('undo').disabled=true;swap($('undo').lastElementChild,gone||!played()?'Annuler':`Joker (${n})`)}$('undo').hidden=online()&&!!game.peer;$('tip').hidden=!solo();$('flip').hidden=versus();$('tip').disabled=!mine;
+  $('zen').hidden=!!ex;$('undo').disabled=!gone&&!played()&&!old;if(chaos){const n=jokers(versus()?me():cur().s.turn);if(!gone&&played()&&!n)$('undo').disabled=true;swap($('undo').lastElementChild,gone||!played()?'Annuler':`Joker (${n})`)}$('undo').hidden=online()&&!!game.peer;$('tip').hidden=!solo();$('flip').hidden=versus();$('tip').disabled=!mine;
   if(e)unchoose();
   fire('draw');
 }
@@ -1682,7 +1650,6 @@ const snap=()=>{if(ex)return;window.claude?.hot?.snapshot?.(state);try{localStor
 addEventListener('pagehide',()=>{if(ticking())snap()});
 const isPromo=(s,m)=>s.b[m.f].toLowerCase()=='p'&&(m.t>>3)%7==0;
 function add(m){ // adds a move to the game: played now, or read back from a save
-  if(has('roulette')&&!m.x&&log.length%10==9)m={...m,x:1+Math.random()*1e6|0};
   const h=cur(),p=isPromo(h.s,m);
   if(timed()&&log.length)left={...left,[h.s.turn]:left[h.s.turn]+bonus()};
   log.push({m,san:m.f==m.t?'passe':san(h.s,m),uci:sqName(m.f)+sqName(m.t)+(p?m.p||'q':''),left});hist.push(after(h,m));
@@ -1690,11 +1657,10 @@ function add(m){ // adds a move to the game: played now, or read back from a sav
 function play(m,fling=1){
   const h=cur(),lead=men[h.at[m.f]],cap=h.s.b[m.t],mine=human(),was=seen_(),l=plan();
   if(mine&&!m.p&&isPromo(h.s,m))return choose(m,lead,fling);
-  if(trial)close_();if(timed())bank();look=hint=null;tour=false;add(m);if(has('illegal'))stakeout();if(l.length){plans=[...l];plans.at=cur()}if(seen_().at[sel]!=was.at[sel])sel=-1; // a man picked up early stays chosen
-  const e=ending(),chk=inCheck(cur().s);if(has('chaos')&&!e)await_();$('say').textContent=`${named(h.s.b[m.f])} en ${sqName(m.t)}${cap?`, prend ${named(cap)}`:''}${e?'. '+verdict(e):chk?', échec':''}`;
+  if(trial)close_();if(timed())bank();look=hint=null;tour=false;add(m);if(chaos&&m.f!=m.t&&h.s.fbi?.c!=h.s.turn)stakeout();if(l.length){plans=[...l];plans.at=cur()}if(seen_().at[sel]!=was.at[sel])sel=-1; // a man picked up early stays chosen
+  const e=ending(),chk=inCheck(cur().s);if(chaos&&!e)await_();$('say').textContent=`${named(h.s.b[m.f])} en ${sqName(m.t)}${cap?`, prend ${named(cap)}`:''}${e?'. '+verdict(e):chk?', échec':''}`;
   if(mine&&altered&&!ex){$('mods-note').hidden=true;try{localStorage.removeItem(WHOLE)}catch{}} // the game goes another way: what recover() kept is given up
   arrange({lead,z:fling});weigh();think();refresh();snap();if(online()&&mine)net.say();if(ex){if(mine)tried()}else if(e){over();if(e.why=='mat')gleam(320)}else if(solo()&&!mine&&h.s.turn!=me())chat.say(...mood());
-  if(cur().s.law!=h.s.law&&!e)cry('Nouvelle règle',big_(LAWS[cur().s.law])+'.');
   fire('move',{from:m.f,to:m.t,piece:h.s.b[m.f],taken:cap,mine});
   if(plans.length&&!mine)queueMicrotask(strike); // once whoever called has finished with this move
 }
@@ -1817,11 +1783,11 @@ const suit=(s,a,like)=>{const own=a.lines.find(l=>l.uci==a.best);if(!own||Math.a
   const of=l=>{const m=read(s,l.uci);return m?taste(s,m,like):-9};let best=own,v=of(own);for(const l of a.lines)if(Math.abs(l.cp-own.cp)<=30){const x=of(l);if(x>v){v=x;best=l}}return best.uci};
 async function think(){
   if(brain){brain.terminate();brain=null}
-  const id=++job,{s}=cur(),b=bot(),pace=has('commentateur')&&!timed()?Math.max(b.pace,1800):b.pace;fish.stop(); // time to read what was said of our move
-  if(has('chaos')&&fate(id,pace)){busy=false;return}
+  const id=++job,{s}=cur(),b=bot(),pace=chaos&&!timed()?Math.max(b.pace,1800):b.pace;fish.stop(); // time to read what was said of our move
+  if(chaos&&fate(id,pace)){busy=false;return}
   busy=solo()&&!ending()&&!human();if(!busy)return;
-  if(b.wild&&!has('illegal')&&Math.random()<b.wild){const l=options();return setTimeout(()=>{if(id==job){busy=false;play(l[Math.random()*l.length|0])}},pace)}
-  if(has('illegal')&&crook(id,pace))return;
+  if(b.wild&&!chaos&&Math.random()<b.wild){const l=options();return setTimeout(()=>{if(id==job){busy=false;play(l[Math.random()*l.length|0])}},pace)}
+  if(chaos&&crook(id,pace))return;
   const t0=performance.now(),still=()=>id==job,reply=m=>setTimeout(()=>{if(still()){busy=false;play(m)}},Math.max(0,(timed()?Math.min(b.pace,560):pace)-performance.now()+t0));
   const ms=timed()?Math.min(b.ms,rest(s.turn)/30):b.ms,a=await fish.ask(log.length,b.go||'movetime '+Math.max(30,Math.round(ms)),still,{many:4,...b});
   if(!still())return;
@@ -1836,7 +1802,7 @@ const KIND={ // name, sign, colour, what it means
 top:['Brillant','!!','#0f9f98','un sacrifice qui marche'],great:['Très fort','!','#3f74d8','le seul bon coup'],best:['Meilleur coup','*','#2f9250','rien de mieux ici'],ex:['Excellent','v','#5f9a34','presque le meilleur'],ok:['Bon coup','v','#70876a','un coup solide'],
 book:['Théorie','=','#97714b','un coup d’ouverture connu'],only:['Seul coup','>','#6b7a88','aucun autre coup possible'],
 slip:['Imprécision','?!','#f0b429','il y avait un peu mieux'],err:['Erreur','?','#e2762b','la position se dégrade'],miss:['Occasion manquée','x','#cf4a72','la faute adverse n’est pas punie'],bad:['Gaffe','??','#cf2f27','la partie bascule']};
-/* the mod « Bilan absurde »: a second way to judge a move, shown once the game is over. Everything there is to tune is in LIMITS. Chances are those of winning, from 0 to 100, a man is worth what WORTH says, cp are hundredths of a pawn */
+/* the labels of « Chaos »: a second way to judge a move. Everything there is to tune is in LIMITS. Chances are those of winning, from 0 to 100, a man is worth what WORTH says, cp are hundredths of a pawn */
 const FUN={
 gem:['Brillant','gem','#0f9f98','une pièce offerte, et c’était le meilleur coup'],oops:['Super gaffe','fire','#e2762b','la dame, en libre-service'],crime:['Crime de guerre','cuffs','#8c2f4b','mat en 1, et il est passé à côté'],
 fbi:['Enquête du FBI','lens','#33507a','le seul coup qui tenait. Suspect.'],what:['C’est quoi ça ??','¿?','#8a6bb8','personne ne sait, pas même la pièce']};
@@ -1850,7 +1816,7 @@ const SIGN={gem:'<path d="M7 5h10l4 5-9 10L3 10Zm-4 5h18"/>',fire:'<path d="M12 
 const medal=k=>`<i class="medal${k=='slip'?' ink':''}" style="--k:${KIND[k][2]}" title="${KIND[k][0]}">${SIGN[KIND[k][1]]?`<svg viewBox="0 0 24 24" aria-hidden="true">${SIGN[KIND[k][1]]}</svg>`:KIND[k][1]}</i>`;
 let direct=true;try{direct=localStorage.getItem('roque-live')!='no'}catch{}
 const judged=()=>!ex&&!rules.length&&(!!game.free||direct&&!online()||!!ending()); // no advice while playing somebody
-const funny=()=>has('bilan')&&!ex&&!online()&&!!ending(),weighs=()=>judged()||!ex&&rules.length>0&&(has('commentateur')||has('chaos')||funny()); // weighs: by other rules, only when a mod has a use for it
+const funny=()=>chaos&&!!ending(),weighs=()=>judged()||chaos&&!ex; // weighs: by other rules, only « Chaos » has a use for it
 /* openings: the moves, then the name. A move is known as long as the game follows one of them */
 const BOOK=`e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8|Partie espagnole
 e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4|Espagnole, défense berlinoise
@@ -1927,12 +1893,12 @@ function rate(j){
   x.near=within(103.1668*Math.exp(-.04354*lost)-3.1669,0,100);
   const again=a.s.b[x.m.t]&&log[j-1]?.m.t==x.m.t; // taking back is no feat
   x.kind=known(j)?'book':options(a).length==1?'only':lost<2&&now>=45&&a.alt<92&&offers(a,x.m,b)?'top':first&&!again&&now>=30&&was-a.alt>=12?'great':first?'best':lost<2?'ex':lost<5?'ok':lost<10?'slip':log[j-1]?.lost>=10&&now>=45?'miss':lost<20?'err':'bad';
-  if(has('chaos'))x.fun=x.m.x?.k||(ending()&&j==log.length-1?joke(j):'');else if(has('bilan'))x.fun=joke(j);
+  if(chaos)x.fun=x.m.x?.k||(ending()&&j==log.length-1?joke(j):'');
 }
 const wins=s=>{const o=won(s);return o?o.win==other(s.turn):!legal(s).length&&inCheck(s)}; // whoever has just moved
 function joke(j){ // the label of a move, or none: the first that fits
   const L=LIMITS,x=log[j],{m}=x,a=hist[j],b=hist[j+1],w=a.s.turn=='w',cp=v=>within(w?v:-v,-4000,4000),odds_=v=>w?v:100-v,got=takes(a.s,m),loot=got?worth(got):0,best=x.uci==a.best,free=options(a).length;
-  if(m.f==m.t||a.s.fbi?.c==a.s.turn||has('illegal')&&(m.x||a.s.skip))return''; // not a matter of chess
+  if(m.f==m.t||a.s.fbi?.c==a.s.turn||m.x?.c>1)return''; // not a matter of chess
   if(!wins(b.s)&&options(a).some(q=>wins(make(a.s,q))))return'crime';
   if(cp(a.cp)-cp(b.cp)>=L.oopsLost&&b.s.b.some((p,i)=>p==(w?'Q':'q')&&grab(b.s,i)-loot>=L.oopsQueen))return'oops';
   if(best&&free>1&&odds_(b.ev)>=L.gemLeft&&offers(a,m,b,L.gemGiven))return'gem';
@@ -1965,7 +1931,7 @@ async function weigh(){
 }
 /* the medal of the move on show, on its square, the better move as an arrow, and a word about it while the game is gone over */
 function comment(n){
-  const x=log[n-1],k=x&&((funny()||has('chaos'))&&x.fun||(ex||judged()?x.kind:null)),el=$('medal'),key=k?n+k+flip+x.uci:'',by=hist[n-1]?.best;
+  const x=log[n-1],k=x&&(chaos&&x.fun||(ex||judged()?x.kind:null)),el=$('medal'),key=k?n+k+flip+x.uci:'',by=hist[n-1]?.best;
   root.classList.toggle('tour',tour);
   if(el.was!=key){
     el.was=key;el.hidden=!k;for(const q of el.lit||[])q.style.removeProperty('--last');el.lit=k?[x.m.f,x.m.t].map(i=>sqs[flip?63-i:i]):[];for(const q of el.lit)q.style.setProperty('--last',KIND[k][2]);
@@ -2161,7 +2127,7 @@ function advice(c){ // about a whole game, once all of it has been weighed
   const by=[0,1,2].map(k=>own.filter(([,j])=>part(j)==k)).map((l,k)=>l.length>1?`${['ouverture','milieu de partie','finale'][k]} ${mean(l,([x])=>x.near)} %`:'').filter(Boolean),n={};
   for(const[x,j]of own)if('err bad miss'.includes(x.kind)){const g=lesson(j).g;n[g]=(n[g]||0)+1}
   const g=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return`${big(by.join(', '))}. ${g?'À travailler : '+LEARN[g]:'Aucune grosse faute, bravo !'}`}
-/* the mod « Commentateur moqueur »: she laughs at the moves, never at whoever plays them. No square and no man is named, so that nothing shows through the fog */
+/* the owl of « Chaos »: she laughs at the moves, never at whoever plays them. No square and no man is named, so that nothing shows through the fog */
 const GIBES={
 debut:'Je commente. Personne n’a demandé, mais je commente.|Installez-vous, le spectacle est gratuit. Et ça se verra.|Micro allumé, popcorn prêt. Quand vous voulez.',
 gaffe:'Ah. C’était donc ça, le plan.|Un cadeau, et même pas d’emballage.|Ce coup sera étudié dans les écoles. Au chapitre des accidents.|Je relis les règles, au cas où ce serait une bonne idée. Non.|Audacieux. Faux, mais audacieux.|Quelque part, un professeur d’échecs vient de lâcher sa tasse.|Le plateau demande si on peut faire comme si de rien n’était.|C’est généreux. Très généreux. Trop généreux.|Un coup courageux. Le courage n’a jamais protégé une pièce.|Stockfish a toussé. Je l’ai entendu d’ici.|La stratégie est claire : semer le doute. Surtout chez les siens.|On appelle ça un sacrifice, quand c’est fait exprès.',
@@ -2195,7 +2161,7 @@ function talk(){
   if(log.length<16&&!game.fen){const home=(w?[57,58,61,62]:[1,2,5,6]).filter(i=>h.s.b[i]&&'nbNB'.includes(h.s.b[i])&&isW(h.s.b[i])==w).length;return home>1?`Encore ${home} pièces à sortir avant d’attaquer.`:/[kq]/i.test(w?h.s.cr.replace(/[kq]/g,''):h.s.cr.replace(/[KQ]/g,''))?'Penser à roquer pour protéger le roi.':'Bon début. Relier les tours et chercher un plan.'}
   return m?.kind?lesson(said).t:'Que menace le dernier coup ? Puis : quelle pièce travaille le moins ?'}
 function tutor(n){
-  const on=!!ex||tour||!!game.free&&!ending(),mocks=!on&&has('commentateur')&&!game.free&&!online();root.classList.toggle('tutored',on||mocks);root.classList.toggle('mocks',mocks);root.classList.toggle('ex',!!ex);root.classList.toggle('free',on&&!ex&&!tour);$('undo').classList.toggle('redo',!!game.free&&human()&&'err bad miss'.includes(log.at(-2)?.kind||'-'));if(!on&&!mocks)return;
+  const on=!!ex||tour||!!game.free&&!ending(),mocks=!on&&chaos&&!game.free;root.classList.toggle('tutored',on||mocks);root.classList.toggle('mocks',mocks);root.classList.toggle('ex',!!ex);root.classList.toggle('free',on&&!ex&&!tour);$('undo').classList.toggle('redo',!!game.free&&human()&&'err bad miss'.includes(log.at(-2)?.kind||'-'));if(!on&&!mocks)return;
   const x=log[n-1],bad=x&&'slip err bad miss'.includes(x.kind||'-')&&judged();let t,b='';
   if(ex)t=ex.say;
   else if(mocks)t=gibe(log.length-1);
@@ -2482,7 +2448,6 @@ for(const t of['pointercancel','lostpointercapture'])layer.addEventListener(t,e=
 // refused only because of a check: point at the king
 function nope(f,t){
   const{s}=cur();
-  if(human()&&must())return options().forEach(m=>sqs[flip?63-m.f:m.f].animate({backgroundColor:['#f0b42900','#f0b429d9','#f0b42900']},{duration:900})); // or because something has to be taken: point at who can
   if(human()&&t>=0&&pseudo(s).some(m=>m.f==f&&m.t==t)){const k=kingSq(s.b,s.turn=='w');sqs[flip?63-k:k].animate({backgroundColor:['#f2261c00','#f2261cd9','#f2261c00']},{duration:620})}
 }
 
@@ -2567,7 +2532,7 @@ const MINE={k:'mon roi',q:'ma dame',r:'ma tour',b:'mon fou',n:'mon cavalier',p:'
 // what there is to say about the move that the bot has just played, the most striking thing first
 function mood(){
   const j=log.length-1,{m}=log[j],s=hist[j].s,n=cur().s,u=log[j-1],got=takes(s,m),lost=u&&takes(hist[j-1].s,u.m),k=s.b[m.f].toLowerCase(),w=s.turn=='w',name=opening();
-  const lead=(has('quiperd')?-1:1)*n.b.reduce((t,p)=>t+(p?WORTH[p.toLowerCase()]*(isW(p)==w?1:-1):0),0),few=n.b.filter(p=>p&&!'kKpP'.includes(p)).length<5;
+  const lead=n.b.reduce((t,p)=>t+(p?WORTH[p.toLowerCase()]*(isW(p)==w?1:-1):0),0),few=n.b.filter(p=>p&&!'kKpP'.includes(p)).length<5;
   const what=inCheck(n)?'echec':m.p?'promo':k=='k'&&Math.abs(m.t-m.f)==2?'roque':got?lost&&u.m.t==m.t?'echange':'prise':lost&&WORTH[lost.toLowerCase()]>2?'aie':inCheck(s)?'pare':judged()&&'bad err'.includes(u?.kind||'-')?'gaffe':judged()&&'top great'.includes(u?.kind||'-')?'bravo':name&&name!=chat.book&&j>2?'livre':Math.random()<.5?lead>4?'mene':lead<-4?'perd':few?'finale':'calme':'calme';
   if(what=='livre')chat.book=name;
   return[what,{m:MINE[k],p:what=='aie'?THE[lost.toLowerCase()]:got?THE[got.toLowerCase()]:'',c:sqName(m.t),o:name}]}
@@ -2607,7 +2572,7 @@ function face(black,how={}){ // the side at the bottom
 $('undo').onclick=()=>{ // back to our last turn; past the start, back to the game that the new one replaced
   quash();if(online())net.quit();unchoose();if(drag)letGo();look=hint=null;tour=false;if(played())if(game.past){game.done=game.past=0;game.o=null}else if(game.done)uncount();else if(!gone)game.help=true;
   if(gone)gone=null; // the game goes on where it was given up
-  else if(played()&&has('chaos'))spend(versus()?me():cur().s.turn);
+  else if(played()&&chaos)spend(versus()?me():cur().s.turn);
   else if(played())do{hist.pop();log.pop()}while(log.length&&(cur().s.skip||solo()&&cur().s.turn!=me()));
   else{let f;[hist,log,gone,game,f,left]=old;old=null;chat.hush();if(f!=flip)face(f)}
   if(!gone)left=log.length&&log.at(-1).left||full();if(timed()&&!Math.min(left.w,left.b))left=full(); // the clocks go back as well
@@ -2905,14 +2870,14 @@ else{
   const want=new Set(shelf_.on),all=()=>[...MODS,...shelf_.own],said=t=>{$('mods-said').textContent=t};let edited=false,open=null; // edited: a mod in use has another text now. open: the one in the editor
   const switch_=m=>{const on=want.has(m.id);return`<button type="button" class="wide glass gel${on?' main':''}" data-mod="${m.id}" aria-pressed="${on}" aria-label="${esc(m.name)}">${on?'Activé':'Activer'}</button>`};
   const card=m=>`<div><article class="card glass"><h3>${m.name}</h3><p>${m.text}${broken[m.id]?` <b>En panne : ${esc(broken[m.id])}</b>`:''}</p>${switch_(m)}</article></div>`;
-  $('mods-rules').innerHTML=MODS.filter(m=>!m.look).map(card).join('');$('mods-look').innerHTML=MODS.filter(m=>m.look).map(card).join('');
+  $('mods-rules').innerHTML=MODS.map(card).join('');
   const list=()=>{$('mods-list').innerHTML=shelf_.own.map(m=>`<li data-id="${m.id}"><b>${esc(m.name)}<small>${broken[m.id]?'En panne : '+esc(broken[m.id]):m.css?'Décor':'Programme'}</small></b><span class="chips">${switch_(m).replace('wide ','')}<button type="button" class="glass gel" data-do="edit">Modifier</button><button type="button" class="glass gel" data-do="drop">Supprimer</button></span></li>`).join('')};
   const show_=()=>{
     for(const el of $('p-mods').querySelectorAll('[data-mod]')){const on=want.has(el.dataset.mod);if(el.ariaPressed!=on+''){el.ariaPressed=on;el.classList.toggle('main',on);el.firstChild.data=on?'Activé':'Activer'}}
     const n=want.size,same=!edited&&n==active.length&&active.every(m=>want.has(m.id));$('mods-bar').hidden=same;$('mods-bar').firstElementChild.textContent=n?`${many(n,'mod')} ${n>1?'choisis':'choisi'}`:'Aucun mod'};
   $('p-mods').addEventListener('click',e=>{
     const b=e.target.closest('button'),id=b?.dataset.mod,li=b?.closest('li');if(!b)return;
-    if(id){const m=all().find(m=>m.id==id);if(!want.delete(id)){if(m.goal)for(const q of MODS)if(q.goal)want.delete(q.id);want.add(id)}return show_()}
+    if(id){const m=all().find(m=>m.id==id);if(!want.delete(id))want.add(id);return show_()}
     const m=li&&shelf_.own.find(m=>m.id==li.dataset.id);if(!m)return;
     if(b.dataset.do=='edit')return edit(m);
     if(!b.dataset.sure){b.dataset.sure=1;b.firstChild.data='Supprimer pour de bon';return}
@@ -3386,11 +3351,11 @@ function revive(d){ // the globals of a game, from what was saved of it
   hist=[first()];log=[];gone=null;
   if(BOTS[d.lvl]||d.mode){ // the first saves had three levels, 1 to 3, no clock, and the colour that gave up
     const far=d.mode=='net'&&/^[2-9A-HJ-NP-Z]{6}$/.test(d.code)&&/^\w{8}$/.test(d.id);
-    game={mode:far?'net':d.mode=='2p'?'2p':'ai',...far?{code:d.code,id:d.id,host:!!d.host,peer:/^\w{8}$/.test(d.peer)?d.peer:'',no:+d.no||0}:{},o:person(d.o),free:!!d.free,fen:rules.length?d.fen:ENDS.some(e=>e[1]==d.fen)?d.fen:'',lvl:d.clock?BOTS[d.lvl]?+d.lvl:6:[2,0,2,3][d.lvl]??2,clock:document.querySelector(`input[name=clock][value="${d.clock}"]`)?d.clock:'0',done:+d.done||0,past:!!d.past,help:!!d.help||!d.clock&&d.h?.length>0,...has('chaos')&&{spent:{w:+d.spent?.w||0,b:+d.spent?.b||0}}};
+    game={mode:far?'net':d.mode=='2p'?'2p':'ai',...far?{code:d.code,id:d.id,host:!!d.host,peer:/^\w{8}$/.test(d.peer)?d.peer:'',no:+d.no||0}:{},o:person(d.o),free:!!d.free,fen:rules.length?d.fen:ENDS.some(e=>e[1]==d.fen)?d.fen:'',lvl:d.clock?BOTS[d.lvl]?+d.lvl:6:[2,0,2,3][d.lvl]??2,clock:document.querySelector(`input[name=clock][value="${d.clock}"]`)?d.clock:'0',done:+d.done||0,past:!!d.past,help:!!d.help||!d.clock&&d.h?.length>0,...chaos&&{spent:{w:+d.spent?.w||0,b:+d.spent?.b||0}}};
     if(typeof d.gone=='string')d.gone={win:other(d.gone),why:'abandon'}}
   if(rules.length)game.fen||=fen(startState()); // it may be drawn at random: this one is kept
   if(game.fen)hist=[first(board(game.fen))];left=full();since=performance.now();flip=!!d.flip;turn.set(flip?Math.PI:0);
-  for(const[f,t,p,x]of Array.isArray(d.h)?d.h:[]){const m=!ending()&&(options().find(m=>m.f==f&&m.t==t)||has('illegal')&&cheats(cur().s,f).find(m=>m.t==t));if(!m)break;add({...m,...p&&becomes.includes(p)&&{p},...x&&{x}})} // x: what luck or a mod added to the move
+  for(const[f,t,p,x]of Array.isArray(d.h)?d.h:[]){const m=!ending()&&(options().find(m=>m.f==f&&m.t==t)||chaos&&cheats(cur().s,f).find(m=>m.t==t));if(!m)break;add({...m,...p&&becomes.includes(p)&&{p},...x&&{x}})} // x: what luck or a mod added to the move
   if(timed()&&d.left?.w>=0&&d.left.b>=0)left={w:d.left.w,b:d.left.b};
   if(online()&&timed()&&log.length&&d.at)left[cur().s.turn]=Math.max(0,left[cur().s.turn]-Math.max(0,Date.now()-d.at)); // the other one went on waiting
   if(log.length&&TITLE[d.gone?.why])gone=d.gone;
@@ -3416,8 +3381,7 @@ function start(d){
   if(!d?.h)try{d=JSON.parse(localStorage.getItem(SLOT))}catch{} // the page was reloaded
   if((d?.mods||'')!=signed_)d={}; // played by other rules
   recover(d||{});
-  if(has('illegal')&&log.length&&!(log.at(-1).m.x>1)&&options().length&&!gone)stakeout();
-  if(has('chaos')&&log.length&&!log.at(-1).m.x&&!ending())await_();
+  if(chaos&&log.length&&!gone&&options().length){const{m}=log.at(-1);if(!(m.x?.c>1)&&m.f!=m.t)stakeout();if(!m.x?.k)await_()}
   recall();dress();think();refresh();arrange({snap:true});settled();wide=layer.clientWidth;fit.observe(layer);snap();route(true);warm();standings();if(ending())tally();else if(online())net.open();else chat.hello(900);weigh();
   setTimeout(()=>fish.load().then(()=>fish.wants&&fish.grow()),900);setTimeout(develop,1500); // once the page has arrived
   if(calm.matches)return;
